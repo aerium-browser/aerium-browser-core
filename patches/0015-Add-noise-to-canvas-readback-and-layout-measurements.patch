@@ -21,6 +21,11 @@ Subject: [PATCH] Add noise to canvas readback and layout measurements
  .../webgl/webgl2_rendering_context_base.cc    |  20 +++
  .../webgl/webgl_rendering_context_base.cc     |  44 +++++
  .../webgl/webgl_rendering_context_base.h      |   8 +
+ .../renderer/modules/webgpu/gpu_buffer.cc     | 117 ++++++++++++++
+ .../renderer/modules/webgpu/gpu_buffer.h      |  33 ++++
+ .../modules/webgpu/gpu_command_encoder.cc     |  23 +++
+ .../modules/webgpu/gpu_command_encoder.h      |   8 +
+ .../renderer/modules/webgpu/gpu_queue.cc      |   1 +
  third_party/blink/renderer/platform/BUILD.gn  |   2 +
  .../blink/renderer/platform/fonts/font.cc     |  14 +-
  .../renderer/platform/fonts/font_cache_key.h  |   4 +-
@@ -30,7 +35,7 @@ Subject: [PATCH] Add noise to canvas readback and layout measurements
  .../platform/graphics/fingerprint_noise.h     |  42 +++++
  .../platform/graphics/image_data_buffer.cc    |  15 +-
  .../platform/graphics/image_data_buffer.h     |  10 ++
- 26 files changed, 435 insertions(+), 22 deletions(-)
+ 31 files changed, 617 insertions(+), 22 deletions(-)
  create mode 100644 third_party/blink/renderer/platform/graphics/fingerprint_noise.cc
  create mode 100644 third_party/blink/renderer/platform/graphics/fingerprint_noise.h
 
@@ -558,6 +563,327 @@ index bcd1dae95779091d3f49763211faf0e22ae0512b..500c8d73f7189a07281396beb908a78d
 +                                GLsizei height);
    virtual WebGLImageConversion::PixelStoreParams GetUnpackPixelStoreParams(
        TexImageDimension);
+ 
+diff --git a/third_party/blink/renderer/modules/webgpu/gpu_buffer.cc b/third_party/blink/renderer/modules/webgpu/gpu_buffer.cc
+index 7fe68c83075f22815fa9db0d925558a617ef3580..aef4cc49881bb293b4d5c31086f6023219583ddb 100644
+--- a/third_party/blink/renderer/modules/webgpu/gpu_buffer.cc
++++ b/third_party/blink/renderer/modules/webgpu/gpu_buffer.cc
+@@ -4,9 +4,12 @@
+ 
+ #include "third_party/blink/renderer/modules/webgpu/gpu_buffer.h"
+ 
++#include <algorithm>
+ #include <cinttypes>
+ #include <utility>
+ 
++#include "base/compiler_specific.h"
++#include "base/containers/span.h"
+ #include "base/numerics/checked_math.h"
+ #include "base/numerics/safe_conversions.h"
+ #include "gpu/command_buffer/client/webgpu_interface.h"
+@@ -21,6 +24,7 @@
+ #include "third_party/blink/renderer/modules/webgpu/gpu_adapter.h"
+ #include "third_party/blink/renderer/modules/webgpu/gpu_device.h"
+ #include "third_party/blink/renderer/modules/webgpu/gpu_queue.h"
++#include "third_party/blink/renderer/platform/graphics/fingerprint_noise.h"
+ #include "third_party/blink/renderer/platform/graphics/gpu/webgpu_callback.h"
+ #include "third_party/blink/renderer/platform/graphics/gpu/webgpu_mailbox_buffer.h"
+ #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
+@@ -255,6 +259,7 @@ DOMArrayBuffer* GPUBuffer::getMappedRange(ScriptState* script_state,
+ 
+ void GPUBuffer::unmap(v8::Isolate* isolate) {
+   ResetMappingState(isolate);
++  aerium_mapped_for_read_ = false;
+   GetHandle().Unmap();
+   if (map_async_future_) {
+     // Since the JS spec's require that the promise be rejected in-line here if
+@@ -267,6 +272,7 @@ void GPUBuffer::unmap(v8::Isolate* isolate) {
+ 
+ void GPUBuffer::destroy(v8::Isolate* isolate) {
+   ResetMappingState(isolate);
++  aerium_mapped_for_read_ = false;
+ 
+   if (mailbox_buffer_) {
+     DissociateMailbox();
+@@ -332,6 +338,7 @@ void GPUBuffer::MapSyncImpl(ScriptState* script_state,
+   size_t map_size =
+       static_cast<size_t>(std::min(size_defaulted, kGuaranteedBufferOOMSize));
+ 
++  AeriumNoteMapMode(mode);
+   auto future = GetHandle().MapAsync(
+       static_cast<wgpu::MapMode>(mode), map_offset, map_size,
+       wgpu::CallbackMode::WaitAnyOnly,
+@@ -389,6 +396,7 @@ ScriptPromise<IDLUndefined> GPUBuffer::MapAsyncImpl(
+   // And send the command, leaving remaining validation to Dawn.
+   auto* callback = MakeWGPUOnceCallback(resolver->WrapCallbackInScriptScope(
+       BindOnce(&GPUBuffer::OnMapAsyncCallback, WrapPersistent(this))));
++  AeriumNoteMapMode(mode);
+   auto future =
+       GetHandle().MapAsync(static_cast<wgpu::MapMode>(mode), map_offset,
+                            map_size, wgpu::CallbackMode::AllowProcessEvents,
+@@ -492,11 +500,120 @@ DOMArrayBuffer* GPUBuffer::GetMappedRangeImpl(ScriptState* script_state,
+   uint8_t* map_data =
+       const_cast<uint8_t*>(static_cast<const uint8_t*>(map_data_const));
+ 
++  AeriumAddNoise(script_state, UNSAFE_TODO(base::span(map_data, range_size)),
++                 range_offset);
+   mapped_ranges_.push_back(std::make_pair(range_offset, range_end));
+   return CreateArrayBufferForMappedData(script_state->GetIsolate(), map_data,
+                                         range_size);
+ }
+ 
++void GPUBuffer::AeriumNoteMapMode(uint32_t mode) {
++  if (GetHandle().GetMapState() == wgpu::BufferMapState::Unmapped) {
++    aerium_mapped_for_read_ =
++        (mode & static_cast<uint32_t>(wgpu::MapMode::Read)) != 0;
++  }
++}
++
++void GPUBuffer::AeriumNotePixels(uint64_t offset,
++                                 uint64_t bytes_per_row,
++                                 uint64_t rows_per_image,
++                                 uint32_t x,
++                                 uint32_t y,
++                                 uint32_t width,
++                                 uint32_t height,
++                                 uint32_t layers,
++                                 bool bgra) {
++  const uint64_t row_bytes = static_cast<uint64_t>(width) * 4;
++  if (width == 0 || height == 0 || layers == 0 || bytes_per_row < row_bytes ||
++      rows_per_image < height) {
++    return;
++  }
++  base::CheckedNumeric<uint64_t> layer_stride = bytes_per_row;
++  layer_stride *= rows_per_image;
++  base::CheckedNumeric<uint64_t> end = layer_stride * (layers - 1);
++  end += static_cast<uint64_t>(height - 1) * bytes_per_row;
++  end += row_bytes;
++  end += offset;
++  uint64_t stride = 0;
++  uint64_t last = 0;
++  if (!layer_stride.AssignIfValid(&stride) || !end.AssignIfValid(&last) ||
++      last > size_) {
++    return;
++  }
++  AeriumForgetPixels(offset, last - offset);
++  if (aerium_pixels_.size() >= 16) {
++    aerium_pixels_.EraseAt(0);
++  }
++  aerium_pixels_.push_back(AeriumPixels{offset, last, bytes_per_row, stride,
++                                        x, y, width, height, layers, bgra});
++}
++
++void GPUBuffer::AeriumForgetPixels(uint64_t offset, uint64_t size) {
++  const uint64_t end = size > std::numeric_limits<uint64_t>::max() - offset
++                           ? std::numeric_limits<uint64_t>::max()
++                           : offset + size;
++  for (wtf_size_t i = aerium_pixels_.size(); i > 0; --i) {
++    const AeriumPixels& pixels = aerium_pixels_[i - 1];
++    if (pixels.offset < end && offset < pixels.end) {
++      aerium_pixels_.EraseAt(i - 1);
++    }
++  }
++}
++
++void GPUBuffer::AeriumAddNoise(ScriptState* script_state,
++                               base::span<uint8_t> data,
++                               size_t range_offset) {
++  if (!aerium_mapped_for_read_ || aerium_pixels_.empty() ||
++      !FingerprintNoise::IsEnabled()) {
++    return;
++  }
++  ExecutionContext* context = ExecutionContext::From(script_state);
++  if (!context) {
++    return;
++  }
++  const uint64_t key = context->AeriumNoiseKey();
++  const uint64_t range_start = range_offset;
++  const uint64_t range_end = range_start + data.size();
++  for (const AeriumPixels& pixels : aerium_pixels_) {
++    if (pixels.end <= range_start || range_end <= pixels.offset) {
++      continue;
++    }
++    const uint64_t row_bytes = static_cast<uint64_t>(pixels.width) * 4;
++    for (uint32_t layer = 0; layer < pixels.layers; ++layer) {
++      const uint64_t layer_start = pixels.offset + layer * pixels.layer_stride;
++      const uint64_t layer_end =
++          layer_start + (pixels.height - 1) * pixels.row_stride + row_bytes;
++      if (layer_end <= range_start || range_end <= layer_start) {
++        continue;
++      }
++      for (uint32_t row = 0; row < pixels.height; ++row) {
++        const uint64_t row_start = layer_start + row * pixels.row_stride;
++        const uint64_t start = std::max(row_start, range_start);
++        const uint64_t end = std::min(row_start + row_bytes, range_end);
++        if (start >= end) {
++          continue;
++        }
++        const uint64_t first = (start - row_start + 3) / 4;
++        const uint64_t last = (end - row_start) / 4;
++        if (first >= last) {
++          continue;
++        }
++        const SkImageInfo info = SkImageInfo::Make(
++            base::checked_cast<int>(last - first), 1,
++            pixels.bgra ? kBGRA_8888_SkColorType : kRGBA_8888_SkColorType,
++            kUnpremul_SkAlphaType);
++        base::span<uint8_t> line =
++            data.subspan(static_cast<size_t>(row_start + first * 4 - range_start),
++                         info.computeMinByteSize());
++        const SkPixmap pixmap(info, line.data(), info.minRowBytes());
++        FingerprintNoise::AddToPixels(
++            pixmap, base::checked_cast<int>(pixels.x + first),
++            base::checked_cast<int>(pixels.y + row), key);
++      }
++    }
++  }
++}
++
+ void GPUBuffer::OnMapAsyncCallback(
+     ScriptPromiseResolver<IDLUndefined>* resolver,
+     wgpu::MapAsyncStatus status,
+diff --git a/third_party/blink/renderer/modules/webgpu/gpu_buffer.h b/third_party/blink/renderer/modules/webgpu/gpu_buffer.h
+index 77ab4c3c62ba60a7fb3541e574a10ab663a0e54f..718bd4a4899ddf88bc135810ada55d10a446d50c 100644
+--- a/third_party/blink/renderer/modules/webgpu/gpu_buffer.h
++++ b/third_party/blink/renderer/modules/webgpu/gpu_buffer.h
+@@ -7,6 +7,7 @@
+ 
+ #include <optional>
+ 
++#include "base/containers/span.h"
+ #include "third_party/blink/renderer/bindings/core/v8/script_promise.h"
+ #include "third_party/blink/renderer/bindings/core/v8/script_promise_resolver.h"
+ #include "third_party/blink/renderer/core/typed_arrays/array_buffer_view_helpers.h"
+@@ -83,7 +84,36 @@ class GPUBuffer : public DawnObject<wgpu::Buffer> {
+ 
+   scoped_refptr<WebGPUMailboxBuffer> GetMailboxBuffer();
+ 
++  void AeriumNotePixels(uint64_t offset,
++                        uint64_t bytes_per_row,
++                        uint64_t rows_per_image,
++                        uint32_t x,
++                        uint32_t y,
++                        uint32_t width,
++                        uint32_t height,
++                        uint32_t layers,
++                        bool bgra);
++  void AeriumForgetPixels(uint64_t offset, uint64_t size);
++
+  private:
++  struct AeriumPixels {
++    uint64_t offset;
++    uint64_t end;
++    uint64_t row_stride;
++    uint64_t layer_stride;
++    uint32_t x;
++    uint32_t y;
++    uint32_t width;
++    uint32_t height;
++    uint32_t layers;
++    bool bgra;
++  };
++
++  void AeriumNoteMapMode(uint32_t mode);
++  void AeriumAddNoise(ScriptState* script_state,
++                      base::span<uint8_t> data,
++                      size_t range_offset);
++
+   void MapSyncImpl(ScriptState* script_state,
+                    uint32_t mode,
+                    uint64_t offset,
+@@ -124,6 +154,9 @@ class GPUBuffer : public DawnObject<wgpu::Buffer> {
+ 
+   // Buffer created from a shared image.
+   scoped_refptr<WebGPUMailboxBuffer> mailbox_buffer_;
++
++  Vector<AeriumPixels> aerium_pixels_;
++  bool aerium_mapped_for_read_ = false;
+ };
+ 
+ }  // namespace blink
+diff --git a/third_party/blink/renderer/modules/webgpu/gpu_command_encoder.cc b/third_party/blink/renderer/modules/webgpu/gpu_command_encoder.cc
+index dda2fc46f65c30e685101692bb1eed6abf5c4e03..702797029b6ba253de4dd1feba2de066cb5ca232 100644
+--- a/third_party/blink/renderer/modules/webgpu/gpu_command_encoder.cc
++++ b/third_party/blink/renderer/modules/webgpu/gpu_command_encoder.cc
+@@ -389,6 +389,29 @@ void GPUCommandEncoder::copyTextureToBuffer(GPUTexelCopyTextureInfo* source,
+ 
+   GetHandle().CopyTextureToBuffer(&dawn_source, &dawn_destination,
+                                   &dawn_copy_size);
++  const wgpu::TextureFormat format = source->texture()->Format();
++  const bool bgra = format == wgpu::TextureFormat::BGRA8Unorm ||
++                    format == wgpu::TextureFormat::BGRA8UnormSrgb;
++  if (bgra || format == wgpu::TextureFormat::RGBA8Unorm ||
++      format == wgpu::TextureFormat::RGBA8UnormSrgb) {
++    const wgpu::TexelCopyBufferLayout& layout = dawn_destination.layout;
++    destination->buffer()->AeriumNotePixels(
++        layout.offset,
++        layout.bytesPerRow == wgpu::kCopyStrideUndefined
++            ? static_cast<uint64_t>(dawn_copy_size.width) * 4
++            : layout.bytesPerRow,
++        layout.rowsPerImage == wgpu::kCopyStrideUndefined
++            ? dawn_copy_size.height
++            : layout.rowsPerImage,
++        dawn_source.origin.x, dawn_source.origin.y, dawn_copy_size.width,
++        dawn_copy_size.height, dawn_copy_size.depthOrArrayLayers, bgra);
++  }
++}
++
++void GPUCommandEncoder::AeriumForgetPixels(DawnObject<wgpu::Buffer>* buffer,
++                                           uint64_t offset,
++                                           uint64_t size) {
++  static_cast<GPUBuffer*>(buffer)->AeriumForgetPixels(offset, size);
+ }
+ 
+ void GPUCommandEncoder::copyTextureToTexture(
+diff --git a/third_party/blink/renderer/modules/webgpu/gpu_command_encoder.h b/third_party/blink/renderer/modules/webgpu/gpu_command_encoder.h
+index cea6873688aa94027e21a59041ea5b4416d7e0d9..ba6291214ee017a232fc530a62ff358735d5d14e 100644
+--- a/third_party/blink/renderer/modules/webgpu/gpu_command_encoder.h
++++ b/third_party/blink/renderer/modules/webgpu/gpu_command_encoder.h
+@@ -79,6 +79,7 @@ class GPUCommandEncoder : public DawnObject<wgpu::CommandEncoder> {
+     GetHandle().CopyBufferToBuffer(source->GetHandle(), source_offset,
+                                    destination->GetHandle(), destination_offset,
+                                    size);
++    AeriumForgetPixels(destination, destination_offset, size);
+   }
+   void copyBufferToTexture(GPUTexelCopyBufferInfo* source,
+                            GPUTexelCopyTextureInfo* destination,
+@@ -114,11 +115,13 @@ class GPUCommandEncoder : public DawnObject<wgpu::CommandEncoder> {
+                       ExceptionState& exception_state);
+   void clearBuffer(DawnObject<wgpu::Buffer>* buffer, uint64_t offset) {
+     GetHandle().ClearBuffer(buffer->GetHandle(), offset);
++    AeriumForgetPixels(buffer, offset, wgpu::kWholeSize);
+   }
+   void clearBuffer(DawnObject<wgpu::Buffer>* buffer,
+                    uint64_t offset,
+                    uint64_t size) {
+     GetHandle().ClearBuffer(buffer->GetHandle(), offset, size);
++    AeriumForgetPixels(buffer, offset, size);
+   }
+   GPUCommandBuffer* finish(const GPUCommandBufferDescriptor* descriptor);
+   // }}} End of WebIDL binding implementation.
+@@ -126,6 +129,11 @@ class GPUCommandEncoder : public DawnObject<wgpu::CommandEncoder> {
+   void SetLabelImpl(std::string_view value) override {
+     GetHandle().SetLabel(value);
+   }
++
++ private:
++  static void AeriumForgetPixels(DawnObject<wgpu::Buffer>* buffer,
++                                 uint64_t offset,
++                                 uint64_t size);
+ };
+ 
+ }  // namespace blink
+diff --git a/third_party/blink/renderer/modules/webgpu/gpu_queue.cc b/third_party/blink/renderer/modules/webgpu/gpu_queue.cc
+index 76017b74b8cb8c87f88336346742031a89a260e4..74bcb0b1c25f132a0433f94ad74c138adbb9bbd0 100644
+--- a/third_party/blink/renderer/modules/webgpu/gpu_queue.cc
++++ b/third_party/blink/renderer/modules/webgpu/gpu_queue.cc
+@@ -253,6 +253,7 @@ void GPUQueue::WriteBufferImpl(ScriptState* script_state,
+                                 static_cast<size_t>(write_byte_size));
+   GetHandle().WriteBuffer(buffer->GetHandle(), buffer_offset, data_span.data(),
+                           data_span.size());
++  buffer->AeriumForgetPixels(buffer_offset, data_span.size());
+   EnsureFlush(ToEventLoop(script_state));
+ }
  
 diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/renderer/platform/BUILD.gn
 index cab74e32a43477babaca1d7f99e5f81709537443..22626c094e644548366ead2f8b5e765df8d65465 100644
