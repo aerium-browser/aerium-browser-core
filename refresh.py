@@ -9,6 +9,7 @@ import sys
 import tempfile
 
 SKIP = ('*.grd', '*.grdp', '*.xtb')
+MANIFEST = '.aerium-created'
 
 
 def patch_files(dirs):
@@ -59,8 +60,23 @@ def put(src, dst):
     shutil.copymode(src, dst)
 
 
+def write_manifest(cache, created):
+    os.makedirs(cache, exist_ok=True)
+    with open(os.path.join(cache, MANIFEST), 'w', encoding='utf-8') as f:
+        f.write(''.join(path + '\n' for path in sorted(created)))
+
+
+def read_manifest(cache):
+    path = os.path.join(cache, MANIFEST)
+    if not os.path.isfile(path):
+        return set()
+    with open(path, encoding='utf-8') as f:
+        return {line.strip() for line in f if line.strip()}
+
+
 def save(args):
     seen, created = touched(patch_files(args.patches))
+    write_manifest(args.cache, created)
     n = 0
     for path in seen:
         if path in created:
@@ -220,13 +236,26 @@ def refresh(args):
             for name in names:
                 cached = os.path.join(root, name)
                 path = os.path.relpath(cached, args.cache)
-                if path in current or skipped(path, extra):
+                if path == MANIFEST or path in current or skipped(path, extra):
                     continue
                 cur = os.path.join(args.src, path)
                 if os.path.isfile(cur) and not same(cached, cur):
                     put(cached, cur)
                     restored += 1
         print(f'[aerium] files no longer patched restored: {restored}')
+        previous = read_manifest(args.cache)
+        for base in args.base or []:
+            previous |= touched(patch_files([base]))[1]
+        removed = 0
+        for path in sorted(previous - current):
+            if skipped(path, extra) or os.path.isfile(os.path.join(args.cache, path)):
+                continue
+            cur = os.path.join(args.src, path)
+            if os.path.isfile(cur):
+                os.remove(cur)
+                removed += 1
+        write_manifest(args.cache, created)
+        print(f'[aerium] files no longer created removed: {removed}')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
