@@ -10,6 +10,10 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public interface ExtensionsApi {
+    int INSTALLED = 0;
+    int CANCELED = 1;
+    int FAILED = 2;
+
     List<ExtensionInfo> list();
 
     void setEnabled(String id, boolean enabled);
@@ -24,7 +28,7 @@ public interface ExtensionsApi {
 
     boolean openPopup(Activity activity, String id);
 
-    void install(File file, Consumer<Boolean> done);
+    void install(Activity activity, File file, Consumer<Integer> done);
 
     Subscription observe(Runnable onChange);
 }

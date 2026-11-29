@@ -5,16 +5,22 @@ package com.aeriumbrowser.android.bridge;
 
 import android.app.Activity;
 
+import androidx.appcompat.app.AlertDialog;
+
 import com.aeriumbrowser.android.api.ExtensionInfo;
 import com.aeriumbrowser.android.api.ExtensionsApi;
 import com.aeriumbrowser.android.api.Subscription;
 
+import org.jni_zero.CalledByNative;
 import org.jni_zero.JniType;
 import org.jni_zero.NativeMethods;
 
+import org.chromium.base.ActivityState;
+import org.chromium.base.ApplicationStatus;
 import org.chromium.base.Callback;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
+import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.ChromeActivity;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileManager;
@@ -89,9 +95,58 @@ final class ExtensionsImpl implements ExtensionsApi {
     }
 
     @Override
-    public void install(File file, Consumer<Boolean> done) {
-        Callback<Boolean> result = done::accept;
-        ExtensionsImplJni.get().install(profile(), file.getAbsolutePath(), result);
+    public void install(Activity activity, File file, Consumer<Integer> done) {
+        Callback<Integer> result = done::accept;
+        ExtensionsImplJni.get().install(profile(), activity, file.getAbsolutePath(), result);
+    }
+
+    @CalledByNative
+    private static void ask(
+            Activity activity,
+            @JniType("std::string") String title,
+            @JniType("std::string") String heading,
+            @JniType("std::vector<std::string>") String[] permissions,
+            @JniType("std::string") String accept,
+            @JniType("std::string") String cancel,
+            Callback<Boolean> answer) {
+        boolean[] answered = new boolean[1];
+        Callback<Boolean> once =
+                allowed -> {
+                    if (answered[0]) return;
+                    answered[0] = true;
+                    answer.onResult(allowed);
+                };
+        if (activity.isFinishing()
+                || activity.isDestroyed()
+                || ApplicationStatus.getStateForActivity(activity) == ActivityState.DESTROYED) {
+            once.onResult(false);
+            return;
+        }
+        StringBuilder message = new StringBuilder();
+        if (permissions.length > 0) {
+            message.append(heading);
+            for (String permission : permissions) {
+                message.append("\n\n\u2022 ").append(permission);
+            }
+        }
+        AlertDialog.Builder builder =
+                new AlertDialog.Builder(activity, R.style.ThemeOverlay_BrowserUI_AlertDialog)
+                        .setTitle(title)
+                        .setPositiveButton(accept, (dialog, which) -> once.onResult(true))
+                        .setNegativeButton(cancel, (dialog, which) -> once.onResult(false));
+        if (message.length() > 0) builder.setMessage(message.toString());
+        AlertDialog dialog = builder.create();
+        ApplicationStatus.ActivityStateListener watcher =
+                (changed, state) -> {
+                    if (state == ActivityState.DESTROYED) dialog.dismiss();
+                };
+        ApplicationStatus.registerStateListenerForActivity(watcher, activity);
+        dialog.setOnDismissListener(
+                closed -> {
+                    ApplicationStatus.unregisterActivityStateListener(watcher);
+                    once.onResult(false);
+                });
+        dialog.show();
     }
 
     @Override
@@ -139,7 +194,8 @@ final class ExtensionsImpl implements ExtensionsApi {
 
         void install(
                 @JniType("Profile*") Profile profile,
+                Activity activity,
                 @JniType("std::string") String path,
-                Callback<Boolean> done);
+                Callback<Integer> done);
     }
 }
