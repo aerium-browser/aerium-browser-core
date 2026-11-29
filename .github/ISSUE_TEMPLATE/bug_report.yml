@@ -19,6 +19,12 @@ body:
         anything. Describe what happened and someone will probably look. Write it
         like an order and nobody will.
 
+        **Before you open anything, look around first.** Search the open and the
+        closed issues, since most problems have been reported and answered
+        already. Then go through Aerium's settings carefully, and use the search
+        box at the top of Settings. A lot of reports turn out to be an option
+        that is switched off, or one that is doing exactly what it says.
+
   - type: checkboxes
     id: checklist
     attributes:
@@ -26,7 +32,9 @@ body:
       options:
         - label: This does NOT happen in Chrome or another Chromium browser (if it does, report it at issues.chromium.org instead).
           required: true
-        - label: I searched this tracker and this is not already reported.
+        - label: I searched both open and closed issues and this is not already reported.
+          required: true
+        - label: I checked Aerium's settings carefully and no option already changes this behaviour.
           required: true
         - label: I am on the latest Aerium release.
           required: true

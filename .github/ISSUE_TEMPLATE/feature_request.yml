@@ -16,6 +16,11 @@ body:
         And this is a spare-time project. A request here is a suggestion, never an
         order. Suggestions get read. Orders get closed.
 
+        **Before you ask, look around first.** Search the open and the closed
+        issues, since the idea may already be requested or answered. Then go
+        through Aerium's settings carefully, and use the search box at the top of
+        Settings. What you want may already be there.
+
   - type: checkboxes
     id: checklist
     attributes:
@@ -23,7 +28,9 @@ body:
       options:
         - label: An extension or user script cannot already do this.
           required: true
-        - label: I searched this tracker and this is not already requested.
+        - label: I searched both open and closed issues and this is not already requested.
+          required: true
+        - label: I checked Aerium's settings carefully and this is not already an option.
           required: true
 
   - type: textarea
