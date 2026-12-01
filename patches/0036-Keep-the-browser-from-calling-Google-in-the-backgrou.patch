@@ -4,9 +4,25 @@ Date: Thu, 1 Jan 2026 00:00:00 +0000
 Subject: [PATCH] Keep the browser from calling Google in the background
 
 ---
- services/network/url_loader_factory.cc | 81 ++++++++++++++++++++++++++
- 1 file changed, 81 insertions(+)
+ .../browser/chrome_content_browser_client.cc  |  4 +-
+ services/network/url_loader_factory.cc        | 81 +++++++++++++++++++
+ 2 files changed, 82 insertions(+), 3 deletions(-)
 
+diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
+index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..76fe8440b388789e93aaee95a334912d5a36c93e 100644
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -10052,9 +10052,7 @@ ChromeContentBrowserClient::GetOverrideValueForStaticStorageQuota(
+ }
+ 
+ std::string ChromeContentBrowserClient::GetDnsTxtResolverUrlPrefix() {
+-  static constexpr char kGoogleDnsResolverUrl[] =
+-      "https://dns.google/resolve?type=txt&do=1&name=";
+-  return kGoogleDnsResolverUrl;
++  return std::string();
+ }
+ 
+ bool ChromeContentBrowserClient::ShouldAllowPrefetchRedirection(
 diff --git a/services/network/url_loader_factory.cc b/services/network/url_loader_factory.cc
 index f561b9d5cb200ff820842c853e7995cc93953022..dcc643fc72ad03ade6fbc226f9fb6628c14e90e2 100644
 --- a/services/network/url_loader_factory.cc
