@@ -14,10 +14,10 @@ uBlock Origin Lite and Chrome Web Store extensions, on current Chromium.
 <a href="https://github.com/aerium-browser/aerium-browser-core/stargazers"><img src="https://raw.githubusercontent.com/aerium-browser/aerium-browser-core/badges/stars.svg" height="22" alt="Stars"></a>
 <a href="LICENSE"><img src="https://raw.githubusercontent.com/aerium-browser/aerium-browser-core/badges/license.svg" height="22" alt="License"></a>
 
-[**Join the closed test**](#google-play) &nbsp;&nbsp;|&nbsp;&nbsp; [Download the APK](https://github.com/aerium-browser/aerium-browser-core/releases/latest) &nbsp;&nbsp;|&nbsp;&nbsp; [Website](https://aeriumbrowser.com)
+[**Get it on Google Play**](https://play.google.com/store/apps/details?id=com.aeriumbrowser.android) &nbsp;&nbsp;|&nbsp;&nbsp; [Download the APK](https://github.com/aerium-browser/aerium-browser-core/releases/latest) &nbsp;&nbsp;|&nbsp;&nbsp; [Website](https://aeriumbrowser.com)
 
-<a href="#google-play"><img src="badges/google-play.png" height="56" alt="Get it on Google Play"></a><br>
-<sub>Closed test, open to everyone. <a href="#google-play">Join in three steps</a>.</sub>
+<a href="https://play.google.com/store/apps/details?id=com.aeriumbrowser.android"><img src="badges/google-play.png" height="56" alt="Get it on Google Play"></a><br>
+<sub>Now available on Google Play.</sub>
 
 <a href="https://alternativeto.net/software/aerium-browser/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" height="48" alt="Aerium on AlternativeTo"></a>&nbsp;
 <a href="https://www.androidauthority.com/google-chrome-alternatives-android-based-on-chromium-3726016/#:~:text=Honorable%20mentions"><img src="badges/android-authority.svg" height="48" alt="Featured in Android Authority"></a>
@@ -105,13 +105,7 @@ How Aerium differs from other Chromium based browsers on Android, as of November
 
 ### Google Play
 
-Aerium is in closed testing and anyone can join. Use the same Google account for every step.
-
-1. **Join** the [Aerium testers group](https://groups.google.com/g/aeriumbrowser)
-2. **Opt in** on the [testing page](https://play.google.com/apps/testing/com.aeriumbrowser.android)
-3. **Install** from [Google Play](https://play.google.com/store/apps/details?id=com.aeriumbrowser.android)
-
-Google Play can take a few minutes to show the app after you join.
+Aerium is available on [Google Play](https://play.google.com/store/apps/details?id=com.aeriumbrowser.android). Updates arrive automatically through the Play Store.
 
 ### GitHub releases
 
