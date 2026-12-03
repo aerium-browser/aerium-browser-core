@@ -49,7 +49,7 @@ index 31655cd27510814d640298abf29b6cd18017cfc0..b1546ed7e410676024135390c4094de3
        "../browser/share/android/java/src/org/chromium/chrome/browser/share/link_to_text/LinkToTextBridge.java",
        "../browser/share/android/java/src/org/chromium/chrome/browser/share/long_screenshots/bitmap_generation/LongScreenshotsTabService.java",
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index 668ab11f76ac1fad82aa882cb840cdbc0f40b7bb..a4df725c37ebb5d1f0f7a6fca99d6e9f5f1b867a 100644
+index 5386c5281d85247270dedcfe6f7b78a38646b7fb..40e43e1e41fbf9a0e2514e281b5e6338c3f1c05d 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
 @@ -4115,6 +4115,7 @@ source_set("browser") {

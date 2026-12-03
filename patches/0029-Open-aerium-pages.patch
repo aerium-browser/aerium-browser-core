@@ -27,10 +27,10 @@ index 31f8c30cc2a86d623532efd6b0e75847ea591d21..49aea45dedde25c8493043c98379c330
                  return new LoadUrlResult(
                          TabLoadStatus.DEFAULT_PAGE_LOAD, /* navigationHandle= */ null);
 diff --git a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
-index a43e78cf55dc11a631bfe0092e9247d28b486aae..3c1f1f604b6c0440c0cc8fc9ef64e92792406028 100644
+index deae01cae319e7019005c92ba707080b5d88108b..9de75d37b68dfcae6abac75d7e6d868b7f924281 100644
 --- a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
 +++ b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
-@@ -422,7 +422,7 @@ std::string ChromeAutocompleteProviderClient::GetAcceptLanguages() const {
+@@ -424,7 +424,7 @@ std::string ChromeAutocompleteProviderClient::GetAcceptLanguages() const {
  std::string
  ChromeAutocompleteProviderClient::GetEmbedderRepresentationOfAboutScheme()
      const {
@@ -39,7 +39,7 @@ index a43e78cf55dc11a631bfe0092e9247d28b486aae..3c1f1f604b6c0440c0cc8fc9ef64e927
  }
  
  std::vector<std::u16string> ChromeAutocompleteProviderClient::GetBuiltinURLs() {
-@@ -454,12 +454,9 @@ std::vector<std::u16string> ChromeAutocompleteProviderClient::GetBuiltinURLs() {
+@@ -456,12 +456,9 @@ std::vector<std::u16string> ChromeAutocompleteProviderClient::GetBuiltinURLs() {
  std::vector<std::u16string>
  ChromeAutocompleteProviderClient::GetBuiltinsToProvideAsUserTypes() {
    std::vector<std::u16string> builtins_to_provide;

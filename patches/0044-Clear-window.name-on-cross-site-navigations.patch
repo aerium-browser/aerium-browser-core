@@ -8,7 +8,7 @@ Subject: [PATCH] Clear window.name on cross-site navigations
  1 file changed, 11 insertions(+), 2 deletions(-)
 
 diff --git a/content/browser/renderer_host/render_frame_host_manager.cc b/content/browser/renderer_host/render_frame_host_manager.cc
-index 993e59d60058f1093a356e9a739fa5da5ebc515d..1f0e8568728d14b3c699b79c6a878df07c669048 100644
+index 28e0b7b1387f99e240f8c5affe7d4cbf50eee61f..6ad77e9c40180a7c8ea2bb0bf6f1677934eba45a 100644
 --- a/content/browser/renderer_host/render_frame_host_manager.cc
 +++ b/content/browser/renderer_host/render_frame_host_manager.cc
 @@ -2978,9 +2978,17 @@ RenderFrameHostManager::ShouldProactivelySwapBrowsingInstance(

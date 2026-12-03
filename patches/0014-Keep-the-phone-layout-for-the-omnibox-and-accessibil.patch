@@ -43,7 +43,7 @@ index d3c6b8d5de7d7f8c4822db629db36d50236dbb41..8e2d9df46e81f270411a8f25bd8f9d24
              flags |= (1 << (int) LockReason.A11Y_ENABLED);
          }
 diff --git a/chrome/browser/flag-metadata.json b/chrome/browser/flag-metadata.json
-index 0ba0de9d7469e3fcb842982a4c6b76564913838b..3e556314299e18887708496d4d67755c389bfd7f 100644
+index e8ed4adb86f73723b15a7a8456ef07bbd7b529f3..2d91ad865d7e1de809fdc8c9b90a0510df49cfb6 100644
 --- a/chrome/browser/flag-metadata.json
 +++ b/chrome/browser/flag-metadata.json
 @@ -270,7 +270,7 @@
@@ -73,7 +73,7 @@ index 0ba0de9d7469e3fcb842982a4c6b76564913838b..3e556314299e18887708496d4d67755c
    },
    {
      "name": "cct-open-in-browser-button-if-enabled-by-embedder",
-@@ -2832,7 +2832,7 @@
+@@ -2837,7 +2837,7 @@
    {
      "name": "darken-websites-checkbox-in-themes-setting",
      "owners": [ "nemco@google.com", "wenyufu@google.com", "twellington@chromium.org" ],
@@ -82,7 +82,7 @@ index 0ba0de9d7469e3fcb842982a4c6b76564913838b..3e556314299e18887708496d4d67755c
    },
    {
      "name": "data-controls-search-with",
-@@ -3495,7 +3495,7 @@
+@@ -3500,7 +3500,7 @@
    {
      "name": "enable-accessibility-sequential-focus",
      "owners": [ "jocelyntran@google.com", "//ui/accessibility/OWNERS" ],
@@ -91,7 +91,7 @@ index 0ba0de9d7469e3fcb842982a4c6b76564913838b..3e556314299e18887708496d4d67755c
    },
    {
      "name": "enable-accessibility-shake-to-locate",
-@@ -4967,7 +4967,7 @@
+@@ -4977,7 +4977,7 @@
    {
      "name": "enforce-incognito-isolation",
      "owners": [ "shuyng@google.com", "clank-large-form-factors@google.com" ],
@@ -100,7 +100,7 @@ index 0ba0de9d7469e3fcb842982a4c6b76564913838b..3e556314299e18887708496d4d67755c
    },
    {
      "name": "enforce-system-aec",
-@@ -6386,7 +6386,7 @@
+@@ -6396,7 +6396,7 @@
    {
      "name": "inline-pdf-v2",
      "owners": [ "rathomas@google.com", "clank-large-form-factors@google.com" ],
@@ -109,7 +109,7 @@ index 0ba0de9d7469e3fcb842982a4c6b76564913838b..3e556314299e18887708496d4d67755c
    },
    {
      "name": "inline-pdf-v2-incognito",
-@@ -6908,7 +6908,7 @@
+@@ -6918,7 +6918,7 @@
        "twellington@chromium.org",
        "skavuluru@google.com"
      ],
@@ -118,7 +118,7 @@ index 0ba0de9d7469e3fcb842982a4c6b76564913838b..3e556314299e18887708496d4d67755c
    },
    {
      "name": "long-screenshots-lenient-memory-check",
-@@ -7528,7 +7528,7 @@
+@@ -7538,7 +7538,7 @@
    {
      "name": "offline-auto-fetch",
      "owners": [ "tbansal@google.com" ],
@@ -127,7 +127,7 @@ index 0ba0de9d7469e3fcb842982a4c6b76564913838b..3e556314299e18887708496d4d67755c
    },
    {
      "name": "omaha-min-sdk-version-android",
-@@ -10014,7 +10014,7 @@
+@@ -10071,7 +10071,7 @@
    {
      "name": "use-fullscreen-insets-api",
      "owners": [ "clhager@google.com"],

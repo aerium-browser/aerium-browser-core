@@ -71,10 +71,10 @@ index e5258679dd876490012a756f7e10cfb64541cbe6..a4a8e6717dab2d724780e12adc32b190
  }
  
 diff --git a/net/base/features.cc b/net/base/features.cc
-index c45efd21a70212c454c6fabc0fc389a241ad4f89..adadabedc27fc046ecd3c527899b52c33c43f7d4 100644
+index 8a0219c4356981ae1e43fd4b4bcba97c21aa7cab..4e5e0455475fb599b53434773e667e701838ba27 100644
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
-@@ -1180,5 +1180,12 @@ BASE_FEATURE(kPostHandshakeIpPoolingAllEndpoints,
+@@ -1182,5 +1182,12 @@ BASE_FEATURE(kPostHandshakeIpPoolingAllEndpoints,
  BASE_FEATURE(kProactiveIpPoolingForInFlightJobs,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -88,10 +88,10 @@ index c45efd21a70212c454c6fabc0fc389a241ad4f89..adadabedc27fc046ecd3c527899b52c3
  }  // namespace net::features
  
 diff --git a/net/base/features.h b/net/base/features.h
-index 74243f76d6a92d58f1aa31c7be038b5dd559bcbd..3f7d3c9cd3f78fff723278116750a1a5e9af227b 100644
+index 58099b4a723211e5d9a03bb87fdd22e297d63d5f..c6fbfd6fcdff951be5ec8bf15fa6cfe072f501be 100644
 --- a/net/base/features.h
 +++ b/net/base/features.h
-@@ -1173,6 +1173,9 @@ NET_EXPORT BASE_DECLARE_FEATURE(kPostHandshakeIpPoolingAllEndpoints);
+@@ -1178,6 +1178,9 @@ NET_EXPORT BASE_DECLARE_FEATURE(kPostHandshakeIpPoolingAllEndpoints);
  // resolved IP endpoints.
  NET_EXPORT BASE_DECLARE_FEATURE(kProactiveIpPoolingForInFlightJobs);
  

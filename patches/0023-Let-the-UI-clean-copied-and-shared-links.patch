@@ -14,10 +14,10 @@ Subject: [PATCH] Let the UI clean copied and shared links
  create mode 100644 chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LinkCleaner.java
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-index 44274b0b8f1d1aab2ce06f0eead39287da8bc3b6..a308a8cf344a72182c8a9adb479f7b8a8c8744f2 100644
+index e71d4a3e8f234fee75ff00c64174f6996c04dbbc..1e97d980070fc4697414aae10a9f41e9cabd788a 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-@@ -71,6 +71,7 @@ import org.chromium.chrome.browser.lens.LensMetrics;
+@@ -72,6 +72,7 @@ import org.chromium.chrome.browser.lens.LensMetrics;
  import org.chromium.chrome.browser.lens.LensSupportStatusHelper;
  import org.chromium.chrome.browser.locale.LocaleManager;
  import org.chromium.chrome.browser.multiwindow.MultiWindowUtils;
@@ -25,7 +25,7 @@ index 44274b0b8f1d1aab2ce06f0eead39287da8bc3b6..a308a8cf344a72182c8a9adb479f7b8a
  import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
  import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
  import org.chromium.chrome.browser.profiles.Profile;
-@@ -1215,7 +1216,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -1229,7 +1230,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
                      new ShareParams.Builder(
                                      getWindow(),
                                      ContextMenuUtils.getAltText(mParams),
@@ -34,7 +34,7 @@ index 44274b0b8f1d1aab2ce06f0eead39287da8bc3b6..a308a8cf344a72182c8a9adb479f7b8a
                              .build();
              assumeNonNull(mShareDelegateSupplier.get())
                      .share(
-@@ -1266,7 +1267,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -1289,7 +1290,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
                      new ShareParams.Builder(
                                      getWindow(),
                                      ContextMenuUtils.getAltText(mParams),
@@ -43,7 +43,7 @@ index 44274b0b8f1d1aab2ce06f0eead39287da8bc3b6..a308a8cf344a72182c8a9adb479f7b8a
                              .build();
              assumeNonNull(mShareDelegateSupplier.get())
                      .share(
-@@ -1282,9 +1283,10 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -1305,9 +1306,10 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
                      new ShareParams.Builder(
                                      getWindow(),
                                      ContextMenuUtils.getAltText(mParams),
@@ -88,7 +88,7 @@ index cb6f90434646468810aa27b5fd4933babdefefa4..fb821c030046c1c03e02375dcdf4b109
              // TODO(crbug.com/40732234): Find a better way of passing event for IPH.
              mContextMenuCopyLinkObserver.run();
 diff --git a/chrome/browser/ui/android/omnibox/BUILD.gn b/chrome/browser/ui/android/omnibox/BUILD.gn
-index 5bee92ffb9aac11c258c65fee9a8e712063cea4e..7709d1979ab1a9858a0756708a98493630e41067 100644
+index f4a19f055a712d222d199f0c0bd3ba8266767ce5..9855bd79ff510642c7b4da4e2fd00ae729faec0e 100644
 --- a/chrome/browser/ui/android/omnibox/BUILD.gn
 +++ b/chrome/browser/ui/android/omnibox/BUILD.gn
 @@ -35,6 +35,7 @@ android_library("java") {
@@ -134,10 +134,10 @@ index 0000000000000000000000000000000000000000..07db4d39d6113091711f258e2960d7d6
 +    }
 +}
 diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/UrlBarMediator.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/UrlBarMediator.java
-index 8901428eddd3c5c7da8f982103c8f34fcb342298..4d8fa68824aee70f02cc220ab2f4b0061d2c3c9b 100644
+index fd29d92a59b92af8cddeef61761ca53338684be4..b90bb67af58063651b7ec9ee702a7013ce6e9853 100644
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/UrlBarMediator.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/UrlBarMediator.java
-@@ -464,7 +464,8 @@ class UrlBarMediator implements UrlBarTextContextMenuDelegate {
+@@ -481,7 +481,8 @@ class UrlBarMediator implements UrlBarTextContextMenuDelegate {
              return null;
          }
  

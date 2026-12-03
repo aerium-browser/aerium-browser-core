@@ -83,10 +83,10 @@ index b5fcd4ac8e4b4db9d05141b485deb9eda958eba1..d004224ebe79042c687bfaed490ad277
        accept_languages_str, ",", base::TRIM_WHITESPACE, base::SPLIT_WANT_ALL);
  
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
-index e9900f20e634915a982547f9bd29843b9ad7f0a2..b7dfbd7192c3f02e05b212b23fa3df67f7b7cb6b 100644
+index 4a88b3f7f00db50658ab1d74df343acc48ad6567..554e49deae6651b89e25d7b67cbbf9059c139778 100644
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -3867,7 +3867,11 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+@@ -3873,7 +3873,11 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
    // Pass on the browser locale.
    const base::i18n::LanguageTag locale =
        GetContentClient()->browser()->GetApplicationLocale();

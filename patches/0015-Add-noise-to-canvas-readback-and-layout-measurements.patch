@@ -40,7 +40,7 @@ Subject: [PATCH] Add noise to canvas readback and layout measurements
  create mode 100644 third_party/blink/renderer/platform/graphics/fingerprint_noise.h
 
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
-index ca7a5e6f1aeed3b4399c3f1227f44dabbfc2feb1..e9900f20e634915a982547f9bd29843b9ad7f0a2 100644
+index 03bdfa57e214d96f132a9cc8e75a05f5b6d48135..4a88b3f7f00db50658ab1d74df343acc48ad6567 100644
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
 @@ -33,6 +33,7 @@
@@ -51,7 +51,7 @@ index ca7a5e6f1aeed3b4399c3f1227f44dabbfc2feb1..e9900f20e634915a982547f9bd29843b
  #include "base/i18n/language_tag.h"
  #include "base/location.h"
  #include "base/logging.h"
-@@ -3868,6 +3869,14 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+@@ -3874,6 +3875,14 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
        GetContentClient()->browser()->GetApplicationLocale();
    command_line->AppendSwitchASCII(switches::kLang, locale.tag_string());
  
@@ -366,10 +366,10 @@ index 676e95ed3fc6f783a8518e4bc677d2ee4523133a..e011b84bf3485f14999b33a75b0acd2d
    // i.e. when DedicatedWorkerStart() was called.
    std::optional<base::TimeTicks> dedicated_worker_start_time;
 diff --git a/third_party/blink/renderer/core/workers/worker_global_scope.cc b/third_party/blink/renderer/core/workers/worker_global_scope.cc
-index 87fab3e38097e8e3c99b3066857c8858bf65e362..d72a1fc93a525c70eb834b49ac96eb20b2fb4ad6 100644
+index 22c02e5d2672db7928e490946187e01d4234a29f..5ac93b3ab114938d4dfed7de5d1136fe6fe44a64 100644
 --- a/third_party/blink/renderer/core/workers/worker_global_scope.cc
 +++ b/third_party/blink/renderer/core/workers/worker_global_scope.cc
-@@ -940,7 +940,9 @@ WorkerGlobalScope::WorkerGlobalScope(
+@@ -942,7 +942,9 @@ WorkerGlobalScope::WorkerGlobalScope(
        script_eval_state_(ScriptEvalState::kPauseAfterFetch),
        ukm_source_id_(creation_params->ukm_source_id),
        top_level_frame_security_origin_(
@@ -899,10 +899,10 @@ index cab74e32a43477babaca1d7f99e5f81709537443..22626c094e644548366ead2f8b5e765d
      "graphics/flush_for_image_listener.h",
      "graphics/flush_reason.h",
 diff --git a/third_party/blink/renderer/platform/fonts/font.cc b/third_party/blink/renderer/platform/fonts/font.cc
-index db0b6f1f23a3fd1afaefa633f94eecb3e69ca206..148e6ab33ffb70dcebcc0d748a033fdf276386ed 100644
+index c2d43e05574a63db5725d9f3379ee0a9fe0a19bb..9b461ec7540c4b8e3f6b066b7bf54273b72cd4d2 100644
 --- a/third_party/blink/renderer/platform/fonts/font.cc
 +++ b/third_party/blink/renderer/platform/fonts/font.cc
-@@ -38,6 +38,7 @@
+@@ -40,6 +40,7 @@
  #include "third_party/blink/renderer/platform/fonts/simple_font_data.h"
  #include "third_party/blink/renderer/platform/fonts/text_fragment_paint_info.h"
  #include "third_party/blink/renderer/platform/geometry/layout_unit.h"
@@ -910,7 +910,7 @@ index db0b6f1f23a3fd1afaefa633f94eecb3e69ca206..148e6ab33ffb70dcebcc0d748a033fdf
  #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  #include "third_party/blink/renderer/platform/text/character.h"
  #include "third_party/blink/renderer/platform/text/text_run.h"
-@@ -66,11 +67,14 @@ Font::Font() = default;
+@@ -69,11 +70,14 @@ Font::Font() = default;
  Font::Font(const FontDescription& fd) : font_description_(fd) {}
  
  Font::Font(const FontDescription& font_description, FontSelector* font_selector)
@@ -1215,7 +1215,7 @@ index 0000000000000000000000000000000000000000..3819f2d663e38ebc1ca66fa7c4262f50
 +
 +#endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_GRAPHICS_FINGERPRINT_NOISE_H_
 diff --git a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
-index 9f62803da1ffff4aa5c491765a1f847206eca25f..eb4087a4e40a6547d4520fbc4b6a366126d08b14 100644
+index 8f1c0282af7866c001d0c9708b0fd732183a3282..99d49082f10b068470c0cd624a33131202a6f52b 100644
 --- a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
 +++ b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
 @@ -36,6 +36,7 @@
@@ -1226,7 +1226,7 @@ index 9f62803da1ffff4aa5c491765a1f847206eca25f..eb4087a4e40a6547d4520fbc4b6a3661
  #include "third_party/blink/renderer/platform/image-encoders/image_encoder_utils.h"
  #include "third_party/blink/renderer/platform/wtf/text/base64.h"
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
-@@ -147,7 +148,12 @@ bool ImageDataBuffer::EncodeImage(const ImageEncodingMimeType mime_type,
+@@ -151,7 +152,12 @@ bool ImageDataBuffer::EncodeImage(const ImageEncodingMimeType mime_type,
                                    Vector<unsigned char>* encoded_image) const {
    std::optional<skhdr::Metadata> hdr_metadata =
        ImageEncoderUtils::ToSkHdrMetadata(hdr_metadata_);
@@ -1240,7 +1240,7 @@ index 9f62803da1ffff4aa5c491765a1f847206eca25f..eb4087a4e40a6547d4520fbc4b6a3661
                                base::OptionalToPtr(hdr_metadata), mime_type,
                                quality);
  }
-@@ -158,7 +164,12 @@ String ImageDataBuffer::ToDataURL(const ImageEncodingMimeType mime_type,
+@@ -162,7 +168,12 @@ String ImageDataBuffer::ToDataURL(const ImageEncodingMimeType mime_type,
    Vector<unsigned char> result;
    std::optional<skhdr::Metadata> hdr_metadata =
        ImageEncoderUtils::ToSkHdrMetadata(hdr_metadata_);
