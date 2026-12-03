@@ -4,7 +4,7 @@
 
 # Aerium
 
-**The Android browser that runs real Chrome extensions.**
+**The Android browser that runs Chrome extensions.**
 
 uBlock Origin Lite and Chrome Web Store extensions, on current Chromium.
 
