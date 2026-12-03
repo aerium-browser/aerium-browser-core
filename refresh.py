@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 SKIP = ('*.grd', '*.grdp', '*.xtb')
 MANIFEST = '.aerium-created'
@@ -94,6 +95,12 @@ def git_env(tmp):
     env = dict(os.environ, GIT_CEILING_DIRECTORIES=os.path.dirname(tmp))
     env.pop('GIT_DIR', None)
     env.pop('GIT_WORK_TREE', None)
+    count = int(env.get('GIT_CONFIG_COUNT') or 0)
+    for key, value in (('gc.auto', '0'), ('maintenance.auto', 'false')):
+        env[f'GIT_CONFIG_KEY_{count}'] = key
+        env[f'GIT_CONFIG_VALUE_{count}'] = value
+        count += 1
+    env['GIT_CONFIG_COUNT'] = str(count)
     return env
 
 
@@ -275,12 +282,29 @@ def git(args, cwd, **kw):
     return subprocess.run(['git', *args], cwd=cwd, check=True, **kw)
 
 
-QUIET_GIT = ('-c', 'gc.auto=0', '-c', 'maintenance.auto=false')
-
-
 def fatal(message):
     print(f'[aerium] FATAL: {message}', file=sys.stderr)
     sys.exit(1)
+
+
+def git_read(args, cwd, env, out=None):
+    error = ''
+    for attempt in range(4):
+        if attempt:
+            time.sleep(20 * attempt)
+        if out:
+            with open(out, 'wb') as f:
+                r = subprocess.run(['git', *args], cwd=cwd, env=env, stdout=f,
+                                   stderr=subprocess.PIPE)
+        else:
+            r = subprocess.run(['git', *args], cwd=cwd, env=env, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE)
+        if r.returncode == 0:
+            return '' if out else r.stdout.decode('utf-8', errors='replace')
+        error = r.stderr.decode('utf-8', errors='replace').strip()
+        print(f'[aerium] git {args[0]} failed, attempt {attempt + 1}: {error[-800:]}',
+              file=sys.stderr)
+    fatal(f'git {" ".join(args[:3])} kept failing: {error.splitlines()[-1] if error else ""}')
 
 
 def split_raw(lines):
@@ -329,7 +353,7 @@ def plan_dep(src, path, old, new, recursing, moves):
     wanted = (old, new) if path in recursing else (new,)
     for rev in wanted:
         for _ in range(3):
-            r = subprocess.run(['git', *QUIET_GIT, 'fetch', '-q', '--depth', '1', 'origin', rev],
+            r = subprocess.run(['git', 'fetch', '-q', '--depth', '1', 'origin', rev],
                                cwd=dep, env=env)
             if r.returncode == 0:
                 break
@@ -368,7 +392,7 @@ def move_dep(src, path, rev, patches):
     git(['-c', 'advice.detachedHead=false', 'checkout', '-q', '-f', '--detach', rev], dep, env=env)
     for root in patches:
         for p in patch_files([os.path.join(root, path)]):
-            r = subprocess.run(['git', *QUIET_GIT, 'am', '-q', '-3', '--whitespace=nowarn', p],
+            r = subprocess.run(['git', 'am', '-q', '-3', '--whitespace=nowarn', p],
                                cwd=dep, env=env, capture_output=True, text=True)
             if r.returncode:
                 subprocess.run(['git', 'am', '--abort'], cwd=dep, env=env, capture_output=True)
@@ -435,15 +459,20 @@ def upstream(args):
         return
     tmp = tempfile.mkdtemp(prefix='aerium-upstream-')
     try:
-        git(['init', '-q'], tmp)
+        env = git_env(tmp)
+        git(['init', '-q'], tmp, env=env)
         refs = [f'+refs/tags/{v}:refs/tags/{v}' for v in (current, args.version)]
+        for index, source in enumerate(args.source):
+            remote = f'source{index}'
+            git(['remote', 'add', remote, source], tmp, env=env)
+            git(['config', f'remote.{remote}.promisor', 'true'], tmp, env=env)
+            git(['config', f'remote.{remote}.partialclonefilter', 'blob:none'], tmp, env=env)
         fetched = False
         for index, source in enumerate(args.source):
             remote = f'source{index}'
-            git(['remote', 'add', remote, source], tmp)
             for _ in range(3):
                 r = subprocess.run(['git', 'fetch', '-q', '--depth', '1', '--filter=blob:none',
-                                    remote, *refs], cwd=tmp)
+                                    remote, *refs], cwd=tmp, env=env)
                 if r.returncode == 0:
                     fetched = True
                     break
@@ -452,14 +481,14 @@ def upstream(args):
         if not fetched:
             print('[aerium] FATAL: upstream tags could not be fetched', file=sys.stderr)
             sys.exit(1)
-        raw = git(['diff', '--raw', '--no-abbrev', '--no-renames', current, args.version], tmp,
-                  capture_output=True, text=True).stdout.splitlines()
+        raw = git_read(['diff', '--raw', '--no-abbrev', '--no-renames', current, args.version],
+                       tmp, env).splitlines()
         files, links, odd = split_raw(raw)
         if odd:
             fatal(f'{current} to {args.version} adds or removes {odd}, a fresh build is needed')
         if 'DEPS' in files:
-            text = git(['diff', '-U0', '--no-renames', current, args.version, '--', 'DEPS'], tmp,
-                       capture_output=True, text=True).stdout
+            text = git_read(['diff', '-U0', '--no-renames', current, args.version, '--', 'DEPS'],
+                            tmp, env)
             bad = unexplained(text, links)
             if bad:
                 fatal(f'{current} to {args.version} changes DEPS "{bad}", '
@@ -467,8 +496,7 @@ def upstream(args):
         moves = []
         shown = ''
         if links:
-            shown = git(['show', f'{args.version}:DEPS'], tmp,
-                        capture_output=True, text=True).stdout
+            shown = git_read(['show', f'{args.version}:DEPS'], tmp, env)
             recursing = recursed(shown, '')
             for path, old, new in links:
                 if os.path.exists(os.path.join(args.src, path, '.git')):
@@ -476,13 +504,13 @@ def upstream(args):
         for path, rev in moves:
             move_dep(args.src, path, rev, args.patches or [])
         if moves and 'DEPS' in files and not os.path.isfile(os.path.join(args.cache, 'DEPS')):
-            with open(os.path.join(args.src, 'DEPS'), 'wb') as out:
-                git(['show', f'{args.version}:DEPS'], tmp, stdout=out)
+            fresh_deps = os.path.join(tmp, 'DEPS.new')
+            git_read(['show', f'{args.version}:DEPS'], tmp, env, out=fresh_deps)
+            shutil.copyfile(fresh_deps, os.path.join(args.src, 'DEPS'))
             files.remove('DEPS')
         hooks = run_hooks(args.src, shown, [path for path, _ in moves]) if moves else 0
         diff = os.path.join(tmp, 'upstream.diff')
-        with open(diff, 'wb') as out:
-            git(['diff', '--binary', '--no-renames', current, args.version], tmp, stdout=out)
+        git_read(['diff', '--binary', '--no-renames', current, args.version], tmp, env, out=diff)
         cache, tree = [], []
         for path in files:
             (cache if os.path.isfile(os.path.join(args.cache, path)) else tree).append(path)
