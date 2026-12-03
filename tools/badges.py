@@ -114,7 +114,24 @@ def main():
     parser.add_argument("--version")
     parser.add_argument("--chromium")
     parser.add_argument("--stars")
+    parser.add_argument("--trackers")
+    parser.add_argument("--virustotal")
     args = parser.parse_args()
+
+    if args.trackers is not None or args.virustotal is not None:
+        regular, bold = Font(400), Font(600)
+        checks = {}
+        if args.trackers is not None:
+            word = "tracker" if args.trackers == "1" else "trackers"
+            checks["exodus.svg"] = badge(regular, bold, "Exodus", f"{args.trackers} {word}")
+        if args.virustotal is not None:
+            checks["virustotal.svg"] = badge(regular, bold, "VirusTotal", args.virustotal)
+        os.makedirs(args.out, exist_ok=True)
+        for name, svg in checks.items():
+            with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
+                f.write(svg)
+        print(f"[aerium] check badges: {', '.join(sorted(checks))}")
+        return 0
 
     version = args.version or fetch(f"https://api.github.com/repos/{REPO}/releases/latest")["tag_name"].lstrip("v")
     chromium = args.chromium or fetch(CHROMIUM)["versions"][0]["version"]

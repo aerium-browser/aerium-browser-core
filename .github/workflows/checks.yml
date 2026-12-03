@@ -1,0 +1,189 @@
+# Copyright 2026 Aerium Browser
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: Release checks
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to check, empty for the latest release'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-checks
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Download the release APK
+        id: apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          fi
+          pre=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)
+          mkdir -p checks
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir checks
+          apk=$(find checks -maxdepth 1 -name '*.apk' | sort | head -n 1)
+          [ -n "$apk" ] || { echo "No APK in $TAG"; exit 1; }
+          sha=$(sha256sum "$apk" | cut -d' ' -f1)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$pre" >> "$GITHUB_OUTPUT"
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$apk")" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Checking $(basename "$apk") from $TAG ($sha)"
+
+      - name: Execute exodus-standalone
+        uses: docker://exodusprivacy/exodus-standalone:latest
+        with:
+          args: -j -o /github/workspace/checks/exodus.json -e 0 /github/workspace/${{ steps.apk.outputs.apk }}
+
+      - name: Read the Exodus report
+        id: exodus
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          report = json.load(open("checks/exodus.json"))
+          trackers = report.get("trackers") or []
+          names = sorted({t.get("name", "?") for t in trackers})
+          print(f"count={len(trackers)}")
+          print(f"names={', '.join(names)}")
+          app = report.get("application") or {}
+          print(f"permissions={len(app.get('permissions') or [])}")
+          EOF
+          cat "$GITHUB_OUTPUT"
+
+      - name: Scan with VirusTotal
+        id: vt
+        env:
+          VT_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          APK: ${{ steps.apk.outputs.apk }}
+          SHA: ${{ steps.apk.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VT_KEY" ]; then
+            echo "VIRUSTOTAL_API_KEY is not set, skipping VirusTotal."
+            echo "done=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          api=https://www.virustotal.com/api/v3
+          url=$(curl -fsS -H "x-apikey: $VT_KEY" "$api/files/upload_url" | jq -r .data)
+          analysis=$(curl -fsS -H "x-apikey: $VT_KEY" -F "file=@$APK" "$url" | jq -r .data.id)
+          for _ in $(seq 1 60); do
+            sleep 30
+            result=$(curl -fsS -H "x-apikey: $VT_KEY" "$api/analyses/$analysis" || true)
+            [ "$(jq -r '.data.attributes.status // ""' <<<"$result")" = completed ] && break
+          done
+          if [ "$(jq -r '.data.attributes.status // ""' <<<"$result")" != completed ]; then
+            echo "VirusTotal did not finish in time."
+            echo "done=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          flagged=$(jq '.data.attributes.stats | (.malicious // 0) + (.suspicious // 0)' <<<"$result")
+          engines=$(jq '.data.attributes.stats | (.malicious // 0) + (.suspicious // 0) + (.harmless // 0) + (.undetected // 0)' <<<"$result")
+          echo "done=true" >> "$GITHUB_OUTPUT"
+          echo "flagged=$flagged" >> "$GITHUB_OUTPUT"
+          echo "engines=$engines" >> "$GITHUB_OUTPUT"
+          echo "link=https://www.virustotal.com/gui/file/$SHA" >> "$GITHUB_OUTPUT"
+          echo "VirusTotal: $flagged of $engines engines flag the APK"
+
+      - name: Add the results to the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.apk.outputs.tag }}
+          SHA: ${{ steps.apk.outputs.sha }}
+          TRACKERS: ${{ steps.exodus.outputs.count }}
+          TRACKER_NAMES: ${{ steps.exodus.outputs.names }}
+          VT_DONE: ${{ steps.vt.outputs.done }}
+          VT_FLAGGED: ${{ steps.vt.outputs.flagged }}
+          VT_ENGINES: ${{ steps.vt.outputs.engines }}
+          VT_LINK: ${{ steps.vt.outputs.link }}
+          RUN_LINK: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > checks/body.md
+          python3 - <<'EOF'
+          import os
+          body = open("checks/body.md", encoding="utf-8").read().rstrip("\n")
+          cut = body.find("\n## Checks\n")
+          if body.startswith("## Checks\n"):
+              cut = 0
+          if cut != -1:
+              body = body[:cut].rstrip("\n")
+          e = os.environ
+          trackers = int(e["TRACKERS"])
+          if trackers:
+              exodus = f"{trackers} found ({e['TRACKER_NAMES']})"
+          else:
+              exodus = "no trackers found"
+          lines = ["## Checks", "", f"Every release is checked after it's published ([run]({e['RUN_LINK']})).", ""]
+          lines.append(f"- Exodus Privacy: {exodus}")
+          if e.get("VT_DONE") == "true":
+              lines.append(f"- VirusTotal: {e['VT_FLAGGED']} of {e['VT_ENGINES']} engines flag this APK ([report]({e['VT_LINK']}))")
+          lines.append(f"- SHA-256: `{e['SHA']}`")
+          text = (body + "\n\n" if body else "") + "\n".join(lines) + "\n"
+          open("checks/body.md", "w", encoding="utf-8").write(text)
+          EOF
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file checks/body.md
+          {
+            echo "### $TAG"
+            echo
+            echo "- Exodus: ${TRACKERS} trackers ${TRACKER_NAMES}"
+            [ "$VT_DONE" = true ] && echo "- VirusTotal: ${VT_FLAGGED} of ${VT_ENGINES} ([report]($VT_LINK))"
+            echo "- SHA-256: \`$SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update the README badges
+        if: steps.apk.outputs.prerelease != 'true'
+        env:
+          TRACKERS: ${{ steps.exodus.outputs.count }}
+          VT_DONE: ${{ steps.vt.outputs.done }}
+          VT_FLAGGED: ${{ steps.vt.outputs.flagged }}
+          VT_ENGINES: ${{ steps.vt.outputs.engines }}
+        run: |
+          set -euo pipefail
+          pip install -q fonttools brotli
+          vt=()
+          [ "$VT_DONE" = true ] && vt=(--virustotal "$VT_FLAGGED/$VT_ENGINES")
+          python3 tools/badges.py --out "$RUNNER_TEMP/checks" --trackers "$TRACKERS" "${vt[@]}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            if git fetch -q origin badges; then
+              git switch -q -f -C badges FETCH_HEAD
+            else
+              git switch -q --orphan badges
+              git rm -rf -q --ignore-unmatch .
+            fi
+            cp "$RUNNER_TEMP"/checks/*.svg .
+            git add ./*.svg
+            if git diff --cached --quiet; then
+              echo "Badges are up to date."
+              exit 0
+            fi
+            git commit -q -m "badges: update checks" -m "[skip ci]"
+            git push -q origin badges && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1

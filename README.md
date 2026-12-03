@@ -13,6 +13,8 @@ uBlock Origin Lite and Chrome Web Store extensions, on current Chromium.
 <a href="https://chromiumdash.appspot.com/releases?platform=Android"><img src="https://raw.githubusercontent.com/aerium-browser/aerium-browser-core/badges/chromium.svg" height="22" alt="Latest Chromium"></a>
 <a href="https://github.com/aerium-browser/aerium-browser-core/stargazers"><img src="https://raw.githubusercontent.com/aerium-browser/aerium-browser-core/badges/stars.svg" height="22" alt="Stars"></a>
 <a href="LICENSE"><img src="https://raw.githubusercontent.com/aerium-browser/aerium-browser-core/badges/license.svg" height="22" alt="License"></a>
+<a href="#checked-on-every-release"><img src="https://raw.githubusercontent.com/aerium-browser/aerium-browser-core/badges/exodus.svg" height="22" alt="Exodus Privacy trackers"></a>
+<a href="#checked-on-every-release"><img src="https://raw.githubusercontent.com/aerium-browser/aerium-browser-core/badges/virustotal.svg" height="22" alt="VirusTotal"></a>
 
 [**Get it on Google Play**](https://play.google.com/store/apps/details?id=com.aeriumbrowser.android) &nbsp;&nbsp;|&nbsp;&nbsp; [Download the APK](https://github.com/aerium-browser/aerium-browser-core/releases/latest) &nbsp;&nbsp;|&nbsp;&nbsp; [Website](https://aeriumbrowser.com)
 
@@ -122,6 +124,14 @@ On Android 12 and older:
 ```
 BD:ED:28:12:DF:1D:31:54:C0:1A:E7:13:89:D4:52:D9:21:00:02:00:D4:66:C1:90:4D:9A:DF:A8:45:68:5D:D4
 ```
+
+### Checked on every release
+
+When a release is published, a [workflow](.github/workflows/checks.yml) downloads its APK and checks it in the open:
+
+- [Exodus Privacy](https://exodus-privacy.eu.org) scans it for trackers
+- [VirusTotal](https://www.virustotal.com) scans it with dozens of antivirus engines
+- the results, the APK's SHA-256 checksum and a link to the run are added to the release notes
 
 ### First start
 
