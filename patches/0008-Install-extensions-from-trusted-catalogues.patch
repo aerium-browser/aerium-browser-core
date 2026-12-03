@@ -8,7 +8,7 @@ Subject: [PATCH] Install extensions from trusted catalogues
  1 file changed, 29 insertions(+), 1 deletion(-)
 
 diff --git a/chrome/browser/download/download_crx_util.cc b/chrome/browser/download/download_crx_util.cc
-index d6c2c8d29f2014c3deff7d7833348d2e20d3e9e8..d83f2b7c64852e049d98fd6a741cb8d8c2339fc0 100644
+index d9129eba0d3d0af7760776432841992415fece29..7ca229057de5fd9e27134f629ee22a8318b3843a 100644
 --- a/chrome/browser/download/download_crx_util.cc
 +++ b/chrome/browser/download/download_crx_util.cc
 @@ -7,6 +7,8 @@
@@ -33,7 +33,7 @@ index d6c2c8d29f2014c3deff7d7833348d2e20d3e9e8..d83f2b7c64852e049d98fd6a741cb8d8
  
  #if !BUILDFLAG(IS_ANDROID)
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-@@ -44,6 +49,29 @@ namespace {
+@@ -45,6 +50,29 @@ namespace {
  
  bool g_allow_offstore_install_for_testing = false;
  
@@ -63,7 +63,7 @@ index d6c2c8d29f2014c3deff7d7833348d2e20d3e9e8..d83f2b7c64852e049d98fd6a741cb8d8
  // Hold a mock ExtensionInstallPrompt object that will be used when the
  // download system opens a CRX.
  ExtensionInstallPrompt* mock_install_prompt_for_testing = nullptr;
-@@ -90,7 +118,7 @@ std::unique_ptr<ExtensionInstallPrompt> CreateExtensionInstallPrompt(
+@@ -93,7 +121,7 @@ std::unique_ptr<ExtensionInstallPrompt> CreateExtensionInstallPrompt(
  }  // namespace
  
  bool OffStoreInstallAllowedByPrefs(Profile* profile, const DownloadItem& item) {

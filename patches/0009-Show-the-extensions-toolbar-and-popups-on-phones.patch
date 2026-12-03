@@ -18,10 +18,10 @@ Subject: [PATCH] Show the extensions toolbar and popups on phones
  11 files changed, 71 insertions(+), 10 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
-index 4de5939da4edaac599cb5a03fbcaa77c7dea4b71..67e362b878aaf5ec5fc13af72da10043f5a78683 100644
+index b41d0b7acb6bb80cde959cbc415a52306e05893c..151965ea8bead27aa5136a04cbf7006c4e8cf1a5 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
-@@ -2830,7 +2830,7 @@ public class ToolbarManager
+@@ -2825,7 +2825,7 @@ public class ToolbarManager
                                                          mActivityTabProvider.asObservable(),
                                                          mTabCreatorManager.getTabCreator(false),
                                                          getBrowsingModeThemeColorProvider(),
@@ -82,7 +82,7 @@ index 2c4ab4018cf8c935f627b5caeccad3b623ee4f2c..5c22edf89505c744777a647520a157b1
    html {
      --panel-icon-color: var(--google-grey-500);
 diff --git a/chrome/browser/resources/extensions/toggle_row.css b/chrome/browser/resources/extensions/toggle_row.css
-index bc5311b8ec5c1aa4b38213331d20179bfbf4336a..d59786d4a18c3d6ef4d5b1250c7ba4ac0b846b60 100644
+index 09d5b32da71c53b0a4f8d86a029568ae25491a8c..fe39bd4b67f74c646f06ba86daea77741bee8b28 100644
 --- a/chrome/browser/resources/extensions/toggle_row.css
 +++ b/chrome/browser/resources/extensions/toggle_row.css
 @@ -11,7 +11,7 @@
@@ -158,10 +158,10 @@ index 9e1f21d5a0c8ec9cdf75ca8a24c30adadd16af0c..dfbf25b97e1d5dd5c34c93eac5585b2d
              android:id="@+id/signin_button_stub"
              android:layout="@layout/signin_button_view"
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListCoordinator.java
-index 348709b581dc786f7096f26c80ee91705d934c9c..ce18c7157ba4f28f4a0d423f4b244798c3ee02cf 100644
+index 1699bf1fee81dc76a580d7411cc7b0a3b7618dd5..32b49a5144a61bd06ae9968051dbc732c952396d 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListCoordinator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListCoordinator.java
-@@ -227,6 +227,10 @@ public class ExtensionActionListCoordinator implements Destroyable {
+@@ -230,6 +230,10 @@ public class ExtensionActionListCoordinator implements Destroyable {
      }
  
      public class RecyclerViewDelegate {
@@ -173,10 +173,10 @@ index 348709b581dc786f7096f26c80ee91705d934c9c..ce18c7157ba4f28f4a0d423f4b244798
           * Retrieves the view representing the button for a specific extension action.
           *
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
-index da03f2af9890d720c06e442c5a61ffcf4820bdc3..f1f7f2e8b648cb8b17f0370238a9aa34c7bf9f70 100644
+index e8b78c93daab9b4307d09cdbc5c9aeadffe3955a..5ed63e4187ca0617b6965169d0e1fd67e7bd1bf1 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
-@@ -712,12 +712,8 @@ class ExtensionActionListMediator implements Destroyable {
+@@ -770,12 +770,8 @@ class ExtensionActionListMediator implements Destroyable {
  
          ListMenuButton buttonView =
                  (ListMenuButton) mRecyclerViewDelegate.getButtonViewForId(actionId);
@@ -191,7 +191,7 @@ index da03f2af9890d720c06e442c5a61ffcf4820bdc3..f1f7f2e8b648cb8b17f0370238a9aa34
  
          Activity activity = mWindowAndroid.getActivity().get();
          if (activity == null) {
-@@ -730,13 +726,15 @@ class ExtensionActionListMediator implements Destroyable {
+@@ -788,13 +784,15 @@ class ExtensionActionListMediator implements Destroyable {
          // the "pressed" look while loading the action popup too. For context menu {@link
          // ListMenuButton} already handles this, but not for popup where we show the window
          // ourselves.
@@ -234,10 +234,10 @@ index 157f6a21a919023ea9aa73819c28218a28bbef4e..5964e7c94aec7ad75cfbe8bb0cd47cda
                  new ActivityWindowAndroid(
                          activity,
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
-index 5c44a566850c64fa6884a250811a01e275ddc16c..7dc94fd69d1abfc44902872869d220838393181e 100644
+index 0ff82a394de7859b348e7d3ecc46bd0c20f26b58..9088b51865c68e3e8348d638815cf06d4288198b 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
-@@ -1702,6 +1702,8 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -1694,6 +1694,8 @@ public class ToolbarPhone extends ToolbarLayout
              canvas.restore();
          }
  
@@ -246,7 +246,7 @@ index 5c44a566850c64fa6884a250811a01e275ddc16c..7dc94fd69d1abfc44902872869d22083
          // Draw the signin button if visible.
          if (mSigninButtonCoordinator != null && mSigninButtonCoordinator.isVisible()) {
              View signinButtonView = mSigninButtonCoordinator.getViewForDrawing();
-@@ -1845,6 +1847,19 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -1837,6 +1839,19 @@ public class ToolbarPhone extends ToolbarLayout
          return new Rect(left, top, right, bottom);
      }
  

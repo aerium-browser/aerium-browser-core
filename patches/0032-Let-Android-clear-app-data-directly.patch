@@ -8,7 +8,7 @@ Subject: [PATCH] Let Android clear app data directly
  1 file changed, 1 deletion(-)
 
 diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
-index 6b86cc11595f24852b7ad260a5005779e7b783c6..1b0f03709993882777c96dcea43f43005b6ededc 100644
+index d1682586580eac50b0143401b62a69802ad26085..c9c76581f9da3812acc8cc167da658c241c0eb5f 100644
 --- a/chrome/android/java/AndroidManifest.xml
 +++ b/chrome/android/java/AndroidManifest.xml
 @@ -224,7 +224,6 @@ by a child template that "extends" this file.

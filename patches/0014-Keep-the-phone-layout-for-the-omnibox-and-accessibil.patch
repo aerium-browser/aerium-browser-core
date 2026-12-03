@@ -13,7 +13,7 @@ Subject: [PATCH] Keep the phone layout for the omnibox and accessibility
  6 files changed, 18 insertions(+), 16 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
-index d3c6b8d5de7d7f8c4822db629db36d50236dbb41..8e2d9df46e81f270411a8f25bd8f9d247abfb427 100644
+index 1b1ceb717cf3e9a625d9883afe9374faa87eb1a3..e4be1ae5bf0f267334b842ee7ac98a5e32f2531e 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
 @@ -28,7 +28,6 @@ import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider
@@ -29,24 +29,24 @@ index d3c6b8d5de7d7f8c4822db629db36d50236dbb41..8e2d9df46e81f270411a8f25bd8f9d24
  import org.chromium.content_public.browser.NavigationHandle;
  import org.chromium.content_public.browser.WebContents;
 +import org.chromium.ui.accessibility.AccessibilityState;
+ import org.chromium.ui.base.PageTransition;
  import org.chromium.ui.base.WindowAndroid;
  import org.chromium.url.GURL;
- 
-@@ -270,7 +270,8 @@ public class TabStateBrowserControlsVisibilityDelegate extends BrowserControlsVi
+@@ -290,7 +290,8 @@ public class TabStateBrowserControlsVisibilityDelegate extends BrowserControlsVi
          }
          // TODO(tedchoc): AccessibilityUtil and DeviceClassManager checks do not belong in Tab
          //                logic.  They should be moved to application level checks.
 -        if (ChromeAccessibilityUtil.get().isAccessibilityEnabled()) {
 +        if (AccessibilityState.isTouchExplorationEnabled()
 +                || AccessibilityState.isComplexUserInteractionServiceEnabled()) {
-             enableHidingBrowserControls = false;
              flags |= (1 << (int) LockReason.A11Y_ENABLED);
          }
+         if (!DeviceClassManager.enableFullscreen()) {
 diff --git a/chrome/browser/flag-metadata.json b/chrome/browser/flag-metadata.json
-index e8ed4adb86f73723b15a7a8456ef07bbd7b529f3..2d91ad865d7e1de809fdc8c9b90a0510df49cfb6 100644
+index 1f2be92e748c92de1d8c053c74cae77d305424ed..b5e9b415635743f059f1c2319d3be637b6e3e753 100644
 --- a/chrome/browser/flag-metadata.json
 +++ b/chrome/browser/flag-metadata.json
-@@ -270,7 +270,7 @@
+@@ -288,7 +288,7 @@
      "owners": [
        "etiennep@google.com", "fdoray@google.com"
      ],
@@ -55,7 +55,7 @@ index e8ed4adb86f73723b15a7a8456ef07bbd7b529f3..2d91ad865d7e1de809fdc8c9b90a0510
    },
    {
      "name": "allow-all-sites-to-initiate-mirroring",
-@@ -387,7 +387,7 @@
+@@ -397,7 +397,7 @@
    {
      "name": "android-bottom-bar",
      "owners": [ "polardz@google.com", "ckitagawa@chromium.com", "clank-tab-dev@google.com" ],
@@ -64,7 +64,7 @@ index e8ed4adb86f73723b15a7a8456ef07bbd7b529f3..2d91ad865d7e1de809fdc8c9b90a0510
    },
    {
      "name": "android-bricks-native-page",
-@@ -1957,7 +1957,7 @@
+@@ -1963,7 +1963,7 @@
    {
      "name": "cct-open-in-browser-button-if-allowed-by-embedder",
      "owners": ["kamalchoudhury@google.com", "edmundw@google.com"],
@@ -73,16 +73,16 @@ index e8ed4adb86f73723b15a7a8456ef07bbd7b529f3..2d91ad865d7e1de809fdc8c9b90a0510
    },
    {
      "name": "cct-open-in-browser-button-if-enabled-by-embedder",
-@@ -2837,7 +2837,7 @@
+@@ -2808,7 +2808,7 @@
    {
      "name": "darken-websites-checkbox-in-themes-setting",
      "owners": [ "nemco@google.com", "wenyufu@google.com", "twellington@chromium.org" ],
--    "expiry_milestone": 160
+-    "expiry_milestone": 180
 +    "expiry_milestone": -1
    },
    {
      "name": "data-controls-search-with",
-@@ -3500,7 +3500,7 @@
+@@ -3494,7 +3494,7 @@
    {
      "name": "enable-accessibility-sequential-focus",
      "owners": [ "jocelyntran@google.com", "//ui/accessibility/OWNERS" ],
@@ -91,16 +91,16 @@ index e8ed4adb86f73723b15a7a8456ef07bbd7b529f3..2d91ad865d7e1de809fdc8c9b90a0510
    },
    {
      "name": "enable-accessibility-shake-to-locate",
-@@ -4977,7 +4977,7 @@
+@@ -4959,7 +4959,7 @@
    {
      "name": "enforce-incognito-isolation",
      "owners": [ "shuyng@google.com", "clank-large-form-factors@google.com" ],
--    "expiry_milestone": 162
+-    "expiry_milestone": 170
 +    "expiry_milestone": -1
    },
    {
-     "name": "enforce-system-aec",
-@@ -6396,7 +6396,7 @@
+     "name": "enhanced-calendar",
+@@ -6372,7 +6372,7 @@
    {
      "name": "inline-pdf-v2",
      "owners": [ "rathomas@google.com", "clank-large-form-factors@google.com" ],
@@ -109,7 +109,7 @@ index e8ed4adb86f73723b15a7a8456ef07bbd7b529f3..2d91ad865d7e1de809fdc8c9b90a0510
    },
    {
      "name": "inline-pdf-v2-incognito",
-@@ -6918,7 +6918,7 @@
+@@ -6876,7 +6876,7 @@
        "twellington@chromium.org",
        "skavuluru@google.com"
      ],
@@ -118,7 +118,7 @@ index e8ed4adb86f73723b15a7a8456ef07bbd7b529f3..2d91ad865d7e1de809fdc8c9b90a0510
    },
    {
      "name": "long-screenshots-lenient-memory-check",
-@@ -7538,7 +7538,7 @@
+@@ -7483,7 +7483,7 @@
    {
      "name": "offline-auto-fetch",
      "owners": [ "tbansal@google.com" ],
@@ -127,11 +127,11 @@ index e8ed4adb86f73723b15a7a8456ef07bbd7b529f3..2d91ad865d7e1de809fdc8c9b90a0510
    },
    {
      "name": "omaha-min-sdk-version-android",
-@@ -10071,7 +10071,7 @@
+@@ -9875,7 +9875,7 @@
    {
      "name": "use-fullscreen-insets-api",
      "owners": [ "clhager@google.com"],
--    "expiry_milestone": 140
+-    "expiry_milestone": 165
 +    "expiry_milestone": -1
    },
    {
@@ -150,10 +150,10 @@ index 0d80babfbdfb850f6f18c11e995bb3c5be839491..a21b3e3266364f77c9f44b3f4b51d659
  
      /**
 diff --git a/chrome/browser/ui/messages/android/java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarManager.java b/chrome/browser/ui/messages/android/java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarManager.java
-index 3785c8dab587bf13771a47091961280ee59c6df9..c7e3b1db071b243c80c7ada5eca1732cb759a686 100644
+index 1f55f2f09670f717a62ff3526118d2992cef79ad..99e4150efc9079d2531fb1a9a589f0c9c465703d 100644
 --- a/chrome/browser/ui/messages/android/java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarManager.java
 +++ b/chrome/browser/ui/messages/android/java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarManager.java
-@@ -594,7 +594,8 @@ public class SnackbarManager
+@@ -627,7 +627,8 @@ public class SnackbarManager
          // If a11y is on, set a longer minimum duration; otherwise, use the recommended timeout
          // duration.
          int minDuration =

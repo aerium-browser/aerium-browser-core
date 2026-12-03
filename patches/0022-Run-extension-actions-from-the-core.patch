@@ -22,7 +22,7 @@ index 3ba82278067e221d0881741a40415741bfecb959..6fa43db8fbe0516aecce1cb0a7af65d8
      ToolbarWidthConsumer getPoppedOutActionWidthConsumer();
  
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java
-index 5ab7710131bc8048cdb9f80c6085f0fe0c488f58..74b00c6ae9ec845d9a330c44c01a509743c2c4e7 100644
+index f49a66e7a071786164ecadd9b53db5f6530a5a9e..b817cc621edc365a3e5d645e620224976022b17f 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java
 @@ -37,6 +37,7 @@ import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask;
@@ -33,7 +33,7 @@ index 5ab7710131bc8048cdb9f80c6085f0fe0c488f58..74b00c6ae9ec845d9a330c44c01a5097
  import org.chromium.chrome.browser.user_education.IphCommandBuilder;
  import org.chromium.chrome.browser.user_education.UserEducationHelper;
  import org.chromium.components.embedder_support.contextmenu.ContextMenuPopulatorFactory;
-@@ -314,6 +315,12 @@ public class ExtensionsToolbarCoordinatorImpl
+@@ -316,6 +317,12 @@ public class ExtensionsToolbarCoordinatorImpl
                  backgroundResource);
      }
  

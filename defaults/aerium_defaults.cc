@@ -61,6 +61,7 @@ constexpr const char* kFeaturesOff[] = {
     "OptimizationTargetPrediction",
     "SafetyHub",
     "SafetyHubThreeDotDetails",
+    "Ttc",
     "WebGPUService",
 };
 
@@ -75,7 +76,6 @@ constexpr const char* kFeaturesOn[] = {
     "OmniboxSiteSearch",
     "OriginKeyedProcessesByDefault",
     "PartitionConnectionsByNetworkIsolationKey",
-    "ReduceAcceptLanguage",
     "SitePerProcess",
     "SplitCacheByIncludeCredentials",
     "SplitCacheByNetworkIsolationKey",

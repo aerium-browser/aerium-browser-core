@@ -21,10 +21,10 @@ index e778aefef2c32caa29253d80ce46da0a02fa1f73..a65cd32c6a735c655cd7ef39ae54558c
  <style>
    @media (prefers-color-scheme: dark) {
 diff --git a/front_end/panels/settings/settingsScreen.css b/front_end/panels/settings/settingsScreen.css
-index 616d0f8f5fc4c5d58cb6ca01be72e3a98dfda193..6ce09159b24745b9ff2561b2fea6c57a1b6c600f 100644
+index 90a72f75f5bc5bcf62c89ac4235bc1aa35058ba9..e959a3b3c9b2c5cd2ee82b435e50ea358350d1ec 100644
 --- a/front_end/panels/settings/settingsScreen.css
 +++ b/front_end/panels/settings/settingsScreen.css
-@@ -160,3 +160,9 @@ devtools-button.link-icon {
+@@ -161,3 +161,9 @@ devtools-button.link-icon {
      color: canvastext;
    }
  }

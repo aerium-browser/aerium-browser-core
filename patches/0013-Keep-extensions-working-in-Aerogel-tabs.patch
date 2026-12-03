@@ -13,10 +13,10 @@ Subject: [PATCH] Keep extensions working in Aerogel tabs
  6 files changed, 30 insertions(+), 12 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index 36abe5f6a5a5b3a94fa271134e810c9f9252b87d..a71280cbc04a43a3de1458639f368314930a4e4d 100644
+index 664e2bb13af04ae31a15dffc0d30fb6aa4f4fd4d..9bc57a3dc0611ff651b72820bbb08e5c7696e843 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -1320,15 +1320,17 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1333,15 +1333,17 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                          defaultPaneId);
          // TODO(crbug.com/444024982): Preserve default pane via PaneListBuilder.
          var builder = hubProvider.getPaneListBuilder();
@@ -88,10 +88,10 @@ index b21c05ff433ccd22ffc29ccfe0301cbd90afe142..5445ed114d98bf8fd8e4dc79ddfe63e0
                "ProfileDestroyer::DestroyOTRProfileWhenAppropriateWithTimeout",
                [&](perfetto::EventContext ctx) {
 diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
-index 861b89ba9b5a3f991bf72064fdc244551550998b..39d705f811010c4a4e6d42990afde6d5a0a8cbca 100644
+index 81664ac48d5b886bf6fe8888a6caeeefcbecb98d..0a1da6fa6d0c4f28f937c92cdc7aa9fed7717373 100644
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
-@@ -832,6 +832,15 @@ WebContents* WebContents::FromRenderViewHost(RenderViewHost* rvh) {
+@@ -830,6 +830,15 @@ WebContents* WebContents::FromRenderViewHost(RenderViewHost* rvh) {
        static_cast<RenderViewHostImpl*>(rvh)->GetDelegate());
  }
  
@@ -108,10 +108,10 @@ index 861b89ba9b5a3f991bf72064fdc244551550998b..39d705f811010c4a4e6d42990afde6d5
    OPTIONAL_TRACE_EVENT1(TRACE_DISABLED_BY_DEFAULT("content.verbose"),
                          "WebContents::FromRenderFrameHost", "render_frame_host",
 diff --git a/content/public/browser/web_contents.h b/content/public/browser/web_contents.h
-index 50aa101a5c9bbc16392541918a1e0c3687af0ddc..33a9a0c5b734e9a7ce6bd356ed88ff23c4ecc305 100644
+index 69f0bc7fab9de8f19590fb342c8af88dee628d16..f167d679c0c22a8e2a390e3ebf2e959c31c47851 100644
 --- a/content/public/browser/web_contents.h
 +++ b/content/public/browser/web_contents.h
-@@ -446,6 +446,9 @@ class WebContents : public PageNavigator, public base::SupportsUserData {
+@@ -458,6 +458,9 @@ class WebContents : public PageNavigator, public base::SupportsUserData {
    //   one case where a RenderFrameHost can be active but not primary.
    CONTENT_EXPORT static WebContents* FromRenderFrameHost(RenderFrameHost* rfh);
  
@@ -122,10 +122,10 @@ index 50aa101a5c9bbc16392541918a1e0c3687af0ddc..33a9a0c5b734e9a7ce6bd356ed88ff23
    // return nullptr if the RenderFrameHost is shutting down.
    CONTENT_EXPORT static WebContents* FromFrameTreeNodeId(
 diff --git a/extensions/browser/process_manager.cc b/extensions/browser/process_manager.cc
-index 32c123e98e169c44fe18511abf191facc1a41092..35a1237c3a15304dfebd0f9de7060633af6e44b8 100644
+index 017b5107b3e317a4c28889b33518fc7285a1fd63..5ab57ef9470ec8f117cb50a5606cb17b8295292d 100644
 --- a/extensions/browser/process_manager.cc
 +++ b/extensions/browser/process_manager.cc
-@@ -23,6 +23,7 @@
+@@ -25,6 +25,7 @@
  #include "base/time/time.h"
  #include "base/trace_event/trace_event.h"
  #include "base/uuid.h"
@@ -133,7 +133,7 @@ index 32c123e98e169c44fe18511abf191facc1a41092..35a1237c3a15304dfebd0f9de7060633
  #include "components/back_forward_cache/back_forward_cache_disable.h"
  #include "components/back_forward_cache/disabled_reason_id.h"
  #include "content/public/browser/browser_context.h"
-@@ -213,7 +214,12 @@ ProcessManager::ProcessManager(BrowserContext* context,
+@@ -216,7 +217,12 @@ ProcessManager::ProcessManager(BrowserContext* context,
  
    // Only the original profile needs to listen for ready to create background
    // pages for all spanning extensions.

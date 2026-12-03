@@ -21,10 +21,10 @@ index c10df92f30b1292a8243f376025e81afcefba78d..c2814800f342e8c4fcbd95d1fe20dfbf
 +
  // See note at top of file about why adding LoadFlags is often a bad idea.
 diff --git a/net/dns/dns_http_attempt.cc b/net/dns/dns_http_attempt.cc
-index 1f049eb708cd2ee3cecdab87e37adc4b0ece21b3..14f7a98c28af0631f3a2fa2e8309ba34562f1d6a 100644
+index cb16955131093c54f50be9c05fc9b56687334cf2..e730b126e5d438ba5f6bcb1890a66544ff12c54e 100644
 --- a/net/dns/dns_http_attempt.cc
 +++ b/net/dns/dns_http_attempt.cc
-@@ -176,7 +176,7 @@ DnsHTTPAttempt::DnsHTTPAttempt(base::WeakPtr<ResolveContext> resolve_context,
+@@ -173,7 +173,7 @@ DnsHTTPAttempt::DnsHTTPAttempt(base::WeakPtr<ResolveContext> resolve_context,
    // avoid deadlock and enable the use of preconfigured IP addresses.
    request_->SetSecureDnsPolicy(SecureDnsPolicy::kBootstrap);
    request_->SetLoadFlags(request_->load_flags() | LOAD_DISABLE_CACHE |
@@ -34,10 +34,10 @@ index 1f049eb708cd2ee3cecdab87e37adc4b0ece21b3..14f7a98c28af0631f3a2fa2e8309ba34
    request_->set_isolation_info(GetDohIsolationInfo());
  }
 diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_request_http_job.cc
-index 71efdab38ccd67b814b2240e89d80db8d28dc158..0fa346e4547501ca6aaa9123eaa21857f35066fc 100644
+index 9f7dc4c09420fac33f21922bbb32e8c11e85b32d..b6195fb6d4988c577e6c93300fec2cf14ab19bd2 100644
 --- a/net/url_request/url_request_http_job.cc
 +++ b/net/url_request/url_request_http_job.cc
-@@ -492,10 +492,12 @@ void URLRequestHttpJob::Start() {
+@@ -498,10 +498,12 @@ void URLRequestHttpJob::Start() {
                                            referer_value);
    }
  
@@ -54,7 +54,7 @@ index 71efdab38ccd67b814b2240e89d80db8d28dc158..0fa346e4547501ca6aaa9123eaa21857
  
    AddExtraHeaders();
  
-@@ -762,12 +764,14 @@ void URLRequestHttpJob::StartTransactionInternal() {
+@@ -791,12 +793,14 @@ void URLRequestHttpJob::StartTransactionInternal() {
  }
  
  void URLRequestHttpJob::AddExtraHeaders() {

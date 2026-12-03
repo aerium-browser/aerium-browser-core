@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fatih-gh <fatih@aeriumbrowser.com>
+Date: Thu, 1 Jan 2026 00:00:00 +0000
+Subject: [PATCH] Trim the language list pages can read
+
+---
+ chrome/browser/net/profile_network_context_service.cc       | 2 +-
+ third_party/blink/renderer/core/frame/navigator_language.cc | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/browser/net/profile_network_context_service.cc
+index 99f0d3bb7eb1d0461740b7a6cd0f7c2dffba5a47..a96f9ffd1acf6652679882bd83ab4e674722c8f4 100644
+--- a/chrome/browser/net/profile_network_context_service.cc
++++ b/chrome/browser/net/profile_network_context_service.cc
+@@ -711,7 +711,7 @@ void ProfileNetworkContextService::OnThirdPartyCookieBlockingChanged(
+ }
+ 
+ std::string ProfileNetworkContextService::ComputeAcceptLanguage() const {
+-  return ComputeAcceptLanguageFromPref(language::GetLanguagesWithMaxCount(
++  return ComputeAcceptLanguageFromPref(language::GetFirstLanguage(
+       profile_->IsOffTheRecord()
+           ? language::GetIncognitoLanguageList(pref_accept_language_.GetValue())
+           : pref_accept_language_.GetValue()));
+diff --git a/third_party/blink/renderer/core/frame/navigator_language.cc b/third_party/blink/renderer/core/frame/navigator_language.cc
+index a333624eaee89ea77da398bb4ef27059a05df9f0..0f9cc76b01979a04b3e094ed056a6def09cb9575 100644
+--- a/third_party/blink/renderer/core/frame/navigator_language.cc
++++ b/third_party/blink/renderer/core/frame/navigator_language.cc
+@@ -77,6 +77,7 @@ void NavigatorLanguage::EnsureUpdatedLanguage() {
+ 
+   if (languages_dirty_) {
+     languages_ = ParseAndSanitize(GetAcceptLanguages());
++    languages_.Shrink(1);
+     languages_dirty_ = false;
+   }
+ }

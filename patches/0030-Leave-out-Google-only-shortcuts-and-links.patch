@@ -6,9 +6,9 @@ Subject: [PATCH] Leave out Google only shortcuts and links
 ---
  .../res/xml/legal_information_preferences.xml | 12 ------
  .../settings/AppearanceSettingsFragment.java  | 12 +-----
+ .../customtabs/CustomTabLauncherImpl.java     |  6 ++-
  .../feedback/HelpAndFeedbackLauncherImpl.java |  3 +-
  .../browser/ntp/IncognitoDescriptionView.java | 42 ++-----------------
- .../SettingsCustomTabLauncherImpl.java        |  6 ++-
  ...llbackHelpAndFeedbackLauncherDelegate.java |  4 +-
  .../HelpAndFeedbackLauncherDelegate.java      |  2 +-
  .../ImageDescriptionsController.java          |  3 +-
@@ -67,6 +67,23 @@ index 32d47b979afa323b1e109a39c6b358c5049be9c9..9a615eaba3db63a745db72ddf9381e35
      }
  
      static boolean shouldShowHomepagePref(Context context) {
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabLauncherImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabLauncherImpl.java
+index 2341f1d6adefedf4c080a56e5e4558d2426606f7..0f148f8c89dd6f40e45438fa554e8d6088a190b0 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabLauncherImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabLauncherImpl.java
+@@ -22,7 +22,11 @@ public class CustomTabLauncherImpl implements CustomTabLauncher {
+     public void openUrlInCct(Context context, String url) {
+         CustomTabsIntent customTabIntent =
+                 new CustomTabsIntent.Builder().setShowTitle(true).build();
+-        customTabIntent.intent.setData(Uri.parse(url));
++        String target =
++                url.startsWith("https://support.google.com/")
++                        ? "https://aeriumbrowser.com/"
++                        : url;
++        customTabIntent.intent.setData(Uri.parse(target));
+         Intent intent =
+                 LaunchIntentDispatcher.createCustomTabActivityIntent(
+                         context, customTabIntent.intent);
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/feedback/HelpAndFeedbackLauncherImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/feedback/HelpAndFeedbackLauncherImpl.java
 index b2efe1f4727f29e96c95da3033f9f9069769cd9d..6ea23aaf900e4a2f5ae89ae0b85dff708d9b88f1 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/feedback/HelpAndFeedbackLauncherImpl.java
@@ -82,10 +99,10 @@ index b2efe1f4727f29e96c95da3033f9f9069769cd9d..6ea23aaf900e4a2f5ae89ae0b85dff70
      private static @Nullable ProfileKeyedMap<HelpAndFeedbackLauncher> sProfileToLauncherMap;
      private final HelpAndFeedbackLauncherDelegate mDelegate;
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/IncognitoDescriptionView.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/IncognitoDescriptionView.java
-index d76fc6eedd75def3d10001aff6bc67365520e5ae..b4384228621c8df784559390b20cb4e83f06b542 100644
+index 9b3f3fb2542324b2b7016cc2c4ca6a4967a16f56..1f953e570d3408c00db41474dda49793e628bf6c 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/IncognitoDescriptionView.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ntp/IncognitoDescriptionView.java
-@@ -417,44 +417,10 @@ public class IncognitoDescriptionView extends LinearLayout {
+@@ -420,44 +420,10 @@ public class IncognitoDescriptionView extends LinearLayout {
  
      /** Adjust the "Learn More" link. */
      private void adjustLearnMore() {
@@ -134,23 +151,6 @@ index d76fc6eedd75def3d10001aff6bc67365520e5ae..b4384228621c8df784559390b20cb4e8
      }
  
      /** Adjust the Cookie Controls Card. */
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsCustomTabLauncherImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsCustomTabLauncherImpl.java
-index 75b4d46a5cfc356ed1139ce72c6296fcbb877a43..b3439df5b10e15ddee50069b57116ec32ba6615d 100644
---- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsCustomTabLauncherImpl.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsCustomTabLauncherImpl.java
-@@ -22,7 +22,11 @@ public class SettingsCustomTabLauncherImpl implements SettingsCustomTabLauncher
-     public void openUrlInCct(Context context, String url) {
-         CustomTabsIntent customTabIntent =
-                 new CustomTabsIntent.Builder().setShowTitle(true).build();
--        customTabIntent.intent.setData(Uri.parse(url));
-+        String target =
-+                url.startsWith("https://support.google.com/")
-+                        ? "https://aeriumbrowser.com/"
-+                        : url;
-+        customTabIntent.intent.setData(Uri.parse(target));
-         Intent intent =
-                 LaunchIntentDispatcher.createCustomTabActivityIntent(
-                         context, customTabIntent.intent);
 diff --git a/chrome/browser/feedback/android/java/src/org/chromium/chrome/browser/feedback/FallbackHelpAndFeedbackLauncherDelegate.java b/chrome/browser/feedback/android/java/src/org/chromium/chrome/browser/feedback/FallbackHelpAndFeedbackLauncherDelegate.java
 index e51d6455a82d1e04d115792944183b68aad9cad8..13a41ef605b8d762d042321a7300cd2b3e8b85ab 100644
 --- a/chrome/browser/feedback/android/java/src/org/chromium/chrome/browser/feedback/FallbackHelpAndFeedbackLauncherDelegate.java
@@ -222,10 +222,10 @@ index 887dc4583050a740cad85c200b9141d5bd5a6824..cfda3356b8e0fffae46a6121b09b263f
          }
  
 diff --git a/chrome/browser/ui/omnibox/omnibox_pedal_implementations.cc b/chrome/browser/ui/omnibox/omnibox_pedal_implementations.cc
-index 0e9606af4ba376d96a1bb9cc2c1acfc2017086ee..5c7469abe267b4be0dea912398ffc3e729cdb944 100644
+index 534ddef3138bc8b9b49e276c7879696653a00826..7aec5cdb54d2737f8a5cf9a678faafc0b7ad0f2c 100644
 --- a/chrome/browser/ui/omnibox/omnibox_pedal_implementations.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_pedal_implementations.cc
-@@ -2063,12 +2063,7 @@ GetPedalImplementations(OmniboxPedalProfileType profile_type,
+@@ -2040,12 +2040,7 @@ GetPedalImplementations(OmniboxPedalProfileType profile_type,
    if (!otr && !guest) {
      add(new OmniboxPedalClearBrowsingData(/*incognito=*/false));
    }

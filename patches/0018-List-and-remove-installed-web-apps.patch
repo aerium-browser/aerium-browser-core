@@ -8,7 +8,7 @@ Subject: [PATCH] List and remove installed web apps
  1 file changed, 18 insertions(+)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebappRegistry.java b/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebappRegistry.java
-index dd9fc7b2c2d28b4ecbbbcc9e4cadcba03634fd7e..851806b9d80a7c5eb67fae5a3091f11cbe61633f 100644
+index defb76447daeb4e1cb406ec2bb2ef94efb48b0fb..d8a8d120e1f029d2a19419147df2ab7c3833a9ba 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebappRegistry.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebappRegistry.java
 @@ -300,6 +300,24 @@ public class WebappRegistry {

@@ -8,10 +8,10 @@ Subject: [PATCH] Load restored tabs when they are opened
  1 file changed, 7 deletions(-)
 
 diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
-index c18b999e9b09c75e24d46f085dd8627a89196a5f..e69a0869fef9ab99efda0f268f916d2363165f64 100644
+index 8974b92b15d73e45f3da0a068be452c06d1b40ac..763cfe88f9d28118f2e4b72f1bd5b20733c91802 100644
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
-@@ -251,13 +251,6 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+@@ -266,13 +266,6 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
    feature_overrides.EnableFeature(features::kLazyBrowserInterfaceBroker);
    feature_overrides.EnableFeature(chrome::android::kLoadAllTabsAtStartup);
  

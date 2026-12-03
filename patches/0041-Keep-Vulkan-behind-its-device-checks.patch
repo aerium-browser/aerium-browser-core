@@ -8,10 +8,10 @@ Subject: [PATCH] Keep Vulkan behind its device checks
  1 file changed, 6 deletions(-)
 
 diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
-index ab68f2b16cb667a2ae4cf30d350677f708117517..c18b999e9b09c75e24d46f085dd8627a89196a5f 100644
+index edd800a8d1e78d8697f481ebdd48a9f657da186e..8974b92b15d73e45f3da0a068be452c06d1b40ac 100644
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
-@@ -220,12 +220,6 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+@@ -235,12 +235,6 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
    // on desktop Android as a native workaround for Intel hardware scalers.
    feature_overrides.EnableFeature(features::kAndroidYuvOverlayEvenAlignment);
  

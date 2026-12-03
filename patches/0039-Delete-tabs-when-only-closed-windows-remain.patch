@@ -9,10 +9,10 @@ Subject: [PATCH] Delete tabs when only closed windows remain
  2 files changed, 22 insertions(+), 1 deletion(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index bb324cbd7f8e85d4de77715da45c94da265a9a7d..7a1344cfcc76bc5789ee778633066aba33e08c49 100644
+index f1bc314317a8ae44bfac687611ab1d5400c0f976..3199112aafd254f302423b4428c3334fee1affd0 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -6112,6 +6112,10 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -6179,6 +6179,10 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
          return mMultiInstanceManager;
      }
  
@@ -24,10 +24,10 @@ index bb324cbd7f8e85d4de77715da45c94da265a9a7d..7a1344cfcc76bc5789ee778633066aba
          return mMismatchedIndicesHandler;
      }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
-index 2c9b5e8b19709189cdc4e19b54d5585e70f8eade..56471c2f0693d9509411fc20bb9c681794e42d30 100644
+index 223a2920c7611d066d0f5094d8095291cd978605..7e32fe6286320276b07ed955bd443533c9e7a108 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
-@@ -49,7 +49,9 @@ import org.chromium.chrome.R;
+@@ -48,7 +48,9 @@ import org.chromium.chrome.R;
  import org.chromium.chrome.browser.browsing_data.BrowsingDataCounterBridge.BrowsingDataCounterCallback;
  import org.chromium.chrome.browser.browsing_data.TimePeriodUtils.TimePeriodSpinnerOption;
  import org.chromium.chrome.browser.feedback.HelpAndFeedbackLauncherFactory;
@@ -37,7 +37,7 @@ index 2c9b5e8b19709189cdc4e19b54d5585e70f8eade..56471c2f0693d9509411fc20bb9c6817
  import org.chromium.chrome.browser.multiwindow.MultiInstanceManager.PersistedInstanceType;
  import org.chromium.chrome.browser.multiwindow.MultiWindowUtils;
  import org.chromium.chrome.browser.password_manager.ManagePasswordsReferrer;
-@@ -415,6 +417,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -404,6 +406,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
                          ? navigation.getPreviousSettingsPageUrl()
                          : null;
          onClearBrowsingData();
@@ -45,7 +45,7 @@ index 2c9b5e8b19709189cdc4e19b54d5585e70f8eade..56471c2f0693d9509411fc20bb9c6817
          showProgressDialog();
          Set<Integer> dataTypes = new ArraySet<>();
          for (@DialogOption Integer option : options) {
-@@ -1132,7 +1135,21 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -1133,7 +1136,21 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
      }
  
      private boolean isInMultiWindowMode() {

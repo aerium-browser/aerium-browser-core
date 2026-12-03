@@ -8,10 +8,10 @@ Subject: [PATCH] Leave the experimental GPU file sandbox off
  1 file changed, 4 deletions(-)
 
 diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
-index ff5499119889fbb1642d339ebace07c73f894c21..ab68f2b16cb667a2ae4cf30d350677f708117517 100644
+index 9a3372e051c53018e6d6ea578c5c260cf3ed9793..edd800a8d1e78d8697f481ebdd48a9f657da186e 100644
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
-@@ -172,10 +172,6 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+@@ -187,10 +187,6 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
    // Enable V8 optimizations for high-end Android Desktop devices.
    // TODO(crbug.com/425860368): Remove when the feature is stable.
    feature_overrides.EnableFeature(features::kV8AndroidDesktopHighEndConfig);

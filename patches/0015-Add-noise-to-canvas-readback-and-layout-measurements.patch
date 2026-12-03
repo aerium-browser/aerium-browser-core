@@ -40,7 +40,7 @@ Subject: [PATCH] Add noise to canvas readback and layout measurements
  create mode 100644 third_party/blink/renderer/platform/graphics/fingerprint_noise.h
 
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
-index 03bdfa57e214d96f132a9cc8e75a05f5b6d48135..4a88b3f7f00db50658ab1d74df343acc48ad6567 100644
+index 913815a9eb93eaa867f183fbfce22e49b4fce18b..0611287c211568a75911d62357c08d116f9a0acf 100644
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
 @@ -33,6 +33,7 @@
@@ -51,7 +51,7 @@ index 03bdfa57e214d96f132a9cc8e75a05f5b6d48135..4a88b3f7f00db50658ab1d74df343acc
  #include "base/i18n/language_tag.h"
  #include "base/location.h"
  #include "base/logging.h"
-@@ -3874,6 +3875,14 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+@@ -3860,6 +3861,14 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
        GetContentClient()->browser()->GetApplicationLocale();
    command_line->AppendSwitchASCII(switches::kLang, locale.tag_string());
  
@@ -67,12 +67,12 @@ index 03bdfa57e214d96f132a9cc8e75a05f5b6d48135..4a88b3f7f00db50658ab1d74df343acc
    if (!base::CommandLine::ForCurrentProcess()
             ->GetSwitchValueNative(switches::kRendererCmdPrefix)
 diff --git a/content/renderer/worker/embedded_shared_worker_stub.cc b/content/renderer/worker/embedded_shared_worker_stub.cc
-index 3ee2556c064b6e77bdeabd9638bff52c890119a5..537b00fcea84602cb3fbc8aa6b42a9eefadb3ac5 100644
+index cd8021db4fbd57cd497642f13d201cfd6121739c..efc0cddd171f188f636a80d75584e30cf748ddd3 100644
 --- a/content/renderer/worker/embedded_shared_worker_stub.cc
 +++ b/content/renderer/worker/embedded_shared_worker_stub.cc
-@@ -142,7 +142,8 @@ EmbeddedSharedWorkerStub::EmbeddedSharedWorkerStub(
+@@ -143,7 +143,8 @@ EmbeddedSharedWorkerStub::EmbeddedSharedWorkerStub(
        std::move(web_worker_fetch_context), std::move(host), this, ukm_source_id,
-       require_cross_site_request_for_cookies,
+       require_cross_site_request_for_cookies, storage_access_api_status,
        std::move(coep_reporting_observer), std::move(dip_reporting_observer),
 -      cross_origin_isolated, info->permissions_policy);
 +      cross_origin_isolated, info->permissions_policy,
@@ -81,10 +81,10 @@ index 3ee2556c064b6e77bdeabd9638bff52c890119a5..537b00fcea84602cb3fbc8aa6b42a9ee
    // If the host drops its connection, then self-destruct.
    receiver_.set_disconnect_handler(base::BindOnce(
 diff --git a/third_party/blink/public/web/web_shared_worker.h b/third_party/blink/public/web/web_shared_worker.h
-index 31ed8a6aaa9b50fa3797dd1f57ada9558935662b..40d69e6a254374a9d642c8003e685f0ef29405d5 100644
+index 9350af504b12d1ee6457d6d5425013f188c8aec1..69dcfe5642e494975d439e37b0161c56b5da4e37 100644
 --- a/third_party/blink/public/web/web_shared_worker.h
 +++ b/third_party/blink/public/web/web_shared_worker.h
-@@ -108,7 +108,8 @@ class BLINK_EXPORT WebSharedWorker {
+@@ -110,7 +110,8 @@ class BLINK_EXPORT WebSharedWorker {
        CrossVariantMojoReceiver<mojom::ReportingObserverInterfaceBase>
            dip_reporting_observer,
        bool cross_origin_isolated,
@@ -163,10 +163,10 @@ index 2e293d4b493fe17f209fedb6b6133bfb68889b15..6ed140faa703ecbe0540d4e060220b80
  
    FontGlobalContext::Init();
 diff --git a/third_party/blink/renderer/core/execution_context/execution_context.cc b/third_party/blink/renderer/core/execution_context/execution_context.cc
-index 0f95cf17f4f4ea443fbff7f20224d07aebfba9b8..2ec8b3b8468bdd93eb5b72be38309810b9a2fd11 100644
+index d3a879ef41e007d7a3e20ee10c5473d78c0f77d4..90cf9cd5f745cc399aeaf668df9e6e9c5f298591 100644
 --- a/third_party/blink/renderer/core/execution_context/execution_context.cc
 +++ b/third_party/blink/renderer/core/execution_context/execution_context.cc
-@@ -49,6 +49,7 @@
+@@ -52,6 +52,7 @@
  #include "third_party/blink/renderer/core/frame/csp/execution_context_csp_delegate.h"
  #include "third_party/blink/renderer/core/frame/integrity_policy.h"
  #include "third_party/blink/renderer/core/frame/local_dom_window.h"
@@ -174,7 +174,7 @@ index 0f95cf17f4f4ea443fbff7f20224d07aebfba9b8..2ec8b3b8468bdd93eb5b72be38309810
  #include "third_party/blink/renderer/core/frame/web_feature.h"
  #include "third_party/blink/renderer/core/inspector/console_message.h"
  #include "third_party/blink/renderer/core/inspector/inspector_audits_issue.h"
-@@ -59,10 +60,12 @@
+@@ -62,10 +63,12 @@
  #include "third_party/blink/renderer/platform/bindings/dom_wrapper_world.h"
  #include "third_party/blink/renderer/platform/bindings/source_location.h"
  #include "third_party/blink/renderer/platform/context_lifecycle_notifier.h"
@@ -187,7 +187,7 @@ index 0f95cf17f4f4ea443fbff7f20224d07aebfba9b8..2ec8b3b8468bdd93eb5b72be38309810
  #include "third_party/blink/renderer/platform/runtime_feature_state/runtime_feature_state_override_context.h"
  #include "third_party/blink/renderer/platform/scheduler/public/event_loop.h"
  #include "third_party/blink/renderer/platform/weborigin/scheme_registry.h"
-@@ -393,6 +396,32 @@ const SecurityOrigin* ExecutionContext::GetSecurityOrigin() const {
+@@ -396,6 +399,32 @@ const SecurityOrigin* ExecutionContext::GetSecurityOrigin() const {
    return security_context_.GetSecurityOrigin();
  }
  
@@ -243,19 +243,19 @@ index 7361d1e456fb1b333044d2812f05b56bbce272b4..4f651199fdcc2b9d2201e1edfe0609fc
  
  }  // namespace blink
 diff --git a/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc b/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
-index b49336b0e1f68527e45bcbb494e0750c4786c658..69d2d4762f9ff574c6ed4cd8edd4f9ec1624a5b9 100644
+index 6dc1a9165cd6a9e04b6f1fd2943696cdaea70242..731295b791c54c54e267cc64c6fd07c38dbf50de 100644
 --- a/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
 +++ b/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
-@@ -308,6 +308,8 @@ void WebSharedWorkerImpl::StartWorkerContext(
-           url::Origin(origin_from_browser)),
-       std::move(coep_reporting_observer), std::move(dip_reporting_observer));
- 
+@@ -355,6 +355,8 @@ void WebSharedWorkerImpl::StartWorkerContext(
+   // They are reported to the worker global scope once it has been created.
+   std::vector<std::pair<mojom::blink::ConsoleMessageLevel, std::string>>
+       permissions_policy_messages;
 +  creation_params->aerium_top_level_site = std::move(aerium_top_level_site_);
 +
    if (RuntimeEnabledFeatures::PermissionsPolicyForSharedWorkersEnabled()) {
-     const url::Origin worker_origin =
-         (creation_params->origin_to_use
-@@ -410,9 +412,11 @@ std::unique_ptr<WebSharedWorker> WebSharedWorker::CreateAndStart(
+     const SecurityOrigin* worker_origin =
+         creation_params->origin_to_use
+@@ -482,9 +484,11 @@ std::unique_ptr<WebSharedWorker> WebSharedWorker::CreateAndStart(
      CrossVariantMojoReceiver<mojom::blink::ReportingObserverInterfaceBase>
          dip_reporting_observer,
      bool is_cross_origin_isolated,
@@ -269,10 +269,10 @@ index b49336b0e1f68527e45bcbb494e0750c4786c658..69d2d4762f9ff574c6ed4cd8edd4f9ec
        script_request_url, script_type, credentials_mode, name,
        constructor_origin, origin_from_browser, is_constructor_secure_context,
 diff --git a/third_party/blink/renderer/core/exported/web_shared_worker_impl.h b/third_party/blink/renderer/core/exported/web_shared_worker_impl.h
-index c833ef3329ea46ae466de0c98b3319609dea0362..62ed8df06d421401840fdeb94bdbb547a678d235 100644
+index d297901cffa55e226f61d2a0b927acbbe9d2c4bf..7cd0d9783cc7be7b3b8b85e419620a8c3b5184c1 100644
 --- a/third_party/blink/renderer/core/exported/web_shared_worker_impl.h
 +++ b/third_party/blink/renderer/core/exported/web_shared_worker_impl.h
-@@ -170,6 +170,8 @@ class CORE_EXPORT WebSharedWorkerImpl final : public WebSharedWorker {
+@@ -175,6 +175,8 @@ class CORE_EXPORT WebSharedWorkerImpl final : public WebSharedWorker {
    bool running_ = false;
    bool asked_to_terminate_ = false;
  
@@ -282,7 +282,7 @@ index c833ef3329ea46ae466de0c98b3319609dea0362..62ed8df06d421401840fdeb94bdbb547
  };
  
 diff --git a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
-index b291deceaaf98045cb6206a4f10ea1cc0f583d93..9794b2ca79f176650b61bd6e000c381576c16e4c 100644
+index a457013e7a407c13c0d7e0cd0c4faf8e67bb1641..2919a5ee4ae4e98174ba5ac8e4d5cc9f8fafa92d 100644
 --- a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
 +++ b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
 @@ -17,6 +17,7 @@
@@ -293,7 +293,7 @@ index b291deceaaf98045cb6206a4f10ea1cc0f583d93..9794b2ca79f176650b61bd6e000c3815
  #include "third_party/blink/renderer/platform/graphics/image_data_buffer.h"
  #include "third_party/blink/renderer/platform/graphics/skia/skia_utils.h"
  #include "third_party/blink/renderer/platform/graphics/unaccelerated_static_bitmap_image.h"
-@@ -222,6 +223,20 @@ CanvasAsyncBlobCreator::CanvasAsyncBlobCreator(
+@@ -187,6 +188,20 @@ CanvasAsyncBlobCreator::CanvasAsyncBlobCreator(
                             std::min(info.height(), max_dimension));
          src_data_.reset(info, src_data_.addr(), src_data_.rowBytes());
        }
@@ -314,7 +314,7 @@ index b291deceaaf98045cb6206a4f10ea1cc0f583d93..9794b2ca79f176650b61bd6e000c3815
      }
    }
  
-@@ -316,9 +331,13 @@ void CanvasAsyncBlobCreator::ScheduleAsyncBlobCreation(const double& quality) {
+@@ -281,9 +296,13 @@ void CanvasAsyncBlobCreator::ScheduleAsyncBlobCreation(const double& quality) {
        // we do not need to use background task runner to reduce load on main.
        // So we just directly encode images on the worker thread.
        Vector<unsigned char> encoded_image;
@@ -331,7 +331,7 @@ index b291deceaaf98045cb6206a4f10ea1cc0f583d93..9794b2ca79f176650b61bd6e000c3815
          context_->GetTaskRunner(TaskType::kCanvasBlobSerialization)
              ->PostTask(
                  FROM_HERE,
-@@ -336,14 +355,17 @@ void CanvasAsyncBlobCreator::ScheduleAsyncBlobCreation(const double& quality) {
+@@ -301,14 +320,17 @@ void CanvasAsyncBlobCreator::ScheduleAsyncBlobCreation(const double& quality) {
      } else {
        // Off-thread case, see (2a) in function comment.
  
@@ -353,10 +353,10 @@ index b291deceaaf98045cb6206a4f10ea1cc0f583d93..9794b2ca79f176650b61bd6e000c3815
    } else {
      // Progressive encoding case, see (1) in function comment.
 diff --git a/third_party/blink/renderer/core/workers/global_scope_creation_params.h b/third_party/blink/renderer/core/workers/global_scope_creation_params.h
-index 676e95ed3fc6f783a8518e4bc677d2ee4523133a..e011b84bf3485f14999b33a75b0acd2d263de545 100644
+index ac91355c45f021af7d6ac57f6a48d0a5ffc14e1a..635c6de1b980e21dd53dc27eff7fddbe9d3fe918 100644
 --- a/third_party/blink/renderer/core/workers/global_scope_creation_params.h
 +++ b/third_party/blink/renderer/core/workers/global_scope_creation_params.h
-@@ -262,6 +262,8 @@ struct CORE_EXPORT GlobalScopeCreationParams final {
+@@ -275,6 +275,8 @@ struct CORE_EXPORT GlobalScopeCreationParams final {
    // origin.
    scoped_refptr<const SecurityOrigin> top_level_frame_security_origin;
  
@@ -402,23 +402,23 @@ index ec5b41f1a3ac7680edda1b9bf28135d6b8e6cb89..478bb6a241b02efb93bb5ceefe36407a
  
  template <>
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-index 95fa446219588ce7f39e0e14e85007d566c09362..6b8c06a7ecf669502033a0b477ff7087b984462f 100644
+index 545555d144b02a2e98d7f2ea0172bbdcea17f09f..7a152b12aad63e97dfe19aee511a672f4e59c529 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -110,6 +110,7 @@
- #include "third_party/blink/renderer/platform/graphics/canvas_2d_resource_provider.h"
+@@ -114,6 +114,7 @@
+ #include "third_party/blink/renderer/platform/graphics/blend_mode.h"
  #include "third_party/blink/renderer/platform/graphics/canvas_image_provider.h"
  #include "third_party/blink/renderer/platform/graphics/exported_canvas_resource.h"
 +#include "third_party/blink/renderer/platform/graphics/fingerprint_noise.h"
  #include "third_party/blink/renderer/platform/graphics/flush_reason.h"
  #include "third_party/blink/renderer/platform/graphics/gpu/canvas_utils.h"
  #include "third_party/blink/renderer/platform/graphics/gpu/shared_gpu_context.h"
-@@ -1512,6 +1513,9 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
+@@ -1681,6 +1682,9 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
+     const bool read_pixels_successful =
          snapshot->PaintImageForCurrentFrame().readPixels(
-             image_data_pixmap.info(), image_data_pixmap.writable_addr(),
-             image_data_pixmap.rowBytes(), sx, sy);
+             image_data->GetSkPixmap(), sx, sy);
 +    if (read_pixels_successful) {
-+      FingerprintNoise::AddToPixels(image_data_pixmap, sx, sy);
++      FingerprintNoise::AddToPixels(image_data->GetSkPixmap(), sx, sy);
 +    }
      if (!read_pixels_successful) {
        SkIRect bounds =
@@ -477,18 +477,18 @@ index 9eb36fe26cc59e1d248b41b1f02adff133585474..ee8d782c8ad41794bad579fc729d475f
  
  void WebGL2RenderingContextBase::RenderbufferStorageHelper(
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-index 44aa417551fd45617f3e6edbea354b63de371a50..df265f6f78cdc7d072d00af5f4d834c6ec0cd4bd 100644
+index 2e4f7f70924d4d951c32feb4cade245dd24f0404..3183b469c2260bc01784d3f1d96dd5e9eda13efa 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-@@ -143,6 +143,7 @@
- #include "third_party/blink/renderer/platform/graphics/canvas_2d_resource_provider.h"
+@@ -142,6 +142,7 @@
+ #include "third_party/blink/renderer/platform/bindings/script_state.h"
+ #include "third_party/blink/renderer/platform/graphics/accelerated_static_bitmap_image.h"
  #include "third_party/blink/renderer/platform/graphics/canvas_non_2d_resource_provider.h"
- #include "third_party/blink/renderer/platform/graphics/canvas_resource.h"
 +#include "third_party/blink/renderer/platform/graphics/fingerprint_noise.h"
  #include "third_party/blink/renderer/platform/graphics/gpu/canvas_utils.h"
  #include "third_party/blink/renderer/platform/graphics/gpu/image_extractor.h"
  #include "third_party/blink/renderer/platform/graphics/gpu/shared_gpu_context.h"
-@@ -5386,6 +5387,41 @@ WebGLRenderingContextBase::GetPackPixelStoreParams() {
+@@ -5373,6 +5374,41 @@ WebGLRenderingContextBase::GetPackPixelStoreParams() {
    return params;
  }
  
@@ -530,7 +530,7 @@ index 44aa417551fd45617f3e6edbea354b63de371a50..df265f6f78cdc7d072d00af5f4d834c6
  WebGLImageConversion::PixelStoreParams
  WebGLRenderingContextBase::GetUnpackPixelStoreParams(TexImageDimension) {
    WebGLImageConversion::PixelStoreParams params;
-@@ -5516,6 +5552,14 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
+@@ -5503,6 +5539,14 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
      }
      ContextGL()->ReadPixels(x, y, width, height, format, type, data);
    }
@@ -546,7 +546,7 @@ index 44aa417551fd45617f3e6edbea354b63de371a50..df265f6f78cdc7d072d00af5f4d834c6
  
  void WebGLRenderingContextBase::RenderbufferStorageImpl(
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
-index bcd1dae95779091d3f49763211faf0e22ae0512b..500c8d73f7189a07281396beb908a78d87ab2733 100644
+index 755e2e523616be95af34916e6dc8770e0a4bd370..33306e99500318ffc83b0395c74a33a038e2a634 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
 @@ -1393,6 +1393,14 @@ class MODULES_EXPORT WebGLRenderingContextBase
@@ -874,7 +874,7 @@ index cea6873688aa94027e21a59041ea5b4416d7e0d9..ba6291214ee017a232fc530a62ff3587
  
  }  // namespace blink
 diff --git a/third_party/blink/renderer/modules/webgpu/gpu_queue.cc b/third_party/blink/renderer/modules/webgpu/gpu_queue.cc
-index 76017b74b8cb8c87f88336346742031a89a260e4..74bcb0b1c25f132a0433f94ad74c138adbb9bbd0 100644
+index e127f45130bb0473f2e0b7a4b6fc0b5e9e3b1975..91fc99e3b0428d5a5640253e4773347295606b79 100644
 --- a/third_party/blink/renderer/modules/webgpu/gpu_queue.cc
 +++ b/third_party/blink/renderer/modules/webgpu/gpu_queue.cc
 @@ -253,6 +253,7 @@ void GPUQueue::WriteBufferImpl(ScriptState* script_state,
@@ -886,10 +886,10 @@ index 76017b74b8cb8c87f88336346742031a89a260e4..74bcb0b1c25f132a0433f94ad74c138a
  }
  
 diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/renderer/platform/BUILD.gn
-index cab74e32a43477babaca1d7f99e5f81709537443..22626c094e644548366ead2f8b5e765df8d65465 100644
+index 3504824bddb2f154befc512bd51ec758d3586630..5d7b2f1c38afb62fd7fbcc797f92d76bb5236b90 100644
 --- a/third_party/blink/renderer/platform/BUILD.gn
 +++ b/third_party/blink/renderer/platform/BUILD.gn
-@@ -1091,6 +1091,8 @@ component("platform") {
+@@ -1112,6 +1112,8 @@ component("platform") {
      "graphics/filters/source_graphic.h",
      "graphics/filters/spot_light_source.cc",
      "graphics/filters/spot_light_source.h",
@@ -899,7 +899,7 @@ index cab74e32a43477babaca1d7f99e5f81709537443..22626c094e644548366ead2f8b5e765d
      "graphics/flush_for_image_listener.h",
      "graphics/flush_reason.h",
 diff --git a/third_party/blink/renderer/platform/fonts/font.cc b/third_party/blink/renderer/platform/fonts/font.cc
-index c2d43e05574a63db5725d9f3379ee0a9fe0a19bb..9b461ec7540c4b8e3f6b066b7bf54273b72cd4d2 100644
+index 6bbadef2d5e623f32cfdd22212a44992f5e9043e..f5eaeb441968643ab95b10465b4f8c65275df5ed 100644
 --- a/third_party/blink/renderer/platform/fonts/font.cc
 +++ b/third_party/blink/renderer/platform/fonts/font.cc
 @@ -40,6 +40,7 @@
@@ -910,7 +910,7 @@ index c2d43e05574a63db5725d9f3379ee0a9fe0a19bb..9b461ec7540c4b8e3f6b066b7bf54273
  #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  #include "third_party/blink/renderer/platform/text/character.h"
  #include "third_party/blink/renderer/platform/text/text_run.h"
-@@ -69,11 +70,14 @@ Font::Font() = default;
+@@ -68,11 +69,14 @@ Font::Font() = default;
  Font::Font(const FontDescription& fd) : font_description_(fd) {}
  
  Font::Font(const FontDescription& font_description, FontSelector* font_selector)
@@ -947,7 +947,7 @@ index 00b7b409ae3bc423e107dd58dc3d26ac46adad77..2411e9a923c0f2924f6490551d9922d0
  struct FontCacheKey {
    DISALLOW_NEW();
 diff --git a/third_party/blink/renderer/platform/fonts/font_description.cc b/third_party/blink/renderer/platform/fonts/font_description.cc
-index 0b9b719bd1b1f8926884a019b87a1b3525da32a6..952b243f1e8bece44ce6a8788e92d3fb0c3fc7bb 100644
+index 4229cba61edb8684a1cdfcfe4ad1cfd044853e63..04d0bde720fb3d8a22f8ac8540d281d74886907c 100644
 --- a/third_party/blink/renderer/platform/fonts/font_description.cc
 +++ b/third_party/blink/renderer/platform/fonts/font_description.cc
 @@ -59,7 +59,7 @@ struct SameSizeAsFontDescription {
@@ -980,7 +980,7 @@ index 0b9b719bd1b1f8926884a019b87a1b3525da32a6..952b243f1e8bece44ce6a8788e92d3fb
    return floorf(computed_or_adjusted_size *
                  FontCacheKey::PrecisionMultiplier()) /
           FontCacheKey::PrecisionMultiplier();
-@@ -413,6 +416,7 @@ uint32_t FontDescription::StyleHashWithoutFamilyList() const {
+@@ -418,6 +421,7 @@ uint32_t FontDescription::StyleHashWithoutFamilyList() const {
    AddFloatToHash(hash, specified_size_);
    AddFloatToHash(hash, computed_size_);
    AddFloatToHash(hash, adjusted_size_);
@@ -989,7 +989,7 @@ index 0b9b719bd1b1f8926884a019b87a1b3525da32a6..952b243f1e8bece44ce6a8788e92d3fb
    AddIntToHash(hash, word_spacing_.GetHash());
    AddIntToHash(hash, fields_as_unsigned_.parts[0]);
 diff --git a/third_party/blink/renderer/platform/fonts/font_description.h b/third_party/blink/renderer/platform/fonts/font_description.h
-index 8b51d357de87021b525fa9f48696df8ee4a3bb0b..f38ca6b9e1d3c9ed5f59d21b14fa43b2dac52acb 100644
+index 24c5f858d2b2bf3561fec684639c9d1c947913ef..76666be1a2962aafb7d76abbf62b72f2e9358d4f 100644
 --- a/third_party/blink/renderer/platform/fonts/font_description.h
 +++ b/third_party/blink/renderer/platform/fonts/font_description.h
 @@ -375,6 +375,7 @@ class PLATFORM_EXPORT FontDescription {
@@ -1215,7 +1215,7 @@ index 0000000000000000000000000000000000000000..3819f2d663e38ebc1ca66fa7c4262f50
 +
 +#endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_GRAPHICS_FINGERPRINT_NOISE_H_
 diff --git a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
-index 8f1c0282af7866c001d0c9708b0fd732183a3282..99d49082f10b068470c0cd624a33131202a6f52b 100644
+index 059250a8d9128a11a27d470db5dca7eade48b40c..0398a24c07ee67b79098f103acdf1a21246a6394 100644
 --- a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
 +++ b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
 @@ -36,6 +36,7 @@
@@ -1226,7 +1226,7 @@ index 8f1c0282af7866c001d0c9708b0fd732183a3282..99d49082f10b068470c0cd624a331312
  #include "third_party/blink/renderer/platform/image-encoders/image_encoder_utils.h"
  #include "third_party/blink/renderer/platform/wtf/text/base64.h"
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
-@@ -151,7 +152,12 @@ bool ImageDataBuffer::EncodeImage(const ImageEncodingMimeType mime_type,
+@@ -150,7 +151,12 @@ bool ImageDataBuffer::EncodeImage(const ImageEncodingMimeType mime_type,
                                    Vector<unsigned char>* encoded_image) const {
    std::optional<skhdr::Metadata> hdr_metadata =
        ImageEncoderUtils::ToSkHdrMetadata(hdr_metadata_);
@@ -1240,7 +1240,7 @@ index 8f1c0282af7866c001d0c9708b0fd732183a3282..99d49082f10b068470c0cd624a331312
                                base::OptionalToPtr(hdr_metadata), mime_type,
                                quality);
  }
-@@ -162,7 +168,12 @@ String ImageDataBuffer::ToDataURL(const ImageEncodingMimeType mime_type,
+@@ -161,7 +167,12 @@ String ImageDataBuffer::ToDataURL(const ImageEncodingMimeType mime_type,
    Vector<unsigned char> result;
    std::optional<skhdr::Metadata> hdr_metadata =
        ImageEncoderUtils::ToSkHdrMetadata(hdr_metadata_);

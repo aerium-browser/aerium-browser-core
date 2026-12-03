@@ -14,7 +14,7 @@ Subject: [PATCH] Make cross origin referrers configurable
  7 files changed, 52 insertions(+), 6 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/init/ChromeBrowserInitializer.java b/chrome/android/java/src/org/chromium/chrome/browser/init/ChromeBrowserInitializer.java
-index b772e336566191e805686bac80081a4fb5ea45bb..d26f3cfe0292f9d24d922c2b2a0ef5f2e4116de5 100644
+index 6dc9ca17eb0e1ae41babcb03c8536e096e8f74a1..dd12221c70e2daba5cc64be2df9b6d5fb6cf36f3 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/init/ChromeBrowserInitializer.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/init/ChromeBrowserInitializer.java
 @@ -6,6 +6,8 @@ package org.chromium.chrome.browser.init;
@@ -26,7 +26,7 @@ index b772e336566191e805686bac80081a4fb5ea45bb..d26f3cfe0292f9d24d922c2b2a0ef5f2
  import org.chromium.base.CommandLine;
  import org.chromium.base.ResettersForTesting;
  import org.chromium.base.SysUtils;
-@@ -108,6 +110,7 @@ public class ChromeBrowserInitializer {
+@@ -110,6 +112,7 @@ public class ChromeBrowserInitializer {
          ThreadUtils.checkUiThread();
          if (parts.isActivityFinishingOrDestroyed()) return;
          ProcessInitializationHandler.getInstance().initializePreNative();
@@ -71,12 +71,12 @@ index e5258679dd876490012a756f7e10cfb64541cbe6..a4a8e6717dab2d724780e12adc32b190
  }
  
 diff --git a/net/base/features.cc b/net/base/features.cc
-index 8a0219c4356981ae1e43fd4b4bcba97c21aa7cab..4e5e0455475fb599b53434773e667e701838ba27 100644
+index 5677a770cbcf8737eaa2b50587005c55db6b12c1..f608039804180dd3c4a5664c2ab6502d668e584f 100644
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
-@@ -1182,5 +1182,12 @@ BASE_FEATURE(kPostHandshakeIpPoolingAllEndpoints,
- BASE_FEATURE(kProactiveIpPoolingForInFlightJobs,
-              base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1271,4 +1271,11 @@ BASE_FEATURE(kQuicDefaultPragueCubic, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kBlockCredentialsInPacFileFetcher,
+              base::FEATURE_ENABLED_BY_DEFAULT);
  
 +BASE_FEATURE(kAeriumCrossOriginReferrer, base::FEATURE_DISABLED_BY_DEFAULT);
 +BASE_FEATURE_PARAM(int,
@@ -86,14 +86,13 @@ index 8a0219c4356981ae1e43fd4b4bcba97c21aa7cab..4e5e0455475fb599b53434773e667e70
 +                   0);
 +
  }  // namespace net::features
- 
 diff --git a/net/base/features.h b/net/base/features.h
-index 58099b4a723211e5d9a03bb87fdd22e297d63d5f..c6fbfd6fcdff951be5ec8bf15fa6cfe072f501be 100644
+index 822888f6838b795ec551f558278d3828f4f8cd78..e989def2a78ead404de747241247bbefa41fa4a4 100644
 --- a/net/base/features.h
 +++ b/net/base/features.h
-@@ -1178,6 +1178,9 @@ NET_EXPORT BASE_DECLARE_FEATURE(kPostHandshakeIpPoolingAllEndpoints);
- // resolved IP endpoints.
- NET_EXPORT BASE_DECLARE_FEATURE(kProactiveIpPoolingForInFlightJobs);
+@@ -1249,6 +1249,9 @@ NET_EXPORT BASE_DECLARE_FEATURE(kQuicDefaultPragueCubic);
+ // verified safe.
+ NET_EXPORT BASE_DECLARE_FEATURE(kBlockCredentialsInPacFileFetcher);
  
 +NET_EXPORT BASE_DECLARE_FEATURE(kAeriumCrossOriginReferrer);
 +NET_EXPORT BASE_DECLARE_FEATURE_PARAM(int, kAeriumCrossOriginReferrerMode);
@@ -102,10 +101,10 @@ index 58099b4a723211e5d9a03bb87fdd22e297d63d5f..c6fbfd6fcdff951be5ec8bf15fa6cfe0
  
  #endif  // NET_BASE_FEATURES_H_
 diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_request_http_job.cc
-index 3c8bd18bb51758d5ae7a2efa6f4c2a4b953650b3..71efdab38ccd67b814b2240e89d80db8d28dc158 100644
+index 8c551d16326a27012746d423793b30d29613affc..9f7dc4c09420fac33f21922bbb32e8c11e85b32d 100644
 --- a/net/url_request/url_request_http_job.cc
 +++ b/net/url_request/url_request_http_job.cc
-@@ -481,7 +481,8 @@ void URLRequestHttpJob::Start() {
+@@ -487,7 +487,8 @@ void URLRequestHttpJob::Start() {
  
    // URLRequest::SetReferrer ensures that we do not send username and password
    // fields in the referrer.
@@ -116,7 +115,7 @@ index 3c8bd18bb51758d5ae7a2efa6f4c2a4b953650b3..71efdab38ccd67b814b2240e89d80db8
    // Our consumer should have made sure that this is a safe referrer (e.g. via
    // URLRequestJob::ComputeReferrerForPolicy).
 diff --git a/net/url_request/url_request_job.cc b/net/url_request/url_request_job.cc
-index 2b13832faed8b2952e639755f3ccc9e8a0c8d31c..abb6a44b80f9c7efe3207681262e1926a78d3dcc 100644
+index 9b5b607958e7a9e4cb13ef2e377c06cedd1521a4..098581022663d1657a492b7fb8b59f2d1f2f0600 100644
 --- a/net/url_request/url_request_job.cc
 +++ b/net/url_request/url_request_job.cc
 @@ -43,6 +43,7 @@

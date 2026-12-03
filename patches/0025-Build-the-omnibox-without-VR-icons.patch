@@ -9,10 +9,10 @@ Subject: [PATCH] Build the omnibox without VR icons
  2 files changed, 8 insertions(+)
 
 diff --git a/chrome/browser/ui/omnibox/omnibox_edit_model.cc b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-index 6750f2a78fa59ce669716e7b13e7df14b05b7a6e..cbae4f9c228639e254e57c32311f58109617982b 100644
+index d355869d8fa92b10095de1e9928956eb15f26375..0685e7590ee326d5ba6854205421145bffe94668 100644
 --- a/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-@@ -2076,11 +2076,15 @@ gfx::Image OmniboxEditModel::GetMatchIcon(const AutocompleteMatch& match,
+@@ -2108,11 +2108,15 @@ gfx::Image OmniboxEditModel::GetMatchIcon(const AutocompleteMatch& match,
      }
    }
  
@@ -29,10 +29,10 @@ index 6750f2a78fa59ce669716e7b13e7df14b05b7a6e..cbae4f9c228639e254e57c32311f5810
  
  gfx::Image OmniboxEditModel::GetMatchIconIfExtension(
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-index 7e0b794dfe3e23ace79a315e520102e8672f5dfc..1d0e725f67faa7d3b9fc9868dd566b49c8105dd8 100644
+index 9ea8b612df4a7c091843923afe5d44be19738c8f..c81792b69825af21a4196467d8813618394fa8dd 100644
 --- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-@@ -1092,6 +1092,7 @@ SearchboxHandler::CreateAutocompleteMatch(
+@@ -1087,6 +1087,7 @@ SearchboxHandler::CreateAutocompleteMatch(
    mojom_match->destination_url = match.destination_url;
    mojom_match->suggestion_group_id =
        match.suggestion_group_id.value_or(omnibox::GROUP_INVALID);
@@ -40,7 +40,7 @@ index 7e0b794dfe3e23ace79a315e520102e8672f5dfc..1d0e725f67faa7d3b9fc9868dd566b49
    const bool is_bookmarked =
        bookmark_model->IsBookmarked(match.destination_url);
    // For starter pack suggestions, use template url to generate proper vector
-@@ -1102,6 +1103,7 @@ SearchboxHandler::CreateAutocompleteMatch(
+@@ -1097,6 +1098,7 @@ SearchboxHandler::CreateAutocompleteMatch(
            : turl_service->GetTemplateURLForKeyword(match.associated_keyword);
    mojom_match->icon_path = AutocompleteIconToResourceName(
        match.GetVectorIcon(is_bookmarked, associated_keyword_turl));
@@ -48,7 +48,7 @@ index 7e0b794dfe3e23ace79a315e520102e8672f5dfc..1d0e725f67faa7d3b9fc9868dd566b49
    OverrideIconPaths(match, mojom_match.get());
    mojom_match->icon_url = match.icon_url;
    // For featured enterprise search suggestions, use template url to generate
-@@ -1137,7 +1139,9 @@ SearchboxHandler::CreateAutocompleteMatch(
+@@ -1132,7 +1134,9 @@ SearchboxHandler::CreateAutocompleteMatch(
  #endif
        std::string icon_path;
        if (action->GetIconImage().IsEmpty()) {

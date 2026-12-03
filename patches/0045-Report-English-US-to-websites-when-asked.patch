@@ -4,17 +4,16 @@ Date: Thu, 1 Jan 2026 00:00:00 +0000
 Subject: [PATCH] Report English (US) to websites when asked
 
 ---
- .../browser/net/profile_network_context_service.cc   |  4 ++++
- chrome/browser/renderer_preferences_util.cc          |  9 +++++++--
- .../browser/reduce_accept_language_service.cc        | 12 ++++++++----
- .../renderer_host/render_process_host_impl.cc        |  6 +++++-
- 4 files changed, 24 insertions(+), 7 deletions(-)
+ chrome/browser/net/profile_network_context_service.cc    | 4 ++++
+ chrome/browser/renderer_preferences_util.cc              | 9 +++++++--
+ .../browser/renderer_host/render_process_host_impl.cc    | 6 +++++-
+ 3 files changed, 16 insertions(+), 3 deletions(-)
 
 diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/browser/net/profile_network_context_service.cc
-index 31b1f2b2b066498293da5e3e2d59acfa7710a580..539e3d461cdacb98cea83984b9e1bb4e3e78696e 100644
+index a96f9ffd1acf6652679882bd83ab4e674722c8f4..a5426887f18a3c6418776ec80f57aa776640dada 100644
 --- a/chrome/browser/net/profile_network_context_service.cc
 +++ b/chrome/browser/net/profile_network_context_service.cc
-@@ -710,6 +710,10 @@ void ProfileNetworkContextService::OnThirdPartyCookieBlockingChanged(
+@@ -711,6 +711,10 @@ void ProfileNetworkContextService::OnThirdPartyCookieBlockingChanged(
  }
  
  std::string ProfileNetworkContextService::ComputeAcceptLanguage() const {
@@ -22,11 +21,11 @@ index 31b1f2b2b066498293da5e3e2d59acfa7710a580..539e3d461cdacb98cea83984b9e1bb4e
 +          "aerium-report-english")) {
 +    return ComputeAcceptLanguageFromPref("en-US,en");
 +  }
-   return ComputeAcceptLanguageFromPref(language::GetLanguagesWithMaxCount(
+   return ComputeAcceptLanguageFromPref(language::GetFirstLanguage(
        profile_->IsOffTheRecord()
            ? language::GetIncognitoLanguageList(pref_accept_language_.GetValue())
 diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/renderer_preferences_util.cc
-index 8a64a3bcb6a1bfbaa9428af8fafb28435901ea4b..efd8086a327974874484c81f3295145e93373493 100644
+index a26b270c4b74dbf2c44a7f1179192c3a799f2951..4d2adcb11ce485995158df39e8588deefb16c4f9 100644
 --- a/chrome/browser/renderer_preferences_util.cc
 +++ b/chrome/browser/renderer_preferences_util.cc
 @@ -9,6 +9,7 @@
@@ -37,7 +36,7 @@ index 8a64a3bcb6a1bfbaa9428af8fafb28435901ea4b..efd8086a327974874484c81f3295145e
  #include "base/logging.h"
  #include "base/strings/string_number_conversions.h"
  #include "base/strings/string_util.h"
-@@ -205,8 +206,12 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
+@@ -203,8 +204,12 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
                   &prefs->webrtc_udp_min_port, &prefs->webrtc_udp_max_port);
    prefs->webrtc_local_ips_allowed_urls = GetLocalIpsAllowedUrls(
        pref_service->GetList(prefs::kWebRtcLocalIpsAllowedUrls));
@@ -52,41 +51,11 @@ index 8a64a3bcb6a1bfbaa9428af8fafb28435901ea4b..efd8086a327974874484c81f3295145e
  #if !BUILDFLAG(IS_MAC)
    prefs->plugin_fullscreen_allowed =
        pref_service->GetBoolean(prefs::kFullscreenAllowed);
-diff --git a/components/reduce_accept_language/browser/reduce_accept_language_service.cc b/components/reduce_accept_language/browser/reduce_accept_language_service.cc
-index b5fcd4ac8e4b4db9d05141b485deb9eda958eba1..d004224ebe79042c687bfaed490ad277cf788f8a 100644
---- a/components/reduce_accept_language/browser/reduce_accept_language_service.cc
-+++ b/components/reduce_accept_language/browser/reduce_accept_language_service.cc
-@@ -6,6 +6,7 @@
- 
- #include <string>
- 
-+#include "base/command_line.h"
- #include "base/json/json_reader.h"
- #include "base/metrics/histogram_functions.h"
- #include "base/metrics/histogram_macros.h"
-@@ -146,10 +147,13 @@ void ReduceAcceptLanguageService::ClearReducedLanguage(
- 
- void ReduceAcceptLanguageService::UpdateAcceptLanguage() {
-   // In incognito mode return a genericized language list.
--  std::string accept_languages_str = net::HttpUtil::ExpandLanguageList(
--      is_incognito_
--          ? language::GetIncognitoLanguageList(pref_accept_language_.GetValue())
--          : pref_accept_language_.GetValue());
-+  std::string accept_languages_str =
-+      base::CommandLine::ForCurrentProcess()->HasSwitch("aerium-report-english")
-+          ? std::string("en-US,en")
-+          : net::HttpUtil::ExpandLanguageList(
-+                is_incognito_ ? language::GetIncognitoLanguageList(
-+                                    pref_accept_language_.GetValue())
-+                              : pref_accept_language_.GetValue());
-   user_accept_languages_ = base::SplitString(
-       accept_languages_str, ",", base::TRIM_WHITESPACE, base::SPLIT_WANT_ALL);
- 
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
-index 4a88b3f7f00db50658ab1d74df343acc48ad6567..554e49deae6651b89e25d7b67cbbf9059c139778 100644
+index 0611287c211568a75911d62357c08d116f9a0acf..a142e5a119690dd943f969d45ead112f03c54c66 100644
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -3873,7 +3873,11 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+@@ -3859,7 +3859,11 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
    // Pass on the browser locale.
    const base::i18n::LanguageTag locale =
        GetContentClient()->browser()->GetApplicationLocale();

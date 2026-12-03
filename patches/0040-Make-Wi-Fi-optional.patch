@@ -8,7 +8,7 @@ Subject: [PATCH] Make Wi-Fi optional
  1 file changed, 1 insertion(+)
 
 diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
-index 1b0f03709993882777c96dcea43f43005b6ededc..d3f548b6e5a8f9a9f940dbc887a395037e71d22f 100644
+index c9c76581f9da3812acc8cc167da658c241c0eb5f..e28c5aad518b51eafaf807e6834049704bd0cabe 100644
 --- a/chrome/android/java/AndroidManifest.xml
 +++ b/chrome/android/java/AndroidManifest.xml
 @@ -194,6 +194,7 @@ by a child template that "extends" this file.

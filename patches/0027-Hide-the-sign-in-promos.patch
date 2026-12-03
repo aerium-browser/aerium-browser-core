@@ -22,10 +22,10 @@ index a991fdd19d4d9828d9a33b986810464350240190..00ceabf34aae421c8c83b409f99de626
  
      /** Builds a promo view object for the corresponding access point. */
 diff --git a/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/signin_promo/SigninPromoMediator.java b/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/signin_promo/SigninPromoMediator.java
-index def310d5db4c9b678af822a0c9239dafc267ee86..8f4cc6a30d6d8b9b7a45c1faa05e11111f6a50e1 100644
+index aae664242558bf572f4f35555e51151229aa0cbb..699901b321bd22915dd161a5ca1bab4d6598a14f 100644
 --- a/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/signin_promo/SigninPromoMediator.java
 +++ b/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/signin_promo/SigninPromoMediator.java
-@@ -162,7 +162,7 @@ final class SigninPromoMediator
+@@ -170,7 +170,7 @@ final class SigninPromoMediator
              return false;
          }
  

@@ -4,32 +4,33 @@ Date: Thu, 1 Jan 2026 00:00:00 +0000
 Subject: [PATCH] Apply core feature and pref defaults
 
 ---
- chrome/browser/metrics/chrome_feature_list_creator.cc | 2 ++
+ chrome/browser/metrics/chrome_feature_list_creator.cc | 3 +++
  chrome/browser/prefs/browser_prefs.cc                 | 5 +++++
- 2 files changed, 7 insertions(+)
+ 2 files changed, 8 insertions(+)
 
 diff --git a/chrome/browser/metrics/chrome_feature_list_creator.cc b/chrome/browser/metrics/chrome_feature_list_creator.cc
-index dbf10a26eae44aa286126ac39aff016932b44b46..2c294e56d6ded76a9a37fbb06a8d7c7c27546fd2 100644
+index 19001ca39dd0d3b4319e49082495ef67e0be420a..30b372cefabb74ca06023889075239e6859e11e0 100644
 --- a/chrome/browser/metrics/chrome_feature_list_creator.cc
 +++ b/chrome/browser/metrics/chrome_feature_list_creator.cc
-@@ -8,6 +8,7 @@
+@@ -9,6 +9,7 @@
  #include <utility>
  #include <vector>
  
 +#include "aerium/defaults/aerium_defaults.h"
- #include "base/base64.h"
+ #include "base/check.h"
+ #include "base/check_deref.h"
  #include "base/command_line.h"
- #include "base/files/file_path.h"
-@@ -69,6 +70,7 @@ ChromeFeatureListCreator::~ChromeFeatureListCreator() = default;
- void ChromeFeatureListCreator::CreateFeatureList() {
-   CreatePrefService();
-   ConvertFlagsToSwitches();
+@@ -200,6 +201,8 @@ ChromeFeatureListCreator::GetOrCreateMetricsServicesManager() {
+   // `TakeMetricsServicesManager()`.
+   CHECK(!metrics_services_manager_);
+ 
 +  aerium::ApplyFeatureDefaults(base::CommandLine::ForCurrentProcess());
-   CreateMetricsServices();
-   SetupInitialPrefs();
-   SetUpFieldTrials();
++
+   // `variations::CreateFeatureList()` calls this right after it converts
+   // about:flags to switches. Apply command-line switches to `local_state_` now
+   // so switches added from about:flags take effect (including during early
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 4d70dcc51931db85172aa7c2d0f196eec5c1cec1..3b9127eda1504fd82ed14116d37c0accf460589a 100644
+index 9a3e612b5203b112d7aa874489940a4b32c2bce7..6e34b8030764456b004e431147c635796acea47f 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
 @@ -9,6 +9,7 @@
@@ -40,7 +41,7 @@ index 4d70dcc51931db85172aa7c2d0f196eec5c1cec1..3b9127eda1504fd82ed14116d37c0acc
  #include "ash/constants/ash_login_pref_names.h"
  #include "base/files/file_path.h"
  #include "base/files/file_util.h"
-@@ -2103,6 +2104,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -2143,6 +2144,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
        policy::policy_prefs::kLocalNetworkAccessPermissionsPolicyDefaultEnabled,
        false);
  
@@ -49,7 +50,7 @@ index 4d70dcc51931db85172aa7c2d0f196eec5c1cec1..3b9127eda1504fd82ed14116d37c0acc
    // This is intentionally last.
    RegisterLocalStatePrefsForMigration(registry);
  }
-@@ -2667,6 +2670,8 @@ void RegisterUserProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2710,6 +2713,8 @@ void RegisterUserProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    ash::RegisterUserProfilePrefs(registry, locale);
    ash::TokenHandleStore::RegisterPrefs(registry);
  #endif

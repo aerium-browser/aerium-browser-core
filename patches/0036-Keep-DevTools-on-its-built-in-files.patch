@@ -9,10 +9,10 @@ Subject: [PATCH] Keep DevTools on its built in files
  2 files changed, 10 insertions(+)
 
 diff --git a/chrome/browser/devtools/devtools_window.cc b/chrome/browser/devtools/devtools_window.cc
-index 998985a64a21124ea2c54fc31266fe8a0c4eadf0..b3f592d9095396bf7faa8280953937fe36bf9925 100644
+index e4b424d2f89dac2a4c4286e8a64cc0fd3d72bdfd..2788130b1dbf646c494a73fb0072190540dbf239 100644
 --- a/chrome/browser/devtools/devtools_window.cc
 +++ b/chrome/browser/devtools/devtools_window.cc
-@@ -1527,8 +1527,12 @@ GURL DevToolsWindow::GetDevToolsURL(Profile* profile,
+@@ -1559,8 +1559,12 @@ GURL DevToolsWindow::GetDevToolsURL(Profile* profile,
                                      bool browser_connection) {
    std::string url;
  

@@ -9,10 +9,10 @@ Subject: [PATCH] Reduce client hints and report a steady battery
  2 files changed, 27 insertions(+), 6 deletions(-)
 
 diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedder_support/user_agent_utils.cc
-index 833293873f5e82151264c849bae2230c0b94904c..341cfd13330ca04d560b93a6f2807c4eb3c78231 100644
+index afd1e4c4d2a8818be87dabce8b38ac1eac865da5..32dd9c7a810b2fa0c20ba3a19891e5cc1b732ebb 100644
 --- a/components/embedder_support/user_agent_utils.cc
 +++ b/components/embedder_support/user_agent_utils.cc
-@@ -52,6 +52,10 @@
+@@ -55,6 +55,10 @@
  
  namespace embedder_support {
  
@@ -23,7 +23,7 @@ index 833293873f5e82151264c849bae2230c0b94904c..341cfd13330ca04d560b93a6f2807c4e
  namespace {
  
  #if BUILDFLAG(IS_WIN)
-@@ -162,6 +166,9 @@ const blink::UserAgentBrandList GetUserAgentBrandList(
+@@ -165,6 +169,9 @@ const blink::UserAgentBrandList GetUserAgentBrandList(
  #if !BUILDFLAG(CHROMIUM_BRANDING)
    brand = version_info::GetProductName();
  #endif
@@ -33,7 +33,7 @@ index 833293873f5e82151264c849bae2230c0b94904c..341cfd13330ca04d560b93a6f2807c4e
  
    std::string brand_version =
        output_version_type == blink::UserAgentBrandVersionType::kFullVersion
-@@ -668,6 +675,21 @@ blink::UserAgentMetadata GetUserAgentMetadata(bool only_low_entropy_ch) {
+@@ -671,6 +678,21 @@ blink::UserAgentMetadata GetUserAgentMetadata(bool only_low_entropy_ch) {
    metadata.bitness = GetCpuBitness();
    metadata.wow64 = IsWoW64();
    metadata.platform_version = GetPlatformVersion();

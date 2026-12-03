@@ -8,10 +8,10 @@ Subject: [PATCH] Keep extension processes in the foreground
  1 file changed, 8 insertions(+)
 
 diff --git a/content/public/android/java/src/org/chromium/content/browser/ChildProcessLauncherHelperImpl.java b/content/public/android/java/src/org/chromium/content/browser/ChildProcessLauncherHelperImpl.java
-index c81828ed6714389be5f70806b102c7f9b4e9d225..bf58d8a4b065da8d04c808deef5c41d417e9544d 100644
+index 97972d3c78f6b3c6b5d269d668e7f11ae53d059f..27cc04017f570ee41dd6ef9b85ac51ff3092fe33 100644
 --- a/content/public/android/java/src/org/chromium/content/browser/ChildProcessLauncherHelperImpl.java
 +++ b/content/public/android/java/src/org/chromium/content/browser/ChildProcessLauncherHelperImpl.java
-@@ -356,6 +356,9 @@ public final class ChildProcessLauncherHelperImpl {
+@@ -378,6 +378,9 @@ public final class ChildProcessLauncherHelperImpl {
      // client thread (in getTerminationInfoAndStop()).
      private volatile boolean mIsSpareRenderer;
  
@@ -21,15 +21,15 @@ index c81828ed6714389be5f70806b102c7f9b4e9d225..bf58d8a4b065da8d04c808deef5c41d4
      @CalledByNative
      private static IFileDescriptorInfo @Nullable [] makeFdInfos(
              @JniType("std::vector<int32_t>") int[] ids,
-@@ -736,6 +739,7 @@ public final class ChildProcessLauncherHelperImpl {
+@@ -827,6 +830,7 @@ public final class ChildProcessLauncherHelperImpl {
          mProcessType =
                  ContentSwitchUtils.getSwitchValue(commandLine, ContentSwitches.SWITCH_PROCESS_TYPE);
          mIsSpareRenderer = isSpareRenderer;
 +        mIsExtensionProcess = Arrays.asList(commandLine).contains(EXTENSION_PROCESS_SWITCH);
  
-         if (sandboxed) {
+         if (serviceType == ServiceType.SANDBOXED) {
              mRanking = sSandboxedChildConnectionRanking;
-@@ -765,6 +769,9 @@ public final class ChildProcessLauncherHelperImpl {
+@@ -854,6 +858,9 @@ public final class ChildProcessLauncherHelperImpl {
          } else {
              mEffectiveImportance = ChildProcessImportance.IMPORTANT;
          }
@@ -39,7 +39,7 @@ index c81828ed6714389be5f70806b102c7f9b4e9d225..bf58d8a4b065da8d04c808deef5c41d4
  
          if (!ApplicationStatus.isInitialized()) return;
          if (sWindowFocusListener == null
-@@ -922,6 +929,7 @@ public final class ChildProcessLauncherHelperImpl {
+@@ -1013,6 +1020,7 @@ public final class ChildProcessLauncherHelperImpl {
  
          if ((shouldUseMainFrameVisibility && isVisibleMainFrame)
                  || importance == ChildProcessImportance.IMPORTANT

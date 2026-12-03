@@ -8,10 +8,10 @@ Subject: [PATCH] Host the Aerium onboarding
  1 file changed, 4 insertions(+)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index a71280cbc04a43a3de1458639f368314930a4e4d..bb324cbd7f8e85d4de77715da45c94da265a9a7d 100644
+index 9bc57a3dc0611ff651b72820bbb08e5c7696e843..f1bc314317a8ae44bfac687611ab1d5400c0f976 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -1702,6 +1702,10 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1712,6 +1712,10 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
              var originalProfile = profileProvider.getOriginalProfile();
              new NavigationPredictorBridge(
                      originalProfile, getLifecycleDispatcher(), this::isWarmOnResume);
@@ -20,5 +20,5 @@ index a71280cbc04a43a3de1458639f368314930a4e4d..bb324cbd7f8e85d4de77715da45c94da
 +                        this, com.aeriumbrowser.android.api.Slot.ONBOARDING, getLifecycleDispatcher());
 +            }
  
-             if (NtpCustomizationUtils.isNtpThemeCustomizationEnabled() && !isIncognitoWindow()) {
-                 CrossDeviceThemeTracker themeTracker =
+             if (NtpCustomizationUtils.isNtpThemeCustomizationEnabledByPolicy()
+                     && !isIncognitoWindow()) {

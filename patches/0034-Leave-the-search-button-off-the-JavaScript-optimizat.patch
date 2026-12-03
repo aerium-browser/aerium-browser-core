@@ -8,10 +8,10 @@ Subject: [PATCH] Leave the search button off the JavaScript optimization page
  1 file changed, 4 insertions(+)
 
 diff --git a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SingleCategorySettings.java b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SingleCategorySettings.java
-index 70b5990313b3314d6c7fc0fc5fba2e499eae508a..1a3198fec46a29257bb66d9f6a5c2ca87538bd45 100644
+index f4023cc85ed3e4cb1c9bde82e9bb37c2d7c81d8c..77429459133574501af7336655a904a98be0f192 100644
 --- a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SingleCategorySettings.java
 +++ b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SingleCategorySettings.java
-@@ -594,6 +594,10 @@ public class SingleCategorySettings extends BaseSiteSettingsFragment
+@@ -593,6 +593,10 @@ public class SingleCategorySettings extends BaseSiteSettingsFragment
                  getActivity(),
                  assumeNonNull(mSearchViewObserver),
                  this::onSearchQueryChanged);

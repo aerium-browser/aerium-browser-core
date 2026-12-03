@@ -8,7 +8,7 @@ Subject: [PATCH] Host the Aerium settings surface
  1 file changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
-index b63756ead3cb0dbaf880f4d26ef0b6ca008cc032..dcedfc91370e1a777151a340ac13a08110397f15 100644
+index 5d0f35fc2e7e4fe7dd2320967b48402a58fd85cb..4ee1ba3ca4541f43de4a1a7eb87a5bf3cb5e99a8 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
 @@ -532,10 +532,18 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity

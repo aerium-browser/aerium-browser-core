@@ -12,10 +12,10 @@ Subject: [PATCH] Open aerium pages
  5 files changed, 16 insertions(+), 8 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
-index 31f8c30cc2a86d623532efd6b0e75847ea591d21..49aea45dedde25c8493043c98379c33012a9c3e5 100644
+index 699d9546a55b29b6fc23710f4a9f643fa66dfc70..ad8d9c803b87361da93bb0eb7238f8b95efb786b 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
-@@ -1073,6 +1073,10 @@ class TabImpl implements Tab {
+@@ -947,6 +947,10 @@ class TabImpl implements Tab {
      @Override
      public LoadUrlResult loadUrl(LoadUrlParams params) {
          try (TraceEvent e = TraceEvent.scoped("Tab.loadUrl")) {
@@ -23,9 +23,9 @@ index 31f8c30cc2a86d623532efd6b0e75847ea591d21..49aea45dedde25c8493043c98379c330
 +            if (typedUrl != null && typedUrl.regionMatches(true, 0, "aerium://", 0, 9)) {
 +                params.setUrl("chrome://" + typedUrl.substring(9));
 +            }
-             if (maybeHandleBeforeUnload(() -> loadUrl(params))) {
-                 return new LoadUrlResult(
-                         TabLoadStatus.DEFAULT_PAGE_LOAD, /* navigationHandle= */ null);
+             boolean shouldIntercept = isTabInBrowser() && !isDormant();
+             if (shouldIntercept
+                     && IncognitoHistoryDisclaimerCoordinator.maybeInterceptLoadUrl(
 diff --git a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
 index deae01cae319e7019005c92ba707080b5d88108b..9de75d37b68dfcae6abac75d7e6d868b7f924281 100644
 --- a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
@@ -56,10 +56,10 @@ index deae01cae319e7019005c92ba707080b5d88108b..9de75d37b68dfcae6abac75d7e6d868b
  }
  
 diff --git a/chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc b/chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc
-index 12f64e72bc469e7095ea7d9ef2cc4936ca81fc92..2acecae670c783771aaa302a97147bf90937f84a 100644
+index e79615af4633d153936640444333bc498d5223a0..fbc752859c2d409d6e00a8b92cf80ea6cd8c12eb 100644
 --- a/chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc
 +++ b/chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc
-@@ -63,6 +63,9 @@ ChromeAutocompleteSchemeClassifier::GetInputTypeForScheme(
+@@ -76,6 +76,9 @@ ChromeAutocompleteSchemeClassifier::GetInputTypeForScheme(
    if (scheme.empty()) {
      return metrics::OmniboxInputType::EMPTY;
    }
@@ -70,7 +70,7 @@ index 12f64e72bc469e7095ea7d9ef2cc4936ca81fc92..2acecae670c783771aaa302a97147bf9
        (ProfileIOData::IsHandledProtocol(scheme) ||
         base::EqualsCaseInsensitiveASCII(scheme, content::kViewSourceScheme) ||
 diff --git a/chrome/common/chrome_content_client.cc b/chrome/common/chrome_content_client.cc
-index c845ef3303c75805ba067d3d63a770ae81e47ab4..89028661f7c9ba4b5699f45546db630010fdd038 100644
+index d5cec300ba749531fc19068c4c1ba981942693ae..7a01522b2703c61516ca6d55bf9b87447ac947bc 100644
 --- a/chrome/common/chrome_content_client.cc
 +++ b/chrome/common/chrome_content_client.cc
 @@ -205,6 +205,7 @@ static const char* const kChromeStandardURLSchemes[] = {

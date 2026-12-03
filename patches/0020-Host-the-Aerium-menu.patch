@@ -12,7 +12,7 @@ Subject: [PATCH] Host the Aerium menu
  create mode 100644 chrome/browser/ui/android/appmenu/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuSheet.java
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
-index e989c8971a52b34669047a54f5fc34ebedef4277..7d909e61936f6a3d3ba094beedc76130bf114b79 100644
+index d54311e10df1594132c6b418cbd792046c276f42..276bd341c2633cdc05360da66937d2a05ae98626 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
 @@ -303,6 +303,10 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
@@ -39,10 +39,10 @@ index d59ecbc720b691275d65e7f425d191d607162138..50133339995d74b92d8c09e27ed24b8d
      "java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuTabGroupItemProperties.java",
      "java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuTabItemProperties.java",
 diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl.java b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl.java
-index 84fb46098c3d1ad5aebad69c60f1135cfedcb0dc..7307c358da401996282ece585e55fec52fc173de 100644
+index 773c72e3cfa0fe69f4130b66d2cc150c5bf38be2..7cfde0ce6403b0533e3d6b8bec1e01c129c36488 100644
 --- a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl.java
 +++ b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl.java
-@@ -119,6 +119,29 @@ class AppMenuHandlerImpl
+@@ -120,6 +120,29 @@ class AppMenuHandlerImpl
      private final WindowAndroid mWindowAndroid;
      private final BrowserControlsStateProvider mBrowserControlsStateProvider;
      private @Nullable ModelList mModelList;
@@ -72,7 +72,7 @@ index 84fb46098c3d1ad5aebad69c60f1135cfedcb0dc..7307c358da401996282ece585e55fec5
      private @Nullable HierarchicalMenuController<AppMenuPopup> mHierarchicalMenuController;
      private final SubmenuHeaderFactory mSubmenuHeaderFactory;
      private final ListObserver<Void> mListObserver;
-@@ -339,6 +362,16 @@ class AppMenuHandlerImpl
+@@ -346,6 +369,16 @@ class AppMenuHandlerImpl
  
          mModelList = mDelegate.getMenuItems();
          mModelList.addObserver(mListObserver);
@@ -89,7 +89,7 @@ index 84fb46098c3d1ad5aebad69c60f1135cfedcb0dc..7307c358da401996282ece585e55fec5
          ContextThemeWrapper wrapper =
                  new ContextThemeWrapper(mContext, R.style.AppMenuThemeOverlay);
  
-@@ -457,9 +490,44 @@ class AppMenuHandlerImpl
+@@ -454,9 +487,44 @@ class AppMenuHandlerImpl
          }
      }
  
@@ -135,7 +135,7 @@ index 84fb46098c3d1ad5aebad69c60f1135cfedcb0dc..7307c358da401996282ece585e55fec5
      }
  
      /**
-@@ -475,6 +543,7 @@ class AppMenuHandlerImpl
+@@ -472,6 +540,7 @@ class AppMenuHandlerImpl
  
      @Override
      public void hideAppMenu() {

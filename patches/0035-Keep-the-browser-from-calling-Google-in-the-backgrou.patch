@@ -9,10 +9,10 @@ Subject: [PATCH] Keep the browser from calling Google in the background
  2 files changed, 82 insertions(+), 3 deletions(-)
 
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 2437a87460c0861438e737e62f55cfea984c5958..92e9059293fe680c1f576f12ef722ac1d57625c1 100644
+index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..072a2d50de71f566204b2dc677dcb6b15ea9af49 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -10078,9 +10078,7 @@ ChromeContentBrowserClient::GetOverrideValueForStaticStorageQuota(
+@@ -10144,9 +10144,7 @@ ChromeContentBrowserClient::GetOverrideValueForStaticStorageQuota(
  }
  
  std::string ChromeContentBrowserClient::GetDnsTxtResolverUrlPrefix() {
@@ -24,7 +24,7 @@ index 2437a87460c0861438e737e62f55cfea984c5958..92e9059293fe680c1f576f12ef722ac1
  
  bool ChromeContentBrowserClient::ShouldAllowPrefetchRedirection(
 diff --git a/services/network/url_loader_factory.cc b/services/network/url_loader_factory.cc
-index f561b9d5cb200ff820842c853e7995cc93953022..dcc643fc72ad03ade6fbc226f9fb6628c14e90e2 100644
+index 671ebebd7640b805946fad9768590cac5280aae0..2802b2a108fc75e8d751919ac8f73e5d106b047a 100644
 --- a/services/network/url_loader_factory.cc
 +++ b/services/network/url_loader_factory.cc
 @@ -7,6 +7,7 @@
@@ -35,15 +35,15 @@ index f561b9d5cb200ff820842c853e7995cc93953022..dcc643fc72ad03ade6fbc226f9fb6628
  #include <utility>
  
  #include "base/check_op.h"
-@@ -19,6 +20,7 @@
- #include "net/base/isolation_info.h"
+@@ -20,6 +21,7 @@
  #include "net/cookies/cookie_constants.h"
  #include "net/cookies/cookie_setting_override.h"
+ #include "net/http/http_request_headers.h"
 +#include "net/traffic_annotation/network_traffic_annotation.h"
  #include "net/url_request/url_request_context.h"
  #include "net/url_request/url_request_http_transaction_factory_override.h"
  #include "services/network/cookie_manager.h"
-@@ -76,6 +78,76 @@ ObserverWrapper<T> CreateObserverWrapper(
+@@ -78,6 +80,76 @@ ObserverWrapper<T> CreateObserverWrapper(
        remote_for_fallback_ptr ? remote_for_fallback_ptr.get() : nullptr);
  }
  
@@ -120,7 +120,7 @@ index f561b9d5cb200ff820842c853e7995cc93953022..dcc643fc72ad03ade6fbc226f9fb6628
  }  // namespace
  
  constexpr int URLLoaderFactory::kMaxKeepaliveConnections;
-@@ -209,6 +281,15 @@ void URLLoaderFactory::CreateLoaderAndStartWithSyncClient(
+@@ -211,6 +283,15 @@ void URLLoaderFactory::CreateLoaderAndStartWithSyncClient(
    // have been rejected at the CorsURLLoader layer.
    DCHECK(!resource_request.trusted_params || params_->is_trusted);
  
