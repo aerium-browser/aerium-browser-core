@@ -275,6 +275,9 @@ def git(args, cwd, **kw):
     return subprocess.run(['git', *args], cwd=cwd, check=True, **kw)
 
 
+QUIET_GIT = ('-c', 'gc.auto=0', '-c', 'maintenance.auto=false')
+
+
 def fatal(message):
     print(f'[aerium] FATAL: {message}', file=sys.stderr)
     sys.exit(1)
@@ -326,7 +329,7 @@ def plan_dep(src, path, old, new, recursing, moves):
     wanted = (old, new) if path in recursing else (new,)
     for rev in wanted:
         for _ in range(3):
-            r = subprocess.run(['git', 'fetch', '-q', '--depth', '1', 'origin', rev],
+            r = subprocess.run(['git', *QUIET_GIT, 'fetch', '-q', '--depth', '1', 'origin', rev],
                                cwd=dep, env=env)
             if r.returncode == 0:
                 break
@@ -365,7 +368,7 @@ def move_dep(src, path, rev, patches):
     git(['-c', 'advice.detachedHead=false', 'checkout', '-q', '-f', '--detach', rev], dep, env=env)
     for root in patches:
         for p in patch_files([os.path.join(root, path)]):
-            r = subprocess.run(['git', 'am', '-q', '-3', '--whitespace=nowarn', p],
+            r = subprocess.run(['git', *QUIET_GIT, 'am', '-q', '-3', '--whitespace=nowarn', p],
                                cwd=dep, env=env, capture_output=True, text=True)
             if r.returncode:
                 subprocess.run(['git', 'am', '--abort'], cwd=dep, env=env, capture_output=True)
@@ -472,6 +475,10 @@ def upstream(args):
                     plan_dep(args.src, path, old, new, recursing, moves)
         for path, rev in moves:
             move_dep(args.src, path, rev, args.patches or [])
+        if moves and 'DEPS' in files and not os.path.isfile(os.path.join(args.cache, 'DEPS')):
+            with open(os.path.join(args.src, 'DEPS'), 'wb') as out:
+                git(['show', f'{args.version}:DEPS'], tmp, stdout=out)
+            files.remove('DEPS')
         hooks = run_hooks(args.src, shown, [path for path, _ in moves]) if moves else 0
         diff = os.path.join(tmp, 'upstream.diff')
         with open(diff, 'wb') as out:
