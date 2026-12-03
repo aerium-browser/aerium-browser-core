@@ -135,11 +135,12 @@ export PATH="$DEPOT_TOOLS_DIR:$PATH"
 # working depot_tools regardless of whether source setup runs.
 "$DEPOT_TOOLS_DIR/ensure_bootstrap"
 
+# git am needs a committer identity on fresh CI runners
+git config --global user.name  >/dev/null 2>&1 || git config --global user.name 'github-actions[bot]'
+git config --global user.email >/dev/null 2>&1 || git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+
 # --- source setup: only on the first stage ----------------------------------
 if [ ! -f chromium/src/BUILD.gn ]; then
-    # git am needs a committer identity on fresh CI runners
-    git config --global user.name  >/dev/null 2>&1 || git config --global user.name 'github-actions[bot]'
-    git config --global user.email >/dev/null 2>&1 || git config --global user.email 'github-actions[bot]@users.noreply.github.com'
     mkdir -p chromium/src/out/Default
     cd chromium
     gclient root
@@ -256,7 +257,8 @@ cd chromium/src
 
 if [ -z "${AERIUM_FRESH:-}" ]; then
     python3 "$SCRIPT_DIR/refresh.py" upstream --src . --cache out/aerium-pristine --version "$VERSION" \
-        --source "$CHROMIUM_SOURCE" --source https://github.com/chromium/chromium
+        --source "$CHROMIUM_SOURCE" --source https://github.com/chromium/chromium \
+        --patches "$SCRIPT_DIR/patches" ${AERIUM_UI_DIR:+--patches "$AERIUM_UI_DIR/engine/patches"}
     for part in api bridge defaults; do
         if [ -d "$SCRIPT_DIR/$part" ]; then
             python3 "$SCRIPT_DIR/refresh.py" copy --label "core $part" "$SCRIPT_DIR/$part" "aerium/$part"

@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 import argparse
+import ast
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -273,6 +275,156 @@ def git(args, cwd, **kw):
     return subprocess.run(['git', *args], cwd=cwd, check=True, **kw)
 
 
+def fatal(message):
+    print(f'[aerium] FATAL: {message}', file=sys.stderr)
+    sys.exit(1)
+
+
+def split_raw(lines):
+    files, links = [], []
+    for line in lines:
+        meta, _, path = line.partition('\t')
+        parts = meta.split()
+        old_mode, new_mode = parts[0].lstrip(':'), parts[1]
+        if '160000' in (old_mode, new_mode):
+            if old_mode != new_mode:
+                return files, links, path
+            links.append((path, parts[2], parts[3]))
+        else:
+            files.append(path)
+    return files, links, None
+
+
+def unexplained(diff_text, links):
+    shas = {sha for _, old, new in links for sha in (old, new)}
+    for line in diff_text.splitlines():
+        if not line.startswith(('+', '-')) or line.startswith(('+++', '---')):
+            continue
+        body = line[1:].strip()
+        if body and not body.startswith('#') and not any(sha in body for sha in shas):
+            return body
+    return None
+
+
+def recursed(deps_text, base):
+    text = '\n'.join(line.split('#', 1)[0] for line in deps_text.splitlines())
+    m = re.search(r'^recursedeps\s*=\s*\[(.*?)\]', text, re.S | re.M)
+    if not m:
+        return set()
+    out = set()
+    for item in re.findall(r"""['"]([^'"]+)['"]""", m.group(1)):
+        if item.startswith('src/'):
+            out.add(item[4:])
+        else:
+            out.add(os.path.join(base, item) if base else item)
+    return out
+
+
+def plan_dep(src, path, old, new, recursing, moves):
+    dep = os.path.join(src, path)
+    env = git_env(dep)
+    wanted = (old, new) if path in recursing else (new,)
+    for rev in wanted:
+        for _ in range(3):
+            r = subprocess.run(['git', 'fetch', '-q', '--depth', '1', 'origin', rev],
+                               cwd=dep, env=env)
+            if r.returncode == 0:
+                break
+        else:
+            fatal(f'{path} could not fetch {rev}')
+    moves.append((path, new))
+    if path not in recursing:
+        return
+    r = subprocess.run(['git', 'diff', '--quiet', old, new, '--', 'DEPS'], cwd=dep, env=env)
+    if r.returncode not in (0, 1):
+        fatal(f'{path} DEPS could not be compared')
+    if r.returncode == 0:
+        return
+    raw = git(['diff', '--raw', '--no-abbrev', '--no-renames', old, new], dep, env=env,
+              capture_output=True, text=True).stdout.splitlines()
+    _, nested, odd = split_raw(raw)
+    if odd:
+        fatal(f'{path} adds or removes {odd}, a fresh build is needed')
+    text = git(['diff', '-U0', '--no-renames', old, new, '--', 'DEPS'], dep, env=env,
+               capture_output=True, text=True).stdout
+    bad = unexplained(text, nested)
+    if bad:
+        fatal(f'{path} DEPS changes "{bad}", a fresh build is needed')
+    shown = git(['show', f'{new}:DEPS'], dep, env=env, capture_output=True, text=True).stdout
+    inner = recursed(shown, path)
+    for inner_path, inner_old, inner_new in nested:
+        full = os.path.join(path, inner_path)
+        if os.path.exists(os.path.join(src, full, '.git')):
+            plan_dep(src, full, inner_old, inner_new, inner, moves)
+
+
+def move_dep(src, path, rev, patches):
+    dep = os.path.join(src, path)
+    env = git_env(dep)
+    subprocess.run(['git', 'am', '--abort'], cwd=dep, env=env, capture_output=True)
+    git(['-c', 'advice.detachedHead=false', 'checkout', '-q', '-f', '--detach', rev], dep, env=env)
+    for root in patches:
+        for p in patch_files([os.path.join(root, path)]):
+            r = subprocess.run(['git', 'am', '-q', '-3', '--whitespace=nowarn', p],
+                               cwd=dep, env=env, capture_output=True, text=True)
+            if r.returncode:
+                subprocess.run(['git', 'am', '--abort'], cwd=dep, env=env, capture_output=True)
+                fatal(f'{path} patch {os.path.basename(p)} did not apply')
+
+
+def literal(node):
+    if isinstance(node, ast.Constant):
+        return node.value
+    if isinstance(node, (ast.List, ast.Tuple)):
+        return [literal(e) for e in node.elts]
+    if isinstance(node, ast.Dict):
+        return {literal(k): literal(v) for k, v in zip(node.keys, node.values)}
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return str(literal(node.left)) + str(literal(node.right))
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+            and node.func.id in ('Var', 'Str') and node.args):
+        value = literal(node.args[0])
+        return '{' + str(value) + '}' if node.func.id == 'Var' else value
+    raise ValueError(type(node).__name__)
+
+
+def assigned(text, name):
+    for node in ast.parse(text).body:
+        if isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == name for t in node.targets):
+            return literal(node.value)
+    return None
+
+
+def run_hooks(src, deps_text, moved):
+    try:
+        hooks = assigned(deps_text, 'hooks') or []
+    except (SyntaxError, ValueError):
+        fatal('DEPS hooks could not be read')
+    custom = {}
+    gclient = os.path.join(os.path.dirname(os.path.abspath(src)), '.gclient')
+    if os.path.isfile(gclient):
+        try:
+            with open(gclient, encoding='utf-8') as f:
+                for solution in assigned(f.read(), 'solutions') or []:
+                    custom.update(solution.get('custom_vars') or {})
+        except (SyntaxError, ValueError):
+            fatal('.gclient could not be read')
+    ran = 0
+    for hook in hooks:
+        action = [str(a) for a in hook.get('action', [])]
+        if not any(f'src/{path}' in a for a in action for path in moved):
+            continue
+        condition = hook.get('condition')
+        if condition and not (re.fullmatch(r'\w+', condition) and custom.get(condition) is True):
+            continue
+        r = subprocess.run(action, cwd=os.path.dirname(os.path.abspath(src)))
+        if r.returncode:
+            fatal(f'hook {hook.get("name", action[0])} failed')
+        ran += 1
+    return ran
+
+
 def upstream(args):
     current = tree_version(args.src)
     if current == args.version:
@@ -297,17 +449,30 @@ def upstream(args):
         if not fetched:
             print('[aerium] FATAL: upstream tags could not be fetched', file=sys.stderr)
             sys.exit(1)
-        raw = git(['diff', '--raw', '--no-renames', current, args.version], tmp,
+        raw = git(['diff', '--raw', '--no-abbrev', '--no-renames', current, args.version], tmp,
                   capture_output=True, text=True).stdout.splitlines()
-        files = []
-        for line in raw:
-            meta, _, path = line.partition('\t')
-            modes = meta.split()[:2]
-            if '160000' in (modes[0].lstrip(':'), modes[1]) or path == 'DEPS':
-                print(f'[aerium] FATAL: {current} to {args.version} moves {path}, '
-                      'a fresh build is needed', file=sys.stderr)
-                sys.exit(1)
-            files.append(path)
+        files, links, odd = split_raw(raw)
+        if odd:
+            fatal(f'{current} to {args.version} adds or removes {odd}, a fresh build is needed')
+        if 'DEPS' in files:
+            text = git(['diff', '-U0', '--no-renames', current, args.version, '--', 'DEPS'], tmp,
+                       capture_output=True, text=True).stdout
+            bad = unexplained(text, links)
+            if bad:
+                fatal(f'{current} to {args.version} changes DEPS "{bad}", '
+                      'a fresh build is needed')
+        moves = []
+        shown = ''
+        if links:
+            shown = git(['show', f'{args.version}:DEPS'], tmp,
+                        capture_output=True, text=True).stdout
+            recursing = recursed(shown, '')
+            for path, old, new in links:
+                if os.path.exists(os.path.join(args.src, path, '.git')):
+                    plan_dep(args.src, path, old, new, recursing, moves)
+        for path, rev in moves:
+            move_dep(args.src, path, rev, args.patches or [])
+        hooks = run_hooks(args.src, shown, [path for path, _ in moves]) if moves else 0
         diff = os.path.join(tmp, 'upstream.diff')
         with open(diff, 'wb') as out:
             git(['diff', '--binary', '--no-renames', current, args.version], tmp, stdout=out)
@@ -327,7 +492,8 @@ def upstream(args):
             print('[aerium] FATAL: the tree is not at the pinned version', file=sys.stderr)
             sys.exit(1)
         print(f'[aerium] tree moved from {current} to {args.version}: '
-              f'{len(tree)} files, {len(cache)} pristine copies')
+              f'{len(tree)} files, {len(cache)} pristine copies, {len(moves)} dependencies, '
+              f'{hooks} hooks')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -363,6 +529,7 @@ def main():
     u.add_argument('--cache', required=True)
     u.add_argument('--version', required=True)
     u.add_argument('--source', action='append', required=True)
+    u.add_argument('--patches', action='append')
     c = sub.add_parser('copy')
     c.add_argument('--label', default='files')
     c.add_argument('from_dir')
