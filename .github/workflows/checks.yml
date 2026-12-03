@@ -56,7 +56,8 @@ jobs:
       - name: Execute exodus-standalone
         uses: docker://exodusprivacy/exodus-standalone:latest
         with:
-          args: -j -o /github/workspace/checks/exodus.json -e 0 /github/workspace/${{ steps.apk.outputs.apk }}
+          entrypoint: python3
+          args: /github/workspace/tools/exodus_scan.py -j -o /github/workspace/checks/exodus.json -e 0 /github/workspace/${{ steps.apk.outputs.apk }}
 
       - name: Read the Exodus report
         id: exodus
