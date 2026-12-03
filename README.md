@@ -16,10 +16,9 @@ uBlock Origin Lite and Chrome Web Store extensions, on current Chromium.
 <a href="#checked-on-every-release"><img src="https://raw.githubusercontent.com/aerium-browser/aerium-browser-core/badges/exodus.svg" height="22" alt="Exodus Privacy trackers"></a>
 <a href="#checked-on-every-release"><img src="https://raw.githubusercontent.com/aerium-browser/aerium-browser-core/badges/virustotal.svg" height="22" alt="VirusTotal"></a>
 
-[**Get it on Google Play**](https://play.google.com/store/apps/details?id=com.aeriumbrowser.android) &nbsp;&nbsp;|&nbsp;&nbsp; [Download the APK](https://github.com/aerium-browser/aerium-browser-core/releases/latest) &nbsp;&nbsp;|&nbsp;&nbsp; [Website](https://aeriumbrowser.com)
-
-<a href="https://play.google.com/store/apps/details?id=com.aeriumbrowser.android"><img src="badges/google-play.png" height="56" alt="Get it on Google Play"></a><br>
-<sub>Now available on Google Play.</sub>
+<a href="https://play.google.com/store/apps/details?id=com.aeriumbrowser.android"><img src="badges/google-play.png" height="56" alt="Get it on Google Play"></a>&nbsp;
+<a href="https://github.com/aerium-browser/aerium-browser-core/releases/latest"><img src="badges/download-apk.svg" height="56" alt="Download the APK"></a>&nbsp;
+<a href="https://aeriumbrowser.com"><img src="badges/website.svg" height="56" alt="Visit the website"></a>
 
 <a href="https://alternativeto.net/software/aerium-browser/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" height="48" alt="Aerium on AlternativeTo"></a>&nbsp;
 <a href="https://www.androidauthority.com/google-chrome-alternatives-android-based-on-chromium-3726016/#:~:text=Honorable%20mentions"><img src="badges/android-authority.svg" height="48" alt="Featured in Android Authority"></a>
