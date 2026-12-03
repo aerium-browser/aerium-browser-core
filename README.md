@@ -48,49 +48,15 @@ Aerium is built straight from Chromium's own source, not on top of another brows
 
 ## Compared with other browsers
 
-How Aerium differs from other Chromium based browsers on Android, as of November 2026. These browsers change often, so check their own documentation for the current state.
+| | **Aerium** | Brave | Vivaldi | Cromite | Chrome |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Chrome Web Store extensions | ✓ | ✗ | Partly | Flag only | ✗ |
+| Fingerprint protection | ✓ | ✓ | ✗ | Partly | ✗ |
+| No Google services or telemetry | ✓ | Usage stats | Own services | ✓ | ✗ |
+| Nothing extra bundled | ✓ | ✗ | ✗ | ✓ | ✗ |
+| Private tabs with per site rules | ✓ | ✗ | ✗ | ✗ | ✗ |
 
-| Browser | Desktop extensions |
-|---|---|
-| **Aerium** | Chrome Web Store and `.crx` |
-| Brave | Not supported |
-| Vivaldi | Chrome Web Store, not every extension works |
-| Cromite | Experimental, behind a flag |
-| Chrome | Not supported |
-
-| Browser | Fingerprinting |
-|---|---|
-| **Aerium** | In Aerium Guard's Privacy mode, sites see a different fingerprint every session |
-| Brave | Randomized per site, new seed every session, same fingerprint in private and regular tabs |
-| Vivaldi | No randomization |
-| Cromite | Noise on several APIs |
-| Chrome | None |
-
-| Browser | Source and Google services |
-|---|---|
-| **Aerium** | Engine patches under GPLv3, app layer closed source. Google services removed, no telemetry |
-| Brave | Open source. Google services removed, privacy preserving usage stats (P3A) |
-| Vivaldi | Vivaldi account and sync services |
-| Cromite | Open source. Google services removed, no telemetry |
-| Chrome | Chromium is open source, Chrome is not. Full Google integration |
-
-| Browser | Bundled extras |
-|---|---|
-| **Aerium** | None |
-| Brave | Crypto wallet, Leo AI, VPN, News, Rewards |
-| Vivaldi | Partner speed dials, Vivaldi Translate |
-| Cromite | None |
-| Chrome | Gemini, Discover feed, Google Lens |
-
-| Browser | Private browsing |
-|---|---|
-| **Aerium** | Aerogel tabs. Sites can be set to always open there, links from other apps can open there, extensions are allowed one by one |
-| Brave | Private tabs |
-| Vivaldi | Private tabs |
-| Cromite | Incognito, with an option to always use it |
-| Chrome | Incognito |
-
-## Features
+<sub>As of November 2026. These browsers change often, so check their own documentation.</sub>
 
 **Extensions.** Install from the Chrome Web Store, or a `.crx` from GitHub. Open any extension from the toolbar, choose which ones also run in Aerogel, and their popups fit the screen.
 
