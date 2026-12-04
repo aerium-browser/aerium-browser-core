@@ -42,10 +42,18 @@ report() {
   echo "  curl exit $code, response: $(sed "s/$TELEGRAM_BOT_TOKEN/***/g" <<<"${out:0:300}")"
 }
 
+wait_for() {
+  local out=$1 floor=$2 after
+  after=$(grep -oiE 'retry[ _]after"?:? ?[0-9]+' <<<"$out" | grep -oE '[0-9]+$' | head -n1 || true)
+  after=${after:-0}
+  [ "$after" -lt "$floor" ] && after=$floor
+  sleep $((after + 5))
+}
+
 send() {
   local file=$1 caption=$2 out code name
   name=$(basename "$file")
-  for i in 1 2 3; do
+  for i in 1 2 3 4 5 6; do
     code=0
     out=$(curl -sS --max-time 1800 \
       --form-string chat_id="$TELEGRAM_CHAT_ID" \
@@ -58,6 +66,10 @@ send() {
     fi
     echo "Attempt $i to send $name from disk failed"
     report "$out" "$code"
+    if grep -qi 'retry after\|retry_after' <<<"$out"; then
+      wait_for "$out" 10
+      continue
+    fi
     code=0
     out=$(curl -sS --max-time 1800 \
       --form-string chat_id="$TELEGRAM_CHAT_ID" \
@@ -70,7 +82,7 @@ send() {
     fi
     echo "Attempt $i to upload $name failed"
     report "$out" "$code"
-    sleep $((i * 30))
+    wait_for "$out" $((i * 30))
   done
   echo "Telegram upload of $name failed"
   docker logs --tail 40 tgapi 2>&1 | sed "s/$TELEGRAM_BOT_TOKEN/***/g" || true
@@ -85,10 +97,12 @@ fi
 
 if [ "$ok" = 1 ] && [ "${AERIUM_KIND:-}" = bundle ]; then
   if [ -f "$apk.mapping" ]; then
+    sleep 20
     send "$apk.mapping" "Deobfuscation file for Play Console, build $GITHUB_RUN_NUMBER" || true
   fi
   symbols=$(find "$GITHUB_WORKSPACE/release" -maxdepth 1 -name 'aerium-*-native-debug-symbols.zip' | head -n1)
   if [ -n "$symbols" ]; then
+    sleep 20
     send "$symbols" "Native debug symbols for Play Console, build $GITHUB_RUN_NUMBER" || true
   fi
 fi
