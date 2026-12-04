@@ -32,7 +32,6 @@
 #include "components/prefs/pref_registry.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_store.h"
-#include "components/privacy_sandbox/privacy_sandbox_prefs.h"
 #include "components/safe_browsing/core/common/safe_browsing_prefs.h"
 
 namespace aerium {
@@ -209,8 +208,6 @@ void RegisterProfileDefaults(user_prefs::PrefRegistrySyncable* registry) {
   SetDefault(registry, "signin.allowed_on_next_startup", base::Value(false));
   SetDefault(registry, prefs::kSafeBrowsingEnabled, base::Value(false));
   SetDefault(registry, prefs::kSafeBrowsingExtendedReportingOptInAllowed,
-             base::Value(false));
-  SetDefault(registry, prefs::kPrivacySandboxRelatedWebsiteSetsEnabled,
              base::Value(false));
   SetDefault(registry, payments::kCanMakePaymentEnabled, base::Value(false));
   SetDefault(registry, "extensions.ui.developer_mode", base::Value(true));
