@@ -51,6 +51,7 @@ constexpr const char* kFeaturesOff[] = {
     "DetailedLanguageSettings",
     "ExtensionsPinnedByDefault",
     "Glic",
+    "InAppWindowManagerDeprecation",
     "InterestFeedV2",
     "MediaDrmPreprovisioning",
     "NTPPopularSitesBakedInContent",
