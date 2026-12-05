@@ -49,10 +49,10 @@ index 33a1301e5329432e8579ee6f945a2faa0bf2c288..4e67900d348bde3cf5639974f718ef6f
        "../browser/share/android/java/src/org/chromium/chrome/browser/share/link_to_text/LinkToTextBridge.java",
        "../browser/share/android/java/src/org/chromium/chrome/browser/share/qrcode/QRCodeGenerator.java",
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index 6685f31e8e4bc327e44c63faf04cfaa298826edc..8bb227978c4abe4ea6f85cd4534672c258bcaaf5 100644
+index cc91949b9c800d66fde149ca2d07148a4d333f5a..91cdbf703b1f2e6dbbf536aca12094779c4ef62f 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -4146,6 +4146,7 @@ source_set("browser") {
+@@ -4148,6 +4148,7 @@ source_set("browser") {
    # block with the `enable_extensions` block above.
    if (enable_desktop_android_extensions) {
      deps += [

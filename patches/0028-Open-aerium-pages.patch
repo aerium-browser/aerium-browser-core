@@ -27,10 +27,10 @@ index 699d9546a55b29b6fc23710f4a9f643fa66dfc70..ad8d9c803b87361da93bb0eb7238f8b9
              if (shouldIntercept
                      && IncognitoHistoryDisclaimerCoordinator.maybeInterceptLoadUrl(
 diff --git a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
-index deae01cae319e7019005c92ba707080b5d88108b..9de75d37b68dfcae6abac75d7e6d868b7f924281 100644
+index 89a050c458aea331ca36387c4fd1303efdd96f45..1648386f5e57e896db1337c51cd9f5bc9188ae29 100644
 --- a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
 +++ b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
-@@ -424,7 +424,7 @@ std::string ChromeAutocompleteProviderClient::GetAcceptLanguages() const {
+@@ -394,7 +394,7 @@ std::string ChromeAutocompleteProviderClient::GetAcceptLanguages() const {
  std::string
  ChromeAutocompleteProviderClient::GetEmbedderRepresentationOfAboutScheme()
      const {
@@ -39,7 +39,7 @@ index deae01cae319e7019005c92ba707080b5d88108b..9de75d37b68dfcae6abac75d7e6d868b
  }
  
  std::vector<std::u16string> ChromeAutocompleteProviderClient::GetBuiltinURLs() {
-@@ -456,12 +456,9 @@ std::vector<std::u16string> ChromeAutocompleteProviderClient::GetBuiltinURLs() {
+@@ -426,12 +426,9 @@ std::vector<std::u16string> ChromeAutocompleteProviderClient::GetBuiltinURLs() {
  std::vector<std::u16string>
  ChromeAutocompleteProviderClient::GetBuiltinsToProvideAsUserTypes() {
    std::vector<std::u16string> builtins_to_provide;

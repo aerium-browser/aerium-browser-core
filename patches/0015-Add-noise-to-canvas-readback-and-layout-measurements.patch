@@ -243,10 +243,10 @@ index 7361d1e456fb1b333044d2812f05b56bbce272b4..4f651199fdcc2b9d2201e1edfe0609fc
  
  }  // namespace blink
 diff --git a/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc b/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
-index 6dc1a9165cd6a9e04b6f1fd2943696cdaea70242..731295b791c54c54e267cc64c6fd07c38dbf50de 100644
+index 289f599cd53e40a7ba267bf55cd19ff0c627b041..df22f34cc2c462ffbc6d15214007512b70e82a18 100644
 --- a/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
 +++ b/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
-@@ -355,6 +355,8 @@ void WebSharedWorkerImpl::StartWorkerContext(
+@@ -354,6 +354,8 @@ void WebSharedWorkerImpl::StartWorkerContext(
    // They are reported to the worker global scope once it has been created.
    std::vector<std::pair<mojom::blink::ConsoleMessageLevel, std::string>>
        permissions_policy_messages;
@@ -255,7 +255,7 @@ index 6dc1a9165cd6a9e04b6f1fd2943696cdaea70242..731295b791c54c54e267cc64c6fd07c3
    if (RuntimeEnabledFeatures::PermissionsPolicyForSharedWorkersEnabled()) {
      const SecurityOrigin* worker_origin =
          creation_params->origin_to_use
-@@ -482,9 +484,11 @@ std::unique_ptr<WebSharedWorker> WebSharedWorker::CreateAndStart(
+@@ -481,9 +483,11 @@ std::unique_ptr<WebSharedWorker> WebSharedWorker::CreateAndStart(
      CrossVariantMojoReceiver<mojom::blink::ReportingObserverInterfaceBase>
          dip_reporting_observer,
      bool is_cross_origin_isolated,
@@ -269,10 +269,10 @@ index 6dc1a9165cd6a9e04b6f1fd2943696cdaea70242..731295b791c54c54e267cc64c6fd07c3
        script_request_url, script_type, credentials_mode, name,
        constructor_origin, origin_from_browser, is_constructor_secure_context,
 diff --git a/third_party/blink/renderer/core/exported/web_shared_worker_impl.h b/third_party/blink/renderer/core/exported/web_shared_worker_impl.h
-index d297901cffa55e226f61d2a0b927acbbe9d2c4bf..7cd0d9783cc7be7b3b8b85e419620a8c3b5184c1 100644
+index 957f5648a034ff6ac82f2fdf6d3a9a55d2e3907a..5c901004c24b208f7264bde9f541f84524e9d429 100644
 --- a/third_party/blink/renderer/core/exported/web_shared_worker_impl.h
 +++ b/third_party/blink/renderer/core/exported/web_shared_worker_impl.h
-@@ -175,6 +175,8 @@ class CORE_EXPORT WebSharedWorkerImpl final : public WebSharedWorker {
+@@ -174,6 +174,8 @@ class CORE_EXPORT WebSharedWorkerImpl final : public WebSharedWorker {
    bool running_ = false;
    bool asked_to_terminate_ = false;
  
@@ -366,10 +366,10 @@ index ac91355c45f021af7d6ac57f6a48d0a5ffc14e1a..635c6de1b980e21dd53dc27eff7fddbe
    // i.e. when DedicatedWorkerStart() was called.
    std::optional<base::TimeTicks> dedicated_worker_start_time;
 diff --git a/third_party/blink/renderer/core/workers/worker_global_scope.cc b/third_party/blink/renderer/core/workers/worker_global_scope.cc
-index 22c02e5d2672db7928e490946187e01d4234a29f..5ac93b3ab114938d4dfed7de5d1136fe6fe44a64 100644
+index 604734634f07fa7e9bf6a69bda03edcd05b5e7b8..09976eb00957c037515ecda753fcb1f093e779e8 100644
 --- a/third_party/blink/renderer/core/workers/worker_global_scope.cc
 +++ b/third_party/blink/renderer/core/workers/worker_global_scope.cc
-@@ -942,7 +942,9 @@ WorkerGlobalScope::WorkerGlobalScope(
+@@ -934,7 +934,9 @@ WorkerGlobalScope::WorkerGlobalScope(
        script_eval_state_(ScriptEvalState::kPauseAfterFetch),
        ukm_source_id_(creation_params->ukm_source_id),
        top_level_frame_security_origin_(
@@ -381,10 +381,10 @@ index 22c02e5d2672db7928e490946187e01d4234a29f..5ac93b3ab114938d4dfed7de5d1136fe
    CHECK(creation_params->is_default_world_of_isolate);
    TRACE_EVENT("blink.worker", "WorkerGlobalScope::WorkerGlobalScope");
 diff --git a/third_party/blink/renderer/core/workers/worker_global_scope.h b/third_party/blink/renderer/core/workers/worker_global_scope.h
-index ec5b41f1a3ac7680edda1b9bf28135d6b8e6cb89..478bb6a241b02efb93bb5ceefe36407ad542d51f 100644
+index 7744b27562a63c64619b4e2a8d44447f5e615b61..48488d71ae89c5f53528cab294edb6a9e0c7ed22 100644
 --- a/third_party/blink/renderer/core/workers/worker_global_scope.h
 +++ b/third_party/blink/renderer/core/workers/worker_global_scope.h
-@@ -295,6 +295,8 @@ class CORE_EXPORT WorkerGlobalScope
+@@ -292,6 +292,8 @@ class CORE_EXPORT WorkerGlobalScope
      return top_level_frame_security_origin_.get();
    }
  
@@ -393,7 +393,7 @@ index ec5b41f1a3ac7680edda1b9bf28135d6b8e6cb89..478bb6a241b02efb93bb5ceefe36407a
   protected:
    WorkerGlobalScope(std::unique_ptr<GlobalScopeCreationParams>,
                      WorkerThread*,
-@@ -451,6 +453,7 @@ class CORE_EXPORT WorkerGlobalScope
+@@ -448,6 +450,7 @@ class CORE_EXPORT WorkerGlobalScope
    // can be used, for instance, to check if the top level frame has an opaque
    // origin.
    scoped_refptr<const SecurityOrigin> top_level_frame_security_origin_;
@@ -424,7 +424,7 @@ index 545555d144b02a2e98d7f2ea0172bbdcea17f09f..7a152b12aad63e97dfe19aee511a672f
        SkIRect bounds =
            snapshot->PaintImageForCurrentFrame().GetSkImageInfo().bounds();
 diff --git a/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.h b/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.h
-index 6feef9cdc9ae56ee9db7d1995f9e98998b325bd9..4294351822975339f4bf6068afac2b2f7003e0a6 100644
+index 4fffb64ab9687d79d0fe5bcd8d089952cd28ebbf..205258dc43cb686596bc9ea228f4af69b06ff761 100644
 --- a/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.h
 +++ b/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.h
 @@ -162,6 +162,10 @@ class MODULES_EXPORT ServiceWorkerGlobalScope final

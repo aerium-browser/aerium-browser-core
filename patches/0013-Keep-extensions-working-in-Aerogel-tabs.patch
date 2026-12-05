@@ -88,7 +88,7 @@ index b21c05ff433ccd22ffc29ccfe0301cbd90afe142..5445ed114d98bf8fd8e4dc79ddfe63e0
                "ProfileDestroyer::DestroyOTRProfileWhenAppropriateWithTimeout",
                [&](perfetto::EventContext ctx) {
 diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
-index 81664ac48d5b886bf6fe8888a6caeeefcbecb98d..0a1da6fa6d0c4f28f937c92cdc7aa9fed7717373 100644
+index ffc20aed663085e16d3618d1af6d12580a70a40b..9d15f01c33b4812f0d7e1cbc6ab19f50c597039c 100644
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
 @@ -830,6 +830,15 @@ WebContents* WebContents::FromRenderViewHost(RenderViewHost* rvh) {

@@ -43,7 +43,7 @@ index 1b1ceb717cf3e9a625d9883afe9374faa87eb1a3..e4be1ae5bf0f267334b842ee7ac98a5e
          }
          if (!DeviceClassManager.enableFullscreen()) {
 diff --git a/chrome/browser/flag-metadata.json b/chrome/browser/flag-metadata.json
-index 1f2be92e748c92de1d8c053c74cae77d305424ed..b5e9b415635743f059f1c2319d3be637b6e3e753 100644
+index 9330b50c6c4ff3fe60d5d741c7bd006b20e04aa1..3e643dc9f725a547ec230ab7411df86cd1910559 100644
 --- a/chrome/browser/flag-metadata.json
 +++ b/chrome/browser/flag-metadata.json
 @@ -288,7 +288,7 @@
@@ -118,7 +118,7 @@ index 1f2be92e748c92de1d8c053c74cae77d305424ed..b5e9b415635743f059f1c2319d3be637
    },
    {
      "name": "long-screenshots-lenient-memory-check",
-@@ -7483,7 +7483,7 @@
+@@ -7488,7 +7488,7 @@
    {
      "name": "offline-auto-fetch",
      "owners": [ "tbansal@google.com" ],
@@ -127,7 +127,7 @@ index 1f2be92e748c92de1d8c053c74cae77d305424ed..b5e9b415635743f059f1c2319d3be637
    },
    {
      "name": "omaha-min-sdk-version-android",
-@@ -9875,7 +9875,7 @@
+@@ -9880,7 +9880,7 @@
    {
      "name": "use-fullscreen-insets-api",
      "owners": [ "clhager@google.com"],
