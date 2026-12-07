@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fatih-gh <fatih@aeriumbrowser.com>
+Date: Thu, 1 Jan 2026 00:00:00 +0000
+Subject: [PATCH] Keep the arm64 baseline for older phones
+
+---
+ build/config/compiler/BUILD.gn | 34 ----------------------------------
+ 1 file changed, 34 deletions(-)
+
+diff --git a/build/config/compiler/BUILD.gn b/build/config/compiler/BUILD.gn
+index 21eeb6f0a5c911831fd1bbea01525c04c39d88a0..0dc3aa5f1deb44e81a1d9304ed6927985e5f412d 100644
+--- a/build/config/compiler/BUILD.gn
++++ b/build/config/compiler/BUILD.gn
+@@ -1429,40 +1429,6 @@ config("compiler_codegen") {
+ 
+   asmflags = cflags
+ 
+-  if (is_desktop_android && current_cpu == "arm64") {
+-    # Android Desktop arm64 devices guarantee at least Armv8.2-A with LSE,
+-    # LRCPC, DotProd, and FP16. Pass these as Clang -target-feature flags
+-    # rather than -march= so per-target -march= overrides (e.g. crc32c, libyuv)
+-    # do not drop baseline features, and place them after asmflags so
+-    # -Xclang flags are not passed to the assembler.
+-    if (is_clang) {
+-      cflags += [
+-        "-Xclang",
+-        "-target-feature",
+-        "-Xclang",
+-        "+v8.2a",
+-        "-Xclang",
+-        "-target-feature",
+-        "-Xclang",
+-        "+lse",
+-        "-Xclang",
+-        "-target-feature",
+-        "-Xclang",
+-        "+rcpc",
+-        "-Xclang",
+-        "-target-feature",
+-        "-Xclang",
+-        "+dotprod",
+-        "-Xclang",
+-        "-target-feature",
+-        "-Xclang",
+-        "+fullfp16",
+-      ]
+-    }
+-    rustflags += [
+-      "-Ctarget-feature=+crc,+lse,+rdm,+rcpc,+dotprod,+fp16,-outline-atomics",
+-    ]
+-  }
+ }
+ 
+ # This provides options that make the build deterministic, so that the same
