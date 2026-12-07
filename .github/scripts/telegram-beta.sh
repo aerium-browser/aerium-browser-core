@@ -98,7 +98,9 @@ fi
 if [ "$ok" = 1 ] && [ "${AERIUM_KIND:-}" = bundle ]; then
   if [ -f "$apk.mapping" ]; then
     sleep 20
-    send "$apk.mapping" "Deobfuscation file for Play Console, build $GITHUB_RUN_NUMBER" || true
+    mapping_txt="${apk%.*}-mapping.txt"
+    cp "$apk.mapping" "$mapping_txt"
+    send "$mapping_txt" "Deobfuscation file for Play Console, build $GITHUB_RUN_NUMBER" || true
   fi
   symbols=$(find "$GITHUB_WORKSPACE/release" -maxdepth 1 -name 'aerium-*-native-debug-symbols.zip' | head -n1)
   if [ -n "$symbols" ]; then
