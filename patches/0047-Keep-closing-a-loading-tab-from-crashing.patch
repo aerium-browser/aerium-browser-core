@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fatih-gh <fatih@aeriumbrowser.com>
+Date: Thu, 1 Jan 2026 00:00:00 +0000
+Subject: [PATCH] Keep closing a loading tab from crashing
+
+---
+ .../java/src/org/chromium/chrome/browser/tab/TabImpl.java     | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
+index ad8d9c803b87361da93bb0eb7238f8b95efb786b..1302aeae7ad28b5b25207ac489c0f560968452bd 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
+@@ -1310,7 +1310,8 @@ class TabImpl implements Tab {
+ 
+     @Override
+     public float getProgress() {
+-        return !isLoading() ? 1 : (int) assumeNonNull(mWebContents).getLoadProgress();
++        WebContents webContents = mWebContents;
++        return !isLoading() || webContents == null ? 1 : (int) webContents.getLoadProgress();
+     }
+ 
+     @Override
+@@ -1562,6 +1563,7 @@ class TabImpl implements Tab {
+         // Set at the start since preparing for destroy, detaching, or destroying the WebContents
+         // can lead to calling back into this class.
+         mIsDestroyed = true;
++        mIsLoading = false;
+         mNativePageController.prepareForDestroy();
+ 
+         // Ensure the tab signals to C++ it was removed from the TabModel. This should be a no-op
