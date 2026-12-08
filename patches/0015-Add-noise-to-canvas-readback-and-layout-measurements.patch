@@ -4,11 +4,13 @@ Date: Thu, 1 Jan 2026 00:00:00 +0000
 Subject: [PATCH] Add noise to canvas readback and layout measurements
 
 ---
- .../renderer_host/render_process_host_impl.cc |   9 ++
+ .../renderer_host/render_process_host_impl.cc |   9 +
  .../worker/embedded_shared_worker_stub.cc     |   3 +-
+ third_party/blink/common/features.cc          |   2 +
+ third_party/blink/public/common/features.h    |   1 +
  .../blink/public/web/web_shared_worker.h      |   3 +-
- .../blink/renderer/core/core_initializer.cc   |  27 ++++
- .../execution_context/execution_context.cc    |  29 ++++
+ .../blink/renderer/core/core_initializer.cc   |  27 +++
+ .../execution_context/execution_context.cc    |  34 ++++
  .../execution_context/execution_context.h     |   4 +
  .../core/exported/web_shared_worker_impl.cc   |   6 +-
  .../core/exported/web_shared_worker_impl.h    |   2 +
@@ -21,7 +23,7 @@ Subject: [PATCH] Add noise to canvas readback and layout measurements
  .../webgl/webgl2_rendering_context_base.cc    |  20 +++
  .../webgl/webgl_rendering_context_base.cc     |  44 +++++
  .../webgl/webgl_rendering_context_base.h      |   8 +
- .../renderer/modules/webgpu/gpu_buffer.cc     | 117 ++++++++++++++
+ .../renderer/modules/webgpu/gpu_buffer.cc     | 120 ++++++++++++++
  .../renderer/modules/webgpu/gpu_buffer.h      |  33 ++++
  .../modules/webgpu/gpu_command_encoder.cc     |  23 +++
  .../modules/webgpu/gpu_command_encoder.h      |   8 +
@@ -31,11 +33,11 @@ Subject: [PATCH] Add noise to canvas readback and layout measurements
  .../renderer/platform/fonts/font_cache_key.h  |   4 +-
  .../platform/fonts/font_description.cc        |  10 +-
  .../platform/fonts/font_description.h         |   2 +
- .../platform/graphics/fingerprint_noise.cc    | 152 ++++++++++++++++++
+ .../platform/graphics/fingerprint_noise.cc    | 155 ++++++++++++++++++
  .../platform/graphics/fingerprint_noise.h     |  42 +++++
  .../platform/graphics/image_data_buffer.cc    |  15 +-
  .../platform/graphics/image_data_buffer.h     |  10 ++
- 31 files changed, 617 insertions(+), 22 deletions(-)
+ 33 files changed, 631 insertions(+), 22 deletions(-)
  create mode 100644 third_party/blink/renderer/platform/graphics/fingerprint_noise.cc
  create mode 100644 third_party/blink/renderer/platform/graphics/fingerprint_noise.h
 
@@ -80,6 +82,31 @@ index cd8021db4fbd57cd497642f13d201cfd6121739c..efc0cddd171f188f636a80d75584e30c
  
    // If the host drops its connection, then self-destruct.
    receiver_.set_disconnect_handler(base::BindOnce(
+diff --git a/third_party/blink/common/features.cc b/third_party/blink/common/features.cc
+index 15463df8565faf7a19edf6299198f32e304f8380..3618aae0d41d22583258d747374ea85cfd60e111 100644
+--- a/third_party/blink/common/features.cc
++++ b/third_party/blink/common/features.cc
+@@ -75,6 +75,8 @@ BASE_FEATURE(kAndroidDesktopUAModel, base::FEATURE_DISABLED_BY_DEFAULT);
+ // Gated prewarming of system fonts on Android to background threads.
+ BASE_FEATURE(kAndroidSystemFontPrewarming, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
++BASE_FEATURE(kAeriumFingerprintNoise, base::FEATURE_ENABLED_BY_DEFAULT);
++
+ // Opens PDFs in iframe in standalone tabs on Android.
+ BASE_FEATURE(kAndroidHandlePdfInIframe, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+diff --git a/third_party/blink/public/common/features.h b/third_party/blink/public/common/features.h
+index 6a4e9643e87d59da23d34a23a5fd986f80c90499..e8535c1ee17f4b80b51898467dc2e85306725c35 100644
+--- a/third_party/blink/public/common/features.h
++++ b/third_party/blink/public/common/features.h
+@@ -139,6 +139,7 @@ BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kAndroidDesktopUAModel);
+ 
+ // Gated prewarming of system fonts on Android to background threads.
+ BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kAndroidSystemFontPrewarming);
++BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kAeriumFingerprintNoise);
+ 
+ // Opens PDFs in iframe in standalone tabs on Android.
+ BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kAndroidHandlePdfInIframe);
 diff --git a/third_party/blink/public/web/web_shared_worker.h b/third_party/blink/public/web/web_shared_worker.h
 index 9350af504b12d1ee6457d6d5425013f188c8aec1..69dcfe5642e494975d439e37b0161c56b5da4e37 100644
 --- a/third_party/blink/public/web/web_shared_worker.h
@@ -163,7 +190,7 @@ index 2e293d4b493fe17f209fedb6b6133bfb68889b15..6ed140faa703ecbe0540d4e060220b80
  
    FontGlobalContext::Init();
 diff --git a/third_party/blink/renderer/core/execution_context/execution_context.cc b/third_party/blink/renderer/core/execution_context/execution_context.cc
-index d3a879ef41e007d7a3e20ee10c5473d78c0f77d4..90cf9cd5f745cc399aeaf668df9e6e9c5f298591 100644
+index d3a879ef41e007d7a3e20ee10c5473d78c0f77d4..4e64fe2894e6703e3ae9cedb5cfb87b301a8586a 100644
 --- a/third_party/blink/renderer/core/execution_context/execution_context.cc
 +++ b/third_party/blink/renderer/core/execution_context/execution_context.cc
 @@ -52,6 +52,7 @@
@@ -187,12 +214,17 @@ index d3a879ef41e007d7a3e20ee10c5473d78c0f77d4..90cf9cd5f745cc399aeaf668df9e6e9c
  #include "third_party/blink/renderer/platform/runtime_feature_state/runtime_feature_state_override_context.h"
  #include "third_party/blink/renderer/platform/scheduler/public/event_loop.h"
  #include "third_party/blink/renderer/platform/weborigin/scheme_registry.h"
-@@ -396,6 +399,32 @@ const SecurityOrigin* ExecutionContext::GetSecurityOrigin() const {
+@@ -396,6 +399,37 @@ const SecurityOrigin* ExecutionContext::GetSecurityOrigin() const {
    return security_context_.GetSecurityOrigin();
  }
  
 +uint64_t ExecutionContext::AeriumNoiseKey() {
 +  if (!aerium_noise_key_) {
++    const SecurityOrigin* own = GetSecurityOrigin();
++    if (own && own->Host() == "challenges.cloudflare.com") {
++      aerium_noise_key_ = 0;
++      return 0;
++    }
 +    String site = AeriumTopLevelSite();
 +    if (site.empty()) {
 +      const SecurityOrigin* origin = GetSecurityOrigin();
@@ -565,7 +597,7 @@ index 755e2e523616be95af34916e6dc8770e0a4bd370..33306e99500318ffc83b0395c74a33a0
        TexImageDimension);
  
 diff --git a/third_party/blink/renderer/modules/webgpu/gpu_buffer.cc b/third_party/blink/renderer/modules/webgpu/gpu_buffer.cc
-index 7fe68c83075f22815fa9db0d925558a617ef3580..aef4cc49881bb293b4d5c31086f6023219583ddb 100644
+index 7fe68c83075f22815fa9db0d925558a617ef3580..d140cafd95dc57b82ddb6e090c713b47b41b32b5 100644
 --- a/third_party/blink/renderer/modules/webgpu/gpu_buffer.cc
 +++ b/third_party/blink/renderer/modules/webgpu/gpu_buffer.cc
 @@ -4,9 +4,12 @@
@@ -621,7 +653,7 @@ index 7fe68c83075f22815fa9db0d925558a617ef3580..aef4cc49881bb293b4d5c31086f60232
    auto future =
        GetHandle().MapAsync(static_cast<wgpu::MapMode>(mode), map_offset,
                             map_size, wgpu::CallbackMode::AllowProcessEvents,
-@@ -492,11 +500,120 @@ DOMArrayBuffer* GPUBuffer::GetMappedRangeImpl(ScriptState* script_state,
+@@ -492,11 +500,123 @@ DOMArrayBuffer* GPUBuffer::GetMappedRangeImpl(ScriptState* script_state,
    uint8_t* map_data =
        const_cast<uint8_t*>(static_cast<const uint8_t*>(map_data_const));
  
@@ -697,6 +729,9 @@ index 7fe68c83075f22815fa9db0d925558a617ef3580..aef4cc49881bb293b4d5c31086f60232
 +    return;
 +  }
 +  const uint64_t key = context->AeriumNoiseKey();
++  if (!key) {
++    return;
++  }
 +  const uint64_t range_start = range_offset;
 +  const uint64_t range_end = range_start + data.size();
 +  for (const AeriumPixels& pixels : aerium_pixels_) {
@@ -1010,10 +1045,10 @@ index 24c5f858d2b2bf3561fec684639c9d1c947913ef..76666be1a2962aafb7d76abbf62b72f2
    Length word_spacing_{0, Length::kFixed};
 diff --git a/third_party/blink/renderer/platform/graphics/fingerprint_noise.cc b/third_party/blink/renderer/platform/graphics/fingerprint_noise.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..6ac315756fc56f3cdfbecf2758d7fb4c3f62a17f
+index 0000000000000000000000000000000000000000..82a0cafd0ea10c22d15ae07ff44523affa21e544
 --- /dev/null
 +++ b/third_party/blink/renderer/platform/graphics/fingerprint_noise.cc
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,155 @@
 +// Copyright 2026 Aerium Browser
 +// SPDX-License-Identifier: GPL-3.0-only
 +
@@ -1029,13 +1064,12 @@ index 0000000000000000000000000000000000000000..6ac315756fc56f3cdfbecf2758d7fb4c
 +#include "base/numerics/safe_conversions.h"
 +#include "base/rand_util.h"
 +#include "base/strings/string_number_conversions.h"
++#include "third_party/blink/public/common/features.h"
 +#include "ui/gfx/skia_span_util.h"
 +
 +namespace blink {
 +
 +namespace {
-+
-+BASE_FEATURE(kAeriumFingerprintNoise, base::FEATURE_ENABLED_BY_DEFAULT);
 +
 +std::atomic<FingerprintNoise::KeyProvider> g_key_provider{nullptr};
 +
@@ -1080,7 +1114,7 @@ index 0000000000000000000000000000000000000000..6ac315756fc56f3cdfbecf2758d7fb4c
 +}  // namespace
 +
 +bool FingerprintNoise::IsEnabled() {
-+  return base::FeatureList::IsEnabled(kAeriumFingerprintNoise);
++  return base::FeatureList::IsEnabled(features::kAeriumFingerprintNoise);
 +}
 +
 +void FingerprintNoise::SetKeyProvider(KeyProvider provider) {
@@ -1096,7 +1130,7 @@ index 0000000000000000000000000000000000000000..6ac315756fc56f3cdfbecf2758d7fb4c
 +  for (size_t i = 0; i < sizeof(key); ++i) {
 +    key = (key << 8) | static_cast<uint8_t>(digest[i]);
 +  }
-+  return key;
++  return key ? key : 1;
 +}
 +
 +uint64_t FingerprintNoise::CurrentKey() {
@@ -1107,7 +1141,11 @@ index 0000000000000000000000000000000000000000..6ac315756fc56f3cdfbecf2758d7fb4c
 +  if (!IsEnabled()) {
 +    return 1.0f;
 +  }
-+  const uint64_t mixed = Mix(KeyFor(context) ^ 0x5bd1e9955bd1e995ull);
++  const uint64_t key = KeyFor(context);
++  if (!key) {
++    return 1.0f;
++  }
++  const uint64_t mixed = Mix(key ^ 0x5bd1e9955bd1e995ull);
 +  return static_cast<float>(1.0 - 0.0012 -
 +                            static_cast<double>(mixed % 3301) * 1e-6);
 +}
@@ -1125,7 +1163,7 @@ index 0000000000000000000000000000000000000000..6ac315756fc56f3cdfbecf2758d7fb4c
 +                                   int origin_x,
 +                                   int origin_y,
 +                                   uint64_t key) {
-+  if (!IsEnabled() || !HasByteChannels(pixmap)) {
++  if (!IsEnabled() || !key || !HasByteChannels(pixmap)) {
 +    return;
 +  }
 +  base::span<uint8_t> bytes = gfx::SkPixmapToWritableSpan(pixmap);
@@ -1154,7 +1192,7 @@ index 0000000000000000000000000000000000000000..6ac315756fc56f3cdfbecf2758d7fb4c
 +SkPixmap FingerprintNoise::ForEncoding(const SkPixmap& pixmap,
 +                                       Vector<uint8_t>& storage,
 +                                       uint64_t key) {
-+  if (!IsEnabled() || !HasByteChannels(pixmap)) {
++  if (!IsEnabled() || !key || !HasByteChannels(pixmap)) {
 +    return pixmap;
 +  }
 +  base::span<const uint8_t> source = gfx::SkPixmapToSpan(pixmap);
