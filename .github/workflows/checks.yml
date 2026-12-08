@@ -5,7 +5,9 @@ name: Release checks
 
 on:
   release:
-    types: [published]
+    types: [published, released]
+  schedule:
+    - cron: '47 */6 * * *'
   workflow_dispatch:
     inputs:
       tag:
@@ -22,7 +24,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  pick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.pick.outputs.tag }}
+      run: ${{ steps.pick.outputs.run }}
+    steps:
+      - name: Pick the release to check
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          fi
+          run=true
+          if [ "$EVENT" = schedule ]; then
+            digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+              --jq '[.assets[] | select(.name | endswith(".apk"))] | sort_by(.name) | (.[0].digest // "")')
+            checked=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.body // ""' \
+              | grep -oE 'SHA-256: `[0-9a-f]{64}`' | grep -oE '[0-9a-f]{64}' | tail -n 1 || true)
+            if [ -n "$digest" ] && [ "${digest#sha256:}" = "$checked" ]; then
+              run=false
+            fi
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "$TAG: run=$run"
+
   check:
+    needs: pick
+    if: needs.pick.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -34,12 +70,9 @@ jobs:
         id: apk
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          TAG: ${{ needs.pick.outputs.tag }}
         run: |
           set -euo pipefail
-          if [ -z "$TAG" ]; then
-            TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-          fi
           pre=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)
           mkdir -p checks
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir checks

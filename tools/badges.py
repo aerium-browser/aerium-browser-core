@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -100,6 +101,16 @@ def fetch(url):
         return json.load(r)
 
 
+def latest_release():
+    releases = fetch(f"https://api.github.com/repos/{REPO}/releases?per_page=100")
+    live = [r for r in releases if not r.get("draft") and not r.get("prerelease")]
+    if not live:
+        return fetch(f"https://api.github.com/repos/{REPO}/releases/latest")["tag_name"].lstrip("v")
+    best = max(live, key=lambda r: (tuple(int(n) for n in re.findall(r"\d+", r["tag_name"])),
+                                    r.get("published_at") or ""))
+    return best["tag_name"].lstrip("v")
+
+
 def short(n):
     if n >= 1000:
         k = n / 1000
@@ -133,7 +144,7 @@ def main():
         print(f"[aerium] check badges: {', '.join(sorted(checks))}")
         return 0
 
-    version = args.version or fetch(f"https://api.github.com/repos/{REPO}/releases/latest")["tag_name"].lstrip("v")
+    version = args.version or latest_release()
     chromium = args.chromium or fetch(CHROMIUM)["versions"][0]["version"]
     stars = args.stars or short(fetch(f"https://api.github.com/repos/{REPO}")["stargazers_count"])
 
