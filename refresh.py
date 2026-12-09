@@ -484,6 +484,8 @@ def upstream(args):
         raw = git_read(['diff', '--raw', '--no-abbrev', '--no-renames', current, args.version],
                        tmp, env).splitlines()
         files, links, odd = split_raw(raw)
+        deleted = {line.partition('\t')[2] for line in raw
+                   if line.partition('\t')[0].split()[-1:] == ['D']}
         if odd:
             fatal(f'{current} to {args.version} adds or removes {odd}, a fresh build is needed')
         if 'DEPS' in files:
@@ -514,15 +516,44 @@ def upstream(args):
         cache, tree = [], []
         for path in files:
             (cache if os.path.isfile(os.path.join(args.cache, path)) else tree).append(path)
+        replaced = []
         for root, paths in ((args.cache, cache), (args.src, tree)):
-            if not paths:
-                continue
-            include = [f'--include={p}' for p in paths]
-            r = subprocess.run(['git', 'apply', '--whitespace=nowarn', *include, diff],
-                               cwd=root, capture_output=True, text=True, env=git_env(root))
-            if r.returncode:
-                print('[aerium] FATAL: upstream changes did not apply', file=sys.stderr)
-                sys.exit(1)
+            todo = list(paths)
+            for _ in range(8):
+                if not todo:
+                    break
+                include = [f'--include={p}' for p in todo]
+                r = subprocess.run(['git', 'apply', '--whitespace=nowarn', *include, diff],
+                                   cwd=root, capture_output=True, text=True, env=git_env(root))
+                if r.returncode == 0:
+                    break
+                failed = set()
+                for line in r.stderr.splitlines():
+                    m = (re.match(r'error: patch failed: (.+):\d+$', line)
+                         or re.match(r'error: (.+): patch does not apply$', line))
+                    if m and m.group(1) in todo:
+                        failed.add(m.group(1))
+                if not failed:
+                    print('[aerium] FATAL: upstream changes did not apply', file=sys.stderr)
+                    print(r.stderr[-2000:], file=sys.stderr)
+                    sys.exit(1)
+                for path in sorted(failed):
+                    target = os.path.join(root, path)
+                    if path in deleted:
+                        if os.path.lexists(target):
+                            os.remove(target)
+                    else:
+                        git_read(['show', f'{args.version}:{path}'], tmp, env, out=target)
+                    if root == args.src:
+                        replaced.append(path)
+                todo = [p for p in todo if p not in failed]
+            else:
+                fatal('upstream changes did not apply')
+        if replaced:
+            with open(os.path.join(args.src, 'out', 'aerium-upstream-replaced.txt'), 'a',
+                      encoding='utf-8') as f:
+                f.write(''.join(p + '\n' for p in replaced))
+            print(f'[aerium] {len(replaced)} locally changed files taken from {args.version}')
         if tree_version(args.src) != args.version and 'chrome/VERSION' not in cache:
             print('[aerium] FATAL: the tree is not at the pinned version', file=sys.stderr)
             sys.exit(1)
