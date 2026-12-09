@@ -18,7 +18,7 @@ body:
 
         ## Why this matters
 
-        Keeping a Chromium-based browser up to date is a lot of ongoing work. Every upstream release has to be merged, rebuilt and tested. Very few people donate, while many expect paid-level support. That mix has ended projects before: Bromite, Cromite and ungoogled-chromium for Android all stopped after years of volunteer work. We'd like Aerium to last, and that only works if the effort is shared. Report bugs clearly, contribute code when you can, and support the project if it's useful to you.
+        Keeping a Chromium-based browser up to date is a lot of ongoing work. Every upstream release has to be merged, rebuilt and tested. Very few people donate, while many expect paid-level support. For perspective: since launch, Aerium has received about $0.50 in donations, in a single Monero transfer. That mix has ended projects before: Bromite, Cromite and ungoogled-chromium for Android all stopped after years of volunteer work. We'd like Aerium to last, and that only works if the effort is shared. Report bugs clearly, contribute code when you can, and support the project if it's useful to you.
 
         Thanks for understanding, and for using Aerium.
   - type: markdown
