@@ -5,6 +5,25 @@ body:
   - type: markdown
     attributes:
       value: |
+        ## Before you open an issue
+
+        Aerium is a free, open source project, built and maintained by a small team in their spare time. It isn't a company, and there's no support team behind it.
+
+        Please keep that in mind:
+
+        - **This isn't customer service.** Issues are for clear bug reports that help improve the browser. They aren't a helpdesk, and there's no guaranteed response time.
+        - **Donations are appreciated, but they don't buy support.** They help keep the project going. They don't come with priority, deadlines or a service agreement.
+        - **Feature requests need a pull request.** If you'd like something added, the best way is to build it and send a PR. Requests without one may be closed without discussion.
+        - **Be respectful.** Demanding, rude or hostile messages will be closed, and repeat offenders blocked. Everyone here is giving their own time.
+
+        ## Why this matters
+
+        Keeping a Chromium-based browser up to date is a lot of ongoing work. Every upstream release has to be merged, rebuilt and tested. Very few people donate, while many expect paid-level support. That mix has ended projects before: Bromite, Cromite and ungoogled-chromium for Android all stopped after years of volunteer work. We'd like Aerium to last, and that only works if the effort is shared. Report bugs clearly, contribute code when you can, and support the project if it's useful to you.
+
+        Thanks for understanding, and for using Aerium.
+  - type: markdown
+    attributes:
+      value: |
         **A bot reads this before a human does.** A request with nothing in it gets
         closed automatically, and closed requests that nobody fills in are deleted
         eventually. Say enough that someone can judge the idea.
