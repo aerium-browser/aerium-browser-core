@@ -83,30 +83,30 @@ index cd8021db4fbd57cd497642f13d201cfd6121739c..efc0cddd171f188f636a80d75584e30c
    // If the host drops its connection, then self-destruct.
    receiver_.set_disconnect_handler(base::BindOnce(
 diff --git a/third_party/blink/common/features.cc b/third_party/blink/common/features.cc
-index 15463df8565faf7a19edf6299198f32e304f8380..3618aae0d41d22583258d747374ea85cfd60e111 100644
+index 15463df8565faf7a19edf6299198f32e304f8380..95223ca3d71bd4718cb99079812d2c102f78ba82 100644
 --- a/third_party/blink/common/features.cc
 +++ b/third_party/blink/common/features.cc
-@@ -75,6 +75,8 @@ BASE_FEATURE(kAndroidDesktopUAModel, base::FEATURE_DISABLED_BY_DEFAULT);
- // Gated prewarming of system fonts on Android to background threads.
- BASE_FEATURE(kAndroidSystemFontPrewarming, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -86,6 +86,8 @@ BASE_FEATURE(kAndroidKeyboardContextMenu, base::FEATURE_ENABLED_BY_DEFAULT);
+ // Avoids copying ResourceRequest::TrustedParams when possible.
+ BASE_FEATURE(kAvoidTrustedParamsCopies, base::FEATURE_ENABLED_BY_DEFAULT);
  
 +BASE_FEATURE(kAeriumFingerprintNoise, base::FEATURE_ENABLED_BY_DEFAULT);
 +
- // Opens PDFs in iframe in standalone tabs on Android.
- BASE_FEATURE(kAndroidHandlePdfInIframe, base::FEATURE_DISABLED_BY_DEFAULT);
+ // When enabled, fast-exits the mixed-content checks for secure URLs.
+ BASE_FEATURE(kOptimizeMixedContentChecks, base::FEATURE_ENABLED_BY_DEFAULT);
  
 diff --git a/third_party/blink/public/common/features.h b/third_party/blink/public/common/features.h
-index 6a4e9643e87d59da23d34a23a5fd986f80c90499..e8535c1ee17f4b80b51898467dc2e85306725c35 100644
+index 6a4e9643e87d59da23d34a23a5fd986f80c90499..cc1b0560a5357b78f362f73789b985511837512b 100644
 --- a/third_party/blink/public/common/features.h
 +++ b/third_party/blink/public/common/features.h
-@@ -139,6 +139,7 @@ BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kAndroidDesktopUAModel);
+@@ -152,6 +152,7 @@ BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(
+     kDisplayWarningDeprecateURNIframesUseFencedFrames);
  
- // Gated prewarming of system fonts on Android to background threads.
- BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kAndroidSystemFontPrewarming);
+ BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kAudioWorkletThreadRealtimePriority);
 +BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kAeriumFingerprintNoise);
  
- // Opens PDFs in iframe in standalone tabs on Android.
- BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kAndroidHandlePdfInIframe);
+ #if BUILDFLAG(IS_APPLE)
+ BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kAudioWorkletThreadRealtimePeriodMac);
 diff --git a/third_party/blink/public/web/web_shared_worker.h b/third_party/blink/public/web/web_shared_worker.h
 index 9350af504b12d1ee6457d6d5425013f188c8aec1..69dcfe5642e494975d439e37b0161c56b5da4e37 100644
 --- a/third_party/blink/public/web/web_shared_worker.h
