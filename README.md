@@ -122,13 +122,15 @@ Fork it and run the **Build** workflow, it builds on GitHub runners and resumes 
 
 Questions, ideas, bug reports or just want to say what you think? Head to [Discussions](https://github.com/aerium-browser/aerium-browser-core/discussions). It's the best place to reach us and other Aerium users, and it's where we post news about upcoming releases. Before opening an issue, take a quick look there, your question may already be answered.
 
+Aerium is run by a small team in their spare time, so issues are for clear bug reports, not support requests. If you'd like a feature, a pull request is the way to get it in.
+
 ### Official channels
 
 Aerium is only published on GitHub, at [aeriumbrowser.com](https://aeriumbrowser.com) and on Google Play. We don't run ads and have no official accounts on Reddit or other social networks. Posts elsewhere come from users, not from us. Download Aerium only from these sources.
 
 ## Support
 
-No ads, no investors, no data sales. Aerium is built in spare time and paid for out of pocket. Many independent browsers before it were abandoned because nobody could keep paying for them, and Aerium can not go much further without your support either. Donations go to real costs like the Google Play developer fee and the domain. If Aerium is useful to you, any amount in [Monero](https://aeriumbrowser.com/donate/xmr), [Litecoin](https://aeriumbrowser.com/donate/ltc) or [Bitcoin Lightning](https://aeriumbrowser.com/donate/btc) keeps it alive. A star helps too.
+No ads, no investors, no data sales. Aerium is built by a small team in their spare time and paid for out of pocket. Bromite, Cromite and ungoogled-chromium for Android all stopped after years of volunteer work, and Aerium can't go much further without your support either. For perspective: since launch, Aerium has received about $0.50 in donations, in a single Monero transfer. Donations go to real costs like the Google Play developer fee and the domain. If Aerium is useful to you, any amount in [Monero](https://aeriumbrowser.com/donate/xmr), [Litecoin](https://aeriumbrowser.com/donate/ltc) or [Bitcoin Lightning](https://aeriumbrowser.com/donate/btc) keeps it alive. A star helps too.
 
 ## License
 
