@@ -8,7 +8,7 @@ Subject: [PATCH] Keep Vulkan behind its device checks
  1 file changed, 6 deletions(-)
 
 diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
-index edd800a8d1e78d8697f481ebdd48a9f657da186e..8974b92b15d73e45f3da0a068be452c06d1b40ac 100644
+index aed6f7a0950c818fed53df09f1748ccfc88965bb..93d7bccb32232f46fab4db2c6159e3f5d7c9f750 100644
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
 @@ -235,12 +235,6 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(

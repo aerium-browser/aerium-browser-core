@@ -88,7 +88,7 @@ index bfaa04eb2456f4f7c19371f83c8ac0d67abc0120..cb2748c609ec7db931cf3405d714dafd
              // TODO(crbug.com/40732234): Find a better way of passing event for IPH.
              mContextMenuCopyLinkObserver.run();
 diff --git a/chrome/browser/ui/android/omnibox/BUILD.gn b/chrome/browser/ui/android/omnibox/BUILD.gn
-index ce262b981acbef06c7734fb74cef17d625dd351a..5635ac04502f381f21942a6b29c642a5d902678d 100644
+index 664b3a8008dd96c718d389bbe6781f7da590a84a..c7d4c6de858c36585e79348a93bc962c490c55ff 100644
 --- a/chrome/browser/ui/android/omnibox/BUILD.gn
 +++ b/chrome/browser/ui/android/omnibox/BUILD.gn
 @@ -37,6 +37,7 @@ android_library("java") {

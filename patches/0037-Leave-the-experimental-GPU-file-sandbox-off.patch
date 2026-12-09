@@ -8,7 +8,7 @@ Subject: [PATCH] Leave the experimental GPU file sandbox off
  1 file changed, 4 deletions(-)
 
 diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
-index 9a3372e051c53018e6d6ea578c5c260cf3ed9793..edd800a8d1e78d8697f481ebdd48a9f657da186e 100644
+index 5b93ba4497932e7b6ac68af11cf477d4ba3e1f4b..aed6f7a0950c818fed53df09f1748ccfc88965bb 100644
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
 @@ -187,10 +187,6 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(

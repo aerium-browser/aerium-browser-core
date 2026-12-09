@@ -42,7 +42,7 @@ Subject: [PATCH] Add noise to canvas readback and layout measurements
  create mode 100644 third_party/blink/renderer/platform/graphics/fingerprint_noise.h
 
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
-index 913815a9eb93eaa867f183fbfce22e49b4fce18b..0611287c211568a75911d62357c08d116f9a0acf 100644
+index 563fda10f95028a7f7f569f50bd97d3a0c85d15d..6ed1f585772764c69e69ba8bd5bba8efe1dbec9e 100644
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
 @@ -33,6 +33,7 @@
@@ -53,7 +53,7 @@ index 913815a9eb93eaa867f183fbfce22e49b4fce18b..0611287c211568a75911d62357c08d11
  #include "base/i18n/language_tag.h"
  #include "base/location.h"
  #include "base/logging.h"
-@@ -3860,6 +3861,14 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+@@ -3866,6 +3867,14 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
        GetContentClient()->browser()->GetApplicationLocale();
    command_line->AppendSwitchASCII(switches::kLang, locale.tag_string());
  
@@ -253,7 +253,7 @@ index d3a879ef41e007d7a3e20ee10c5473d78c0f77d4..4e64fe2894e6703e3ae9cedb5cfb87b3
    return security_context_.GetMutableSecurityOrigin();
  }
 diff --git a/third_party/blink/renderer/core/execution_context/execution_context.h b/third_party/blink/renderer/core/execution_context/execution_context.h
-index 7361d1e456fb1b333044d2812f05b56bbce272b4..4f651199fdcc2b9d2201e1edfe0609fc824e6bec 100644
+index 1ba794acb6876de866d8a2cb97f0df8d6aff8a61..75825f5cee55324a87df43af5d2778177f71e629 100644
 --- a/third_party/blink/renderer/core/execution_context/execution_context.h
 +++ b/third_party/blink/renderer/core/execution_context/execution_context.h
 @@ -506,6 +506,9 @@ class CORE_EXPORT ExecutionContext : public Supplementable<ExecutionContext>,

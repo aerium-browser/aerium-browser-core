@@ -43,7 +43,7 @@ index 1b1ceb717cf3e9a625d9883afe9374faa87eb1a3..e4be1ae5bf0f267334b842ee7ac98a5e
          }
          if (!DeviceClassManager.enableFullscreen()) {
 diff --git a/chrome/browser/flag-metadata.json b/chrome/browser/flag-metadata.json
-index 9330b50c6c4ff3fe60d5d741c7bd006b20e04aa1..3e643dc9f725a547ec230ab7411df86cd1910559 100644
+index fcb5f89b4bd7161295fcfc287d3c7e93402fcaab..a054125a20afc6bef24998a96575775bfded57e8 100644
 --- a/chrome/browser/flag-metadata.json
 +++ b/chrome/browser/flag-metadata.json
 @@ -288,7 +288,7 @@
@@ -73,7 +73,7 @@ index 9330b50c6c4ff3fe60d5d741c7bd006b20e04aa1..3e643dc9f725a547ec230ab7411df86c
    },
    {
      "name": "cct-open-in-browser-button-if-enabled-by-embedder",
-@@ -2808,7 +2808,7 @@
+@@ -2813,7 +2813,7 @@
    {
      "name": "darken-websites-checkbox-in-themes-setting",
      "owners": [ "nemco@google.com", "wenyufu@google.com", "twellington@chromium.org" ],
@@ -82,7 +82,7 @@ index 9330b50c6c4ff3fe60d5d741c7bd006b20e04aa1..3e643dc9f725a547ec230ab7411df86c
    },
    {
      "name": "data-controls-search-with",
-@@ -3494,7 +3494,7 @@
+@@ -3499,7 +3499,7 @@
    {
      "name": "enable-accessibility-sequential-focus",
      "owners": [ "jocelyntran@google.com", "//ui/accessibility/OWNERS" ],
@@ -91,7 +91,7 @@ index 9330b50c6c4ff3fe60d5d741c7bd006b20e04aa1..3e643dc9f725a547ec230ab7411df86c
    },
    {
      "name": "enable-accessibility-shake-to-locate",
-@@ -4959,7 +4959,7 @@
+@@ -4964,7 +4964,7 @@
    {
      "name": "enforce-incognito-isolation",
      "owners": [ "shuyng@google.com", "clank-large-form-factors@google.com" ],
@@ -100,7 +100,7 @@ index 9330b50c6c4ff3fe60d5d741c7bd006b20e04aa1..3e643dc9f725a547ec230ab7411df86c
    },
    {
      "name": "enhanced-calendar",
-@@ -6372,7 +6372,7 @@
+@@ -6377,7 +6377,7 @@
    {
      "name": "inline-pdf-v2",
      "owners": [ "rathomas@google.com", "clank-large-form-factors@google.com" ],
@@ -109,7 +109,7 @@ index 9330b50c6c4ff3fe60d5d741c7bd006b20e04aa1..3e643dc9f725a547ec230ab7411df86c
    },
    {
      "name": "inline-pdf-v2-incognito",
-@@ -6876,7 +6876,7 @@
+@@ -6881,7 +6881,7 @@
        "twellington@chromium.org",
        "skavuluru@google.com"
      ],
@@ -118,7 +118,7 @@ index 9330b50c6c4ff3fe60d5d741c7bd006b20e04aa1..3e643dc9f725a547ec230ab7411df86c
    },
    {
      "name": "long-screenshots-lenient-memory-check",
-@@ -7488,7 +7488,7 @@
+@@ -7493,7 +7493,7 @@
    {
      "name": "offline-auto-fetch",
      "owners": [ "tbansal@google.com" ],
@@ -127,7 +127,7 @@ index 9330b50c6c4ff3fe60d5d741c7bd006b20e04aa1..3e643dc9f725a547ec230ab7411df86c
    },
    {
      "name": "omaha-min-sdk-version-android",
-@@ -9880,7 +9880,7 @@
+@@ -9889,7 +9889,7 @@
    {
      "name": "use-fullscreen-insets-api",
      "owners": [ "clhager@google.com"],
@@ -164,7 +164,7 @@ index 1f55f2f09670f717a62ff3526118d2992cef79ad..99e4150efc9079d2531fb1a9a589f0c9
                          : durationMs;
  
 diff --git a/components/omnibox/browser/autocomplete_result.cc b/components/omnibox/browser/autocomplete_result.cc
-index 3d652e5ab689bbcb53fe0936f29fdf56b156aa61..d9b927072f3c1d758277857cfaa4fa4448e1d518 100644
+index 0a5e851c19ad498acdcfb0acb15b3141c156d7a8..1c643a3701ddeb9ec0deb1d253e270a5afb8fb8b 100644
 --- a/components/omnibox/browser/autocomplete_result.cc
 +++ b/components/omnibox/browser/autocomplete_result.cc
 @@ -80,7 +80,7 @@ using AutocompleteMatchType = omnibox::AutocompleteMatchType;
