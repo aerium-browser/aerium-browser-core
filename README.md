@@ -46,6 +46,10 @@ Follow [Announcements](https://github.com/aerium-browser/aerium-browser-core/dis
 
 Aerium is built straight from Chromium's own source, not on top of another browser or fork. Nothing sits in between, so when a new Chromium version comes out, Aerium moves to it right away instead of waiting for another project to catch up first. That keeps Aerium on the same Chromium version as Chrome itself.
 
+## Aerium Vault
+
+A password manager from the same team is coming soon. It keeps your passwords, passkeys and two-factor codes on your own devices, works in Aerium as an extension and on Android as an app, and syncs between them without an account. It will be a one-time $5 purchase, and every copy helps keep Aerium free. See [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com).
+
 ## Compared with other browsers
 
 | | **Aerium** | Brave | Vivaldi | Cromite | Chrome |
@@ -130,7 +134,7 @@ Aerium is only published on GitHub, at [aeriumbrowser.com](https://aeriumbrowser
 
 ## Support
 
-No ads, no investors, no data sales. Aerium is built by a small team in their spare time and paid for out of pocket. Bromite, Cromite and ungoogled-chromium for Android all stopped after years of volunteer work, and Aerium can't go much further without your support either. For perspective: since launch, Aerium has received about $0.50 in donations, in a single Monero transfer. Donations go to real costs like the Google Play developer fee and the domain. If Aerium is useful to you, any amount in [Monero](https://aeriumbrowser.com/donate/xmr), [Litecoin](https://aeriumbrowser.com/donate/ltc) or [Bitcoin Lightning](https://aeriumbrowser.com/donate/btc) keeps it alive. A star helps too.
+No ads, no investors, no data sales. Aerium is built by a small team in their spare time and paid for out of pocket. Bromite, Cromite and ungoogled-chromium for Android all stopped after years of volunteer work, and Aerium can't go much further without your support either. For perspective: since launch, Aerium has received about $0.50 in donations, in a single Monero transfer. Donations go to real costs like the Google Play developer fee and the domain. Buying [Aerium Vault](https://vault.aeriumbrowser.com) when it comes out supports Aerium too. If Aerium is useful to you, any amount in [Monero](https://aeriumbrowser.com/donate/xmr), [Litecoin](https://aeriumbrowser.com/donate/ltc) or [Bitcoin Lightning](https://aeriumbrowser.com/donate/btc) keeps it alive. A star helps too.
 
 ## License
 
