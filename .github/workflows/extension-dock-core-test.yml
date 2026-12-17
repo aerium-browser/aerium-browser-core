@@ -1,0 +1,209 @@
+name: Extension dock core test APK
+on:
+  push:
+    branches: [feature/phone-extension-bottom-dock]
+  workflow_dispatch:
+    inputs:
+      resume_run_id:
+        description: Prior run ID with a saved core checkpoint (optional)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: extension-dock-core-arm64
+  cancel-in-progress: false
+
+env:
+  AERIUM_FLAVOR: core
+  AERIUM_APK_BASE: aerium-core-dock-test
+  AERIUM_KIND: test
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validate patch against pinned upstream sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, subprocess, tempfile, urllib.request
+          root = pathlib.Path.cwd()
+          pin = (root / 'chromium.pin').read_text().strip()
+          previous = root / 'patches/0009-Show-the-extensions-toolbar-and-popups-on-phones.patch'
+          candidate = root / 'patches/0048-Add-opt-in-bottom-docking-for-phone-extension-popups.patch'
+          paths = re.findall(r'^--- a/(.+)$', candidate.read_text(), re.M)
+          assert len(paths) == 4, paths
+          with tempfile.TemporaryDirectory() as tmp:
+              base = pathlib.Path(tmp)
+              for path in paths:
+                  dest = base / path
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  url = f'https://raw.githubusercontent.com/chromium/chromium/{pin}/{path}'
+                  with urllib.request.urlopen(url, timeout=60) as response:
+                      dest.write_bytes(response.read())
+              subprocess.run(['git', 'init', '-q'], cwd=base, check=True)
+              subprocess.run(['git', 'apply', '--include=' + paths[0], str(previous)], cwd=base, check=True)
+              subprocess.run(['git', 'apply', '--check', str(candidate)], cwd=base, check=True)
+              subprocess.run(['git', 'apply', str(candidate)], cwd=base, check=True)
+              print('Patch applies to the pinned source plus patch 0009.')
+          PY
+  build-1:
+    needs: preflight
+    if: ${{ !cancelled() && needs.preflight.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Generate test-only signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          keytool -genkeypair -keystore "$dir/test.jks" -storetype JKS -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Aerium Core Test" >/dev/null 2>&1
+          printf 'storePassword=android\nkeyPassword=android\nkeyAlias=test\n' > "$dir/local.properties"
+          echo "LOCAL_TEST_JKS=$(base64 -w0 "$dir/local.properties")" >> "$GITHUB_ENV"
+          echo "STORE_TEST_JKS=$(base64 -w0 "$dir/test.jks")" >> "$GITHUB_ENV"
+          rm -rf "$dir"
+      - uses: ./.github/actions/stage
+        id: stage
+        with:
+          finished: 'false'
+          from_artifact: 'auto'
+          restore_run_id: ${{ inputs.resume_run_id || '' }}
+          arch: arm64
+  build-2:
+    needs: build-1
+    if: ${{ !cancelled() && needs.build-1.result == 'success' && needs.build-1.outputs.finished != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Generate test-only signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          keytool -genkeypair -keystore "$dir/test.jks" -storetype JKS -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Aerium Core Test" >/dev/null 2>&1
+          printf 'storePassword=android\nkeyPassword=android\nkeyAlias=test\n' > "$dir/local.properties"
+          echo "LOCAL_TEST_JKS=$(base64 -w0 "$dir/local.properties")" >> "$GITHUB_ENV"
+          echo "STORE_TEST_JKS=$(base64 -w0 "$dir/test.jks")" >> "$GITHUB_ENV"
+          rm -rf "$dir"
+      - uses: ./.github/actions/stage
+        id: stage
+        with:
+          finished: 'false'
+          from_artifact: 'auto'
+          restore_run_id: ${{ '' }}
+          arch: arm64
+  build-3:
+    needs: build-2
+    if: ${{ !cancelled() && needs.build-2.result == 'success' && needs.build-2.outputs.finished != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Generate test-only signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          keytool -genkeypair -keystore "$dir/test.jks" -storetype JKS -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Aerium Core Test" >/dev/null 2>&1
+          printf 'storePassword=android\nkeyPassword=android\nkeyAlias=test\n' > "$dir/local.properties"
+          echo "LOCAL_TEST_JKS=$(base64 -w0 "$dir/local.properties")" >> "$GITHUB_ENV"
+          echo "STORE_TEST_JKS=$(base64 -w0 "$dir/test.jks")" >> "$GITHUB_ENV"
+          rm -rf "$dir"
+      - uses: ./.github/actions/stage
+        id: stage
+        with:
+          finished: 'false'
+          from_artifact: 'auto'
+          restore_run_id: ${{ '' }}
+          arch: arm64
+  build-4:
+    needs: build-3
+    if: ${{ !cancelled() && needs.build-3.result == 'success' && needs.build-3.outputs.finished != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Generate test-only signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          keytool -genkeypair -keystore "$dir/test.jks" -storetype JKS -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Aerium Core Test" >/dev/null 2>&1
+          printf 'storePassword=android\nkeyPassword=android\nkeyAlias=test\n' > "$dir/local.properties"
+          echo "LOCAL_TEST_JKS=$(base64 -w0 "$dir/local.properties")" >> "$GITHUB_ENV"
+          echo "STORE_TEST_JKS=$(base64 -w0 "$dir/test.jks")" >> "$GITHUB_ENV"
+          rm -rf "$dir"
+      - uses: ./.github/actions/stage
+        id: stage
+        with:
+          finished: 'false'
+          from_artifact: 'auto'
+          restore_run_id: ${{ '' }}
+          arch: arm64
+  verify-apk:
+    needs: [build-1, build-2, build-3, build-4]
+    if: ${{ always() && !cancelled() && (needs.build-1.outputs.finished == 'true' || needs.build-2.outputs.finished == 'true' || needs.build-3.outputs.finished == 'true' || needs.build-4.outputs.finished == 'true') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: aerium-android-arm64
+          path: release
+      - name: Verify APK package, ABI and test signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=$(find release -name '*.apk' -print -quit)
+          test -n "$apk"
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/aapt2" dump badging "$apk" | tee apk-info.txt
+          grep -F "package: name='com.aeriumbrowser.core'" apk-info.txt
+          unzip -l "$apk" | grep 'lib/arm64-v8a/libchrome.so'
+          sha256sum "$apk" | tee apk-sha256.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: core-apk-verification
+          path: |
+            apk-info.txt
+            apk-sha256.txt
+  build-status:
+    needs: [build-1, build-2, build-3, build-4, verify-apk]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require verified artifact
+        env:
+          VERIFIED: ${{ needs.verify-apk.result }}
+        run: |
+          if [ "$VERIFIED" != success ]; then
+            echo "No verified APK. Inspect stage logs; if a checkpoint exists, resume explicitly using this run ID."
+            exit 1
+          fi

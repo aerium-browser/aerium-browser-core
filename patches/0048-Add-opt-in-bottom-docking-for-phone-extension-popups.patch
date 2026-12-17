@@ -1,0 +1,187 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: glaqz <259255830+glaqz@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Add opt-in bottom docking for phone extension popups
+
+Keep explicit dismissal and active-tab lifecycle intact. Do not change debugger
+permission or notification behavior. This changes the public core popup only.
+
+---
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
+@@ -12,6 +12,8 @@
+ import android.view.KeyEvent;
+ import android.view.View;
+ import android.view.WindowManager;
++import android.widget.Button;
++import android.widget.LinearLayout;
+ import android.widget.PopupWindow.OnDismissListener;
+ 
+ import org.chromium.base.Callback;
+@@ -40,6 +42,7 @@
+ import org.chromium.ui.base.WindowAndroid.KeyboardShortcutsDelegate;
+ import org.chromium.ui.modaldialog.ModalDialogManager;
+ import org.chromium.ui.widget.AnchoredPopupWindow;
++import org.chromium.ui.widget.PopupSpecCalculator;
+ import org.chromium.ui.widget.ViewRectProvider;
+ 
+ /**
+@@ -80,6 +83,8 @@
+     private final TabModelSelector mTabModelSelector;
+     private final Callback<@Nullable Tab> mCurrentTabObserver;
+ 
++    private boolean mDocked;
++
+     /**
+      * Constructs an ExtensionActionPopup.
+      *
+@@ -157,18 +162,20 @@
+                         .build());
+ 
+         Resources resources = mActivity.getResources();
+-        mPopupWindow =
++        boolean phonePopup =
++                !inspectWithDevTools && !DeviceFormFactor.isNonMultiDisplayContextOnTablet(activity);
++        AnchoredPopupWindow.Builder popupBuilder =
+                 new AnchoredPopupWindow.Builder(
+                                 activity,
+                                 activity.getWindow().getDecorView(),
+                                 new ColorDrawable(Color.WHITE),
+-                                () -> mThinWebView.getView(),
++                                () -> phonePopup ? createPhonePopupView() : mThinWebView.getView(),
+                                 new ViewRectProvider(anchorView))
+                         .setHorizontalOverlapAnchor(true)
+                         // The popup should close on focus loss only if it's not being inspected.
+                         // Otherwise, opening the devtools window would automatically close the
+                         // popup.
+-                        .setOutsideTouchable(!inspectWithDevTools)
++                        .setOutsideTouchable(!inspectWithDevTools && !phonePopup)
+                         .setDismissOnScreenSizeChange(!inspectWithDevTools)
+                         .setAllowNonTouchableSize(true)
+                         .setElevation(
+@@ -180,8 +187,12 @@
+                                         R.dimen.extension_action_popup_min_width),
+                                 resources.getDimensionPixelSize(
+                                         R.dimen.extension_action_popup_min_height))
+-                        .setFocusable(!inspectWithDevTools)
+-                        .build();
++                        .setFocusable(!inspectWithDevTools);
++        if (phonePopup) {
++            popupBuilder.setTouchModal(false);
++            popupBuilder.setSpecCalculator(PopupSpecCalculator.forBottomDock(() -> mDocked));
++        }
++        mPopupWindow = popupBuilder.build();
+ 
+         mTabModelSelector = tabModelSelector;
+         mCurrentTabObserver =
+@@ -198,6 +209,33 @@
+         contents.setDelegate(new ContentsDelegate());
+     }
+ 
++    /** Adds browser-owned controls; extension HTML cannot change the dock state. */
++    private View createPhonePopupView() {
++        LinearLayout container = new LinearLayout(mActivity);
++        container.setOrientation(LinearLayout.VERTICAL);
++        LinearLayout controls = new LinearLayout(mActivity);
++        controls.setOrientation(LinearLayout.HORIZONTAL);
++        Button dock = new Button(mActivity);
++        dock.setText(R.string.aerium_extension_dock);
++        dock.setOnClickListener(
++                view -> {
++                    mDocked = !mDocked;
++                    dock.setText(
++                            mDocked
++                                    ? R.string.aerium_extension_expand
++                                    : R.string.aerium_extension_dock);
++                    mPopupWindow.onRectChanged();
++                });
++        controls.addView(dock, new LinearLayout.LayoutParams(0, -2, 1));
++        Button close = new Button(mActivity);
++        close.setText(R.string.aerium_extension_close);
++        close.setOnClickListener(view -> mPopupWindow.dismiss());
++        controls.addView(close, new LinearLayout.LayoutParams(0, -2, 1));
++        container.addView(controls, new LinearLayout.LayoutParams(-1, -2));
++        container.addView(mThinWebView.getView(), new LinearLayout.LayoutParams(-1, 0, 1));
++        return container;
++    }
++
+     /** Cleans up resources used by this popup. */
+     @Override
+     public void destroy() {
+diff --git a/ui/android/java/src/org/chromium/ui/widget/PopupSpecCalculator.java b/ui/android/java/src/org/chromium/ui/widget/PopupSpecCalculator.java
+--- a/ui/android/java/src/org/chromium/ui/widget/PopupSpecCalculator.java
++++ b/ui/android/java/src/org/chromium/ui/widget/PopupSpecCalculator.java
+@@ -20,10 +20,34 @@
+ import org.chromium.ui.widget.AnchoredPopupWindow.SpecCalculator;
+ import org.chromium.ui.widget.AnchoredPopupWindow.VerticalOrientation;
+ 
++import java.util.function.BooleanSupplier;
++
+ /** Helper class that holds information and calculations for {@link AnchoredPopupWindow}. */
+ @NullMarked
+ public class PopupSpecCalculator implements SpecCalculator {
+ 
++    /** Positions a phone extension popup at the bottom of the visible application window. */
++    public static SpecCalculator forBottomDock(BooleanSupplier docked) {
++        return (freeSpaceRect, anchorRect, contentView, rootViewWidth, rootViewHeight,
++                        paddingX, paddingY, marginPx, maxWidthPx, maxHeightPx,
++                        desiredContentWidth, desiredContentHeight, preferredHorizontalOrientation,
++                        preferredVerticalOrientation, currentPositionBelow, currentPositionToLeft,
++                        preferCurrentOrientation, horizontalOverlapAnchor, verticalOverlapAnchor,
++                        smartAnchorWithMaxWidth) ->
++                bottomDockSpec(freeSpaceRect, docked.getAsBoolean());
++    }
++
++    @VisibleForTesting
++    static PopupSpec bottomDockSpec(Rect visibleBounds, boolean docked) {
++        int width = Math.max(0, visibleBounds.width());
++        int availableHeight = Math.max(0, visibleBounds.height());
++        int height = docked ? Math.round(availableHeight * 0.55f) : availableHeight;
++        Rect bounds = new Rect(visibleBounds.left, visibleBounds.bottom - height,
++                visibleBounds.left + width, visibleBounds.bottom);
++        return new PopupSpec(bounds,
++                new PopupPositionParams(width, height, false, false, true, false));
++    }
++
+     @Override
+     public PopupSpec getPopupWindowSpec(
+             final Rect freeSpaceRect,
+diff --git a/chrome/browser/ui/android/toolbar/java/res/values/values.xml b/chrome/browser/ui/android/toolbar/java/res/values/values.xml
+--- a/chrome/browser/ui/android/toolbar/java/res/values/values.xml
++++ b/chrome/browser/ui/android/toolbar/java/res/values/values.xml
+@@ -13,4 +13,7 @@
+     <integer name="window_controls_overlay_toggle_level_enable">0</integer>
+     <integer name="window_controls_overlay_toggle_level_disable">1</integer>
+ 
++    <string name="aerium_extension_dock">Dock extension</string>
++    <string name="aerium_extension_expand">Expand extension</string>
++    <string name="aerium_extension_close">Close extension</string>
+ </resources>
+diff --git a/ui/android/junit/src/org/chromium/ui/widget/PopupSpecCalculatorTest.java b/ui/android/junit/src/org/chromium/ui/widget/PopupSpecCalculatorTest.java
+--- a/ui/android/junit/src/org/chromium/ui/widget/PopupSpecCalculatorTest.java
++++ b/ui/android/junit/src/org/chromium/ui/widget/PopupSpecCalculatorTest.java
+@@ -74,6 +74,21 @@
+     }
+ 
+     @Test
++    public void bottomDockSpec_UsesVisibleBounds() {
++        Rect visible = new Rect(10, 30, 410, 830);
++        assertEquals(new Rect(10, 390, 410, 830),
++                PopupSpecCalculator.bottomDockSpec(visible, true).popupRect);
++        assertEquals(visible, PopupSpecCalculator.bottomDockSpec(visible, false).popupRect);
++    }
++
++    @Test
++    public void bottomDockSpec_ShortWindow() {
++        Rect visible = new Rect(0, 0, 800, 300);
++        assertEquals(new Rect(0, 135, 800, 300),
++                PopupSpecCalculator.bottomDockSpec(visible, true).popupRect);
++    }
++
++    @Test
+     public void positionParams_BelowRight() {
+         Rect anchorRect = new Rect(10, 10, 20, 20);
+ 
+-- 
+2.43.0
