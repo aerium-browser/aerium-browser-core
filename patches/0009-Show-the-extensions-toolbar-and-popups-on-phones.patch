@@ -18,10 +18,10 @@ Subject: [PATCH] Show the extensions toolbar and popups on phones
  11 files changed, 71 insertions(+), 10 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
-index b41d0b7acb6bb80cde959cbc415a52306e05893c..151965ea8bead27aa5136a04cbf7006c4e8cf1a5 100644
+index c378ef5c489e203de50d65912d83e19f5a9a14ea..46250510caf6e6969f78b55ec2612482ddad6d48 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
-@@ -2825,7 +2825,7 @@ public class ToolbarManager
+@@ -2826,7 +2826,7 @@ public class ToolbarManager
                                                          mActivityTabProvider.asObservable(),
                                                          mTabCreatorManager.getTabCreator(false),
                                                          getBrowsingModeThemeColorProvider(),

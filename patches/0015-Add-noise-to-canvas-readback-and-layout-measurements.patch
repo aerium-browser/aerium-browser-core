@@ -275,10 +275,10 @@ index 1ba794acb6876de866d8a2cb97f0df8d6aff8a61..75825f5cee55324a87df43af5d277817
  
  }  // namespace blink
 diff --git a/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc b/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
-index 289f599cd53e40a7ba267bf55cd19ff0c627b041..df22f34cc2c462ffbc6d15214007512b70e82a18 100644
+index 9e848a6f87ec328f09a7d1108950ff8826b65bbb..db47a1a631cbb7a1aade94342aaf2d6546a21c78 100644
 --- a/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
 +++ b/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
-@@ -354,6 +354,8 @@ void WebSharedWorkerImpl::StartWorkerContext(
+@@ -357,6 +357,8 @@ void WebSharedWorkerImpl::StartWorkerContext(
    // They are reported to the worker global scope once it has been created.
    std::vector<std::pair<mojom::blink::ConsoleMessageLevel, std::string>>
        permissions_policy_messages;
@@ -287,7 +287,7 @@ index 289f599cd53e40a7ba267bf55cd19ff0c627b041..df22f34cc2c462ffbc6d15214007512b
    if (RuntimeEnabledFeatures::PermissionsPolicyForSharedWorkersEnabled()) {
      const SecurityOrigin* worker_origin =
          creation_params->origin_to_use
-@@ -481,9 +483,11 @@ std::unique_ptr<WebSharedWorker> WebSharedWorker::CreateAndStart(
+@@ -484,9 +486,11 @@ std::unique_ptr<WebSharedWorker> WebSharedWorker::CreateAndStart(
      CrossVariantMojoReceiver<mojom::blink::ReportingObserverInterfaceBase>
          dip_reporting_observer,
      bool is_cross_origin_isolated,
@@ -434,7 +434,7 @@ index 7744b27562a63c64619b4e2a8d44447f5e615b61..48488d71ae89c5f53528cab294edb6a9
  
  template <>
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-index 545555d144b02a2e98d7f2ea0172bbdcea17f09f..7a152b12aad63e97dfe19aee511a672f4e59c529 100644
+index c4ad3b169af8f37ce08220d4427775ee75b0281b..1b340b40be89084aea616a96b57c2485075b7b29 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 @@ -114,6 +114,7 @@
@@ -471,7 +471,7 @@ index 4fffb64ab9687d79d0fe5bcd8d089952cd28ebbf..205258dc43cb686596bc9ea228f4af69
    // See crbug.com/542314185 for architectural details.
    void AllowPopupCapabilityDelegation();
 diff --git a/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
-index 9eb36fe26cc59e1d248b41b1f02adff133585474..ee8d782c8ad41794bad579fc729d475f5b0af283 100644
+index e1a2649107db26215e1a99a7cfc9eaf386006f55..c6abca25a8f3243ea8e58089220038b3f39bc12a 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
 @@ -36,6 +36,7 @@
@@ -482,7 +482,7 @@ index 9eb36fe26cc59e1d248b41b1f02adff133585474..ee8d782c8ad41794bad579fc729d475f
  #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
  #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
  
-@@ -922,6 +923,25 @@ void WebGL2RenderingContextBase::readPixels(GLint x,
+@@ -927,6 +928,25 @@ void WebGL2RenderingContextBase::readPixels(GLint x,
      ContextGL()->ReadPixels(x, y, width, height, format, type,
                              reinterpret_cast<void*>(offset));
    }
@@ -509,7 +509,7 @@ index 9eb36fe26cc59e1d248b41b1f02adff133585474..ee8d782c8ad41794bad579fc729d475f
  
  void WebGL2RenderingContextBase::RenderbufferStorageHelper(
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-index 2e4f7f70924d4d951c32feb4cade245dd24f0404..3183b469c2260bc01784d3f1d96dd5e9eda13efa 100644
+index 77543ffc17ed0f38bc19d21da7b8d68ec68bc1a3..7c76907200f3ebcce22bd8ff17b5ebb0426c0072 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 @@ -142,6 +142,7 @@
@@ -520,7 +520,7 @@ index 2e4f7f70924d4d951c32feb4cade245dd24f0404..3183b469c2260bc01784d3f1d96dd5e9
  #include "third_party/blink/renderer/platform/graphics/gpu/canvas_utils.h"
  #include "third_party/blink/renderer/platform/graphics/gpu/image_extractor.h"
  #include "third_party/blink/renderer/platform/graphics/gpu/shared_gpu_context.h"
-@@ -5373,6 +5374,41 @@ WebGLRenderingContextBase::GetPackPixelStoreParams() {
+@@ -5364,6 +5365,41 @@ WebGLRenderingContextBase::GetPackPixelStoreParams() {
    return params;
  }
  
@@ -562,7 +562,7 @@ index 2e4f7f70924d4d951c32feb4cade245dd24f0404..3183b469c2260bc01784d3f1d96dd5e9
  WebGLImageConversion::PixelStoreParams
  WebGLRenderingContextBase::GetUnpackPixelStoreParams(TexImageDimension) {
    WebGLImageConversion::PixelStoreParams params;
-@@ -5503,6 +5539,14 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
+@@ -5491,6 +5527,14 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
      }
      ContextGL()->ReadPixels(x, y, width, height, format, type, data);
    }
@@ -578,10 +578,10 @@ index 2e4f7f70924d4d951c32feb4cade245dd24f0404..3183b469c2260bc01784d3f1d96dd5e9
  
  void WebGLRenderingContextBase::RenderbufferStorageImpl(
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
-index 755e2e523616be95af34916e6dc8770e0a4bd370..33306e99500318ffc83b0395c74a33a038e2a634 100644
+index 8b2344f6863871717f7941c0e1f9ab3cea716ff9..1ccb23eab547f5c086c16da8eb0868c190084891 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
-@@ -1393,6 +1393,14 @@ class MODULES_EXPORT WebGLRenderingContextBase
+@@ -1397,6 +1397,14 @@ class MODULES_EXPORT WebGLRenderingContextBase
    }
  
    virtual WebGLImageConversion::PixelStoreParams GetPackPixelStoreParams();
@@ -921,7 +921,7 @@ index e127f45130bb0473f2e0b7a4b6fc0b5e9e3b1975..91fc99e3b0428d5a5640253e47733472
  }
  
 diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/renderer/platform/BUILD.gn
-index 3504824bddb2f154befc512bd51ec758d3586630..5d7b2f1c38afb62fd7fbcc797f92d76bb5236b90 100644
+index f8bd1d8d562de359a7d13a1edb705e155613cd07..f3e12c1815bb66b1e30c5606788b8b41786f85db 100644
 --- a/third_party/blink/renderer/platform/BUILD.gn
 +++ b/third_party/blink/renderer/platform/BUILD.gn
 @@ -1112,6 +1112,8 @@ component("platform") {

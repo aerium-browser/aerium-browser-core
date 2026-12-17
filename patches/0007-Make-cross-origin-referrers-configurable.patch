@@ -71,12 +71,12 @@ index e5258679dd876490012a756f7e10cfb64541cbe6..a4a8e6717dab2d724780e12adc32b190
  }
  
 diff --git a/net/base/features.cc b/net/base/features.cc
-index 5677a770cbcf8737eaa2b50587005c55db6b12c1..f608039804180dd3c4a5664c2ab6502d668e584f 100644
+index 8f77e5b4c209e698f86f698343273a6e2a4cbfc6..675f62611b0273f9508e83883030d216952577e7 100644
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
-@@ -1271,4 +1271,11 @@ BASE_FEATURE(kQuicDefaultPragueCubic, base::FEATURE_DISABLED_BY_DEFAULT);
- BASE_FEATURE(kBlockCredentialsInPacFileFetcher,
-              base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -1275,4 +1275,11 @@ BASE_FEATURE(kTLSKeyExchangeECCPreferP384, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kSuppressTLS12FalseStart, base::FEATURE_ENABLED_BY_DEFAULT);
  
 +BASE_FEATURE(kAeriumCrossOriginReferrer, base::FEATURE_DISABLED_BY_DEFAULT);
 +BASE_FEATURE_PARAM(int,
@@ -87,12 +87,12 @@ index 5677a770cbcf8737eaa2b50587005c55db6b12c1..f608039804180dd3c4a5664c2ab6502d
 +
  }  // namespace net::features
 diff --git a/net/base/features.h b/net/base/features.h
-index 822888f6838b795ec551f558278d3828f4f8cd78..e989def2a78ead404de747241247bbefa41fa4a4 100644
+index 8d526ab8b029c9423cf925c6ce803684df936a53..08601cfca057b45f74b967d847a2bf71f6c01711 100644
 --- a/net/base/features.h
 +++ b/net/base/features.h
-@@ -1249,6 +1249,9 @@ NET_EXPORT BASE_DECLARE_FEATURE(kQuicDefaultPragueCubic);
- // verified safe.
- NET_EXPORT BASE_DECLARE_FEATURE(kBlockCredentialsInPacFileFetcher);
+@@ -1260,6 +1260,9 @@ NET_EXPORT BASE_DECLARE_FEATURE(kTLSKeyExchangeECCPreferP384);
+ // deployed.
+ NET_EXPORT BASE_DECLARE_FEATURE(kSuppressTLS12FalseStart);
  
 +NET_EXPORT BASE_DECLARE_FEATURE(kAeriumCrossOriginReferrer);
 +NET_EXPORT BASE_DECLARE_FEATURE_PARAM(int, kAeriumCrossOriginReferrerMode);
@@ -101,10 +101,10 @@ index 822888f6838b795ec551f558278d3828f4f8cd78..e989def2a78ead404de747241247bbef
  
  #endif  // NET_BASE_FEATURES_H_
 diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_request_http_job.cc
-index 8c551d16326a27012746d423793b30d29613affc..9f7dc4c09420fac33f21922bbb32e8c11e85b32d 100644
+index dc383706eab76b9b1d9326a0de66f61f4ca9ed53..5445e2a26700f2c1ddfbf5b80b73759a9ebb704d 100644
 --- a/net/url_request/url_request_http_job.cc
 +++ b/net/url_request/url_request_http_job.cc
-@@ -487,7 +487,8 @@ void URLRequestHttpJob::Start() {
+@@ -488,7 +488,8 @@ void URLRequestHttpJob::Start() {
  
    // URLRequest::SetReferrer ensures that we do not send username and password
    // fields in the referrer.

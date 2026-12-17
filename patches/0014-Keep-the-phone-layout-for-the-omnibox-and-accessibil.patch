@@ -43,7 +43,7 @@ index 1b1ceb717cf3e9a625d9883afe9374faa87eb1a3..e4be1ae5bf0f267334b842ee7ac98a5e
          }
          if (!DeviceClassManager.enableFullscreen()) {
 diff --git a/chrome/browser/flag-metadata.json b/chrome/browser/flag-metadata.json
-index fcb5f89b4bd7161295fcfc287d3c7e93402fcaab..a054125a20afc6bef24998a96575775bfded57e8 100644
+index 2bf69a9a6d235ee3d0367e61c08b80dd6a495417..4be26c23ed990530f988b2c749486d15462afe1e 100644
 --- a/chrome/browser/flag-metadata.json
 +++ b/chrome/browser/flag-metadata.json
 @@ -288,7 +288,7 @@
@@ -82,7 +82,7 @@ index fcb5f89b4bd7161295fcfc287d3c7e93402fcaab..a054125a20afc6bef24998a96575775b
    },
    {
      "name": "data-controls-search-with",
-@@ -3499,7 +3499,7 @@
+@@ -3501,7 +3501,7 @@
    {
      "name": "enable-accessibility-sequential-focus",
      "owners": [ "jocelyntran@google.com", "//ui/accessibility/OWNERS" ],
@@ -91,7 +91,7 @@ index fcb5f89b4bd7161295fcfc287d3c7e93402fcaab..a054125a20afc6bef24998a96575775b
    },
    {
      "name": "enable-accessibility-shake-to-locate",
-@@ -4964,7 +4964,7 @@
+@@ -4966,7 +4966,7 @@
    {
      "name": "enforce-incognito-isolation",
      "owners": [ "shuyng@google.com", "clank-large-form-factors@google.com" ],
@@ -100,7 +100,7 @@ index fcb5f89b4bd7161295fcfc287d3c7e93402fcaab..a054125a20afc6bef24998a96575775b
    },
    {
      "name": "enhanced-calendar",
-@@ -6377,7 +6377,7 @@
+@@ -6387,7 +6387,7 @@
    {
      "name": "inline-pdf-v2",
      "owners": [ "rathomas@google.com", "clank-large-form-factors@google.com" ],
@@ -109,7 +109,7 @@ index fcb5f89b4bd7161295fcfc287d3c7e93402fcaab..a054125a20afc6bef24998a96575775b
    },
    {
      "name": "inline-pdf-v2-incognito",
-@@ -6881,7 +6881,7 @@
+@@ -6891,7 +6891,7 @@
        "twellington@chromium.org",
        "skavuluru@google.com"
      ],
@@ -118,7 +118,7 @@ index fcb5f89b4bd7161295fcfc287d3c7e93402fcaab..a054125a20afc6bef24998a96575775b
    },
    {
      "name": "long-screenshots-lenient-memory-check",
-@@ -7493,7 +7493,7 @@
+@@ -7503,7 +7503,7 @@
    {
      "name": "offline-auto-fetch",
      "owners": [ "tbansal@google.com" ],
@@ -127,7 +127,7 @@ index fcb5f89b4bd7161295fcfc287d3c7e93402fcaab..a054125a20afc6bef24998a96575775b
    },
    {
      "name": "omaha-min-sdk-version-android",
-@@ -9889,7 +9889,7 @@
+@@ -9899,7 +9899,7 @@
    {
      "name": "use-fullscreen-insets-api",
      "owners": [ "clhager@google.com"],
@@ -164,7 +164,7 @@ index 1f55f2f09670f717a62ff3526118d2992cef79ad..99e4150efc9079d2531fb1a9a589f0c9
                          : durationMs;
  
 diff --git a/components/omnibox/browser/autocomplete_result.cc b/components/omnibox/browser/autocomplete_result.cc
-index 0a5e851c19ad498acdcfb0acb15b3141c156d7a8..1c643a3701ddeb9ec0deb1d253e270a5afb8fb8b 100644
+index ab51c77872e8a28b7d0bd82b22f12297c77c1af9..03876ea60f395df17b0f774089b5f294166af02e 100644
 --- a/components/omnibox/browser/autocomplete_result.cc
 +++ b/components/omnibox/browser/autocomplete_result.cc
 @@ -80,7 +80,7 @@ using AutocompleteMatchType = omnibox::AutocompleteMatchType;

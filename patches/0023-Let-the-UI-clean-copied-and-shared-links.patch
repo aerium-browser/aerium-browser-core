@@ -14,10 +14,10 @@ Subject: [PATCH] Let the UI clean copied and shared links
  create mode 100644 chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LinkCleaner.java
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-index 6657973a58e2a7a59a9d17efb8f69c695065d859..b0f406d6e170045e903cf9af05ae9dd3e84ff17c 100644
+index 6cb7d74d71e790744122fb02274b368a0aed60de..d258c4c2886a9e481e2c589f654019a29f808c85 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-@@ -72,6 +72,7 @@ import org.chromium.chrome.browser.lens.LensMetrics;
+@@ -73,6 +73,7 @@ import org.chromium.chrome.browser.lens.LensMetrics;
  import org.chromium.chrome.browser.lens.LensSupportStatusHelper;
  import org.chromium.chrome.browser.locale.LocaleManager;
  import org.chromium.chrome.browser.multiwindow.MultiWindowUtils;
@@ -25,7 +25,7 @@ index 6657973a58e2a7a59a9d17efb8f69c695065d859..b0f406d6e170045e903cf9af05ae9dd3
  import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
  import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
  import org.chromium.chrome.browser.profiles.Profile;
-@@ -1265,7 +1266,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -1293,7 +1294,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
                      new ShareParams.Builder(
                                      getWindow(),
                                      ContextMenuUtils.getAltText(mParams),
@@ -34,7 +34,7 @@ index 6657973a58e2a7a59a9d17efb8f69c695065d859..b0f406d6e170045e903cf9af05ae9dd3
                              .build();
              assumeNonNull(mShareDelegateSupplier.get())
                      .share(
-@@ -1326,7 +1327,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -1354,7 +1355,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
                      new ShareParams.Builder(
                                      getWindow(),
                                      ContextMenuUtils.getAltText(mParams),
@@ -43,7 +43,7 @@ index 6657973a58e2a7a59a9d17efb8f69c695065d859..b0f406d6e170045e903cf9af05ae9dd3
                              .build();
              assumeNonNull(mShareDelegateSupplier.get())
                      .share(
-@@ -1342,9 +1343,10 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -1370,9 +1371,10 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
                      new ShareParams.Builder(
                                      getWindow(),
                                      ContextMenuUtils.getAltText(mParams),

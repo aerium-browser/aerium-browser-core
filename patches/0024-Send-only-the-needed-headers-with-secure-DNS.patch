@@ -34,10 +34,10 @@ index cb16955131093c54f50be9c05fc9b56687334cf2..e730b126e5d438ba5f6bcb1890a66544
    request_->set_isolation_info(GetDohIsolationInfo());
  }
 diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_request_http_job.cc
-index 9f7dc4c09420fac33f21922bbb32e8c11e85b32d..b6195fb6d4988c577e6c93300fec2cf14ab19bd2 100644
+index 5445e2a26700f2c1ddfbf5b80b73759a9ebb704d..23e8ad5bf3ec32d2955081614b2fffb978241a23 100644
 --- a/net/url_request/url_request_http_job.cc
 +++ b/net/url_request/url_request_http_job.cc
-@@ -498,10 +498,12 @@ void URLRequestHttpJob::Start() {
+@@ -499,10 +499,12 @@ void URLRequestHttpJob::Start() {
                                            referer_value);
    }
  
@@ -54,7 +54,7 @@ index 9f7dc4c09420fac33f21922bbb32e8c11e85b32d..b6195fb6d4988c577e6c93300fec2cf1
  
    AddExtraHeaders();
  
-@@ -791,12 +793,14 @@ void URLRequestHttpJob::StartTransactionInternal() {
+@@ -792,12 +794,14 @@ void URLRequestHttpJob::StartTransactionInternal() {
  }
  
  void URLRequestHttpJob::AddExtraHeaders() {

@@ -38,7 +38,7 @@ index 6ac6f52e9adf6919302b6649c9cca8660fbdd7a7..664e2bb13af04ae31a15dffc0d30fb6a
                  // State should be clear when we start first run and hence we do not need to load
                  // a previous state. This may change the current Model, watch out for initialization
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java b/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
-index 5b3f79a42cd33a3a3b3f3ab56c5142f305daa9d2..9157733793f1fba2ff051272bbdec87f0391e3c9 100644
+index a5b0771df4d151456489fc1179b5982a71328e72..499f5eaafc2b112be0b63238c25283ec57db4377 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
 @@ -13,6 +13,7 @@ import android.app.ActivityManager.RecentTaskInfo;
@@ -81,7 +81,7 @@ index 5b3f79a42cd33a3a3b3f3ab56c5142f305daa9d2..9157733793f1fba2ff051272bbdec87f
      /** When started with an intent, maybe pre-resolve the domain. */
      private void maybePrefetchDnsInBackground() {
          if (Intent.ACTION_VIEW.equals(mIntent.getAction())) {
-@@ -598,6 +610,12 @@ public class LaunchIntentDispatcher {
+@@ -595,6 +607,12 @@ public class LaunchIntentDispatcher {
              if (!chromeTabbedTaskExists(mActivity)) {
                  newIntent.putExtra(IntentHandler.EXTRA_STARTED_TABBED_CHROME_TASK, true);
              }

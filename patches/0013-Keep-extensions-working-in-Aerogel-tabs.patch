@@ -88,10 +88,10 @@ index b21c05ff433ccd22ffc29ccfe0301cbd90afe142..5445ed114d98bf8fd8e4dc79ddfe63e0
                "ProfileDestroyer::DestroyOTRProfileWhenAppropriateWithTimeout",
                [&](perfetto::EventContext ctx) {
 diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
-index 923a1dccd118809318edc1a5bd1efcefdcc41364..d3a26cc3333af242c5531ad0c0c5706c43ac81bc 100644
+index 2765c3426cd2440907a9cbdd973b1b05a405ec3f..95f34352a6f3edf786fda23251653d38c25886e3 100644
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
-@@ -830,6 +830,15 @@ WebContents* WebContents::FromRenderViewHost(RenderViewHost* rvh) {
+@@ -834,6 +834,15 @@ WebContents* WebContents::FromRenderViewHost(RenderViewHost* rvh) {
        static_cast<RenderViewHostImpl*>(rvh)->GetDelegate());
  }
  
@@ -108,7 +108,7 @@ index 923a1dccd118809318edc1a5bd1efcefdcc41364..d3a26cc3333af242c5531ad0c0c5706c
    OPTIONAL_TRACE_EVENT1(TRACE_DISABLED_BY_DEFAULT("content.verbose"),
                          "WebContents::FromRenderFrameHost", "render_frame_host",
 diff --git a/content/public/browser/web_contents.h b/content/public/browser/web_contents.h
-index 69f0bc7fab9de8f19590fb342c8af88dee628d16..f167d679c0c22a8e2a390e3ebf2e959c31c47851 100644
+index 0c11cde488f5ab7b8a5027f55015ef7de61a75d7..2f8380e942867e2852b1211304f28bf668237133 100644
 --- a/content/public/browser/web_contents.h
 +++ b/content/public/browser/web_contents.h
 @@ -458,6 +458,9 @@ class WebContents : public PageNavigator, public base::SupportsUserData {
