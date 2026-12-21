@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Compare chromium.pin with the newest Android stable
+        id: watch
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -45,11 +46,47 @@ jobs:
             echo "An issue for $LATEST already exists."
             exit 0
           fi
+          echo "pinned=$PINNED" >> "$GITHUB_OUTPUT"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the Aerium layer
+        if: steps.watch.outputs.latest != ''
+        uses: actions/checkout@v5
+        with:
+          repository: aerium-browser/aerium-browser-ui
+          ssh-key: ${{ secrets.AERIUM_UI_KEY }}
+          path: ui
+          persist-credentials: false
+
+      - name: Try the patches on the new version
+        if: steps.watch.outputs.latest != ''
+        env:
+          LATEST: ${{ steps.watch.outputs.latest }}
+        run: |
+          python3 tools/dryrun.py --version "$LATEST" --markdown dryrun.md \
+            patches --hide ui/engine/patches || true
+
+      - name: Open an issue
+        if: steps.watch.outputs.latest != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PINNED: ${{ steps.watch.outputs.pinned }}
+          LATEST: ${{ steps.watch.outputs.latest }}
+        run: |
+          set -euo pipefail
+          TITLE="Chromium $LATEST is out"
           gh label create upstream -R "$REPO" --color 2A4485 --description "New Chromium release" 2>/dev/null || true
           {
             echo "Android stable moved from $PINNED to $LATEST."
             echo
             echo "To update, set \`chromium.pin\` to $LATEST, regenerate the patch series against it and run the Build workflow."
+            echo
+            if [ -s dryrun.md ]; then
+              cat dryrun.md
+            else
+              echo "The dry run did not finish."
+            fi
             echo
             echo "Release notes: https://chromereleases.googleblog.com/"
           } > body.md
