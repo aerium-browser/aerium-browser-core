@@ -6,8 +6,8 @@ Subject: [PATCH] Add core build targets
 ---
  chrome/android/BUILD.gn       | 7 +++++++
  chrome/browser/BUILD.gn       | 1 +
- chrome/browser/prefs/BUILD.gn | 2 ++
- 3 files changed, 10 insertions(+)
+ chrome/browser/prefs/BUILD.gn | 4 ++++
+ 3 files changed, 12 insertions(+)
 
 diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
 index 33a1301e5329432e8579ee6f945a2faa0bf2c288..4e67900d348bde3cf5639974f718ef6f69d40875 100644
@@ -61,15 +61,17 @@ index 24b6bb06717957bece5a2cb75d2d82106de43b9f..28e7370bac27e42dfb6c70c857ab18f1
        "//chrome/browser/ui/android/extensions/browser_window_helper/internal",
        "//chrome/browser/ui/android/extensions/side_panel/internal",
 diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
-index 69141d4c13d14f5ce400cf6de4956f7d1eae1c5d..e6108da4ae9166fed9c347d2d19c87a096a8db03 100644
+index 69141d4c13d14f5ce400cf6de4956f7d1eae1c5d..ad0b65ad99c72a3289f86894deb23db108b2ad3e 100644
 --- a/chrome/browser/prefs/BUILD.gn
 +++ b/chrome/browser/prefs/BUILD.gn
-@@ -47,6 +47,8 @@ source_set("prefs") {
+@@ -47,6 +47,10 @@ source_set("prefs") {
  
  source_set("impl") {
    sources = [
 +    "//aerium/defaults/aerium_defaults.cc",
 +    "//aerium/defaults/aerium_defaults.h",
++    "//aerium/defaults/aerium_startup.cc",
++    "//aerium/defaults/aerium_startup.h",
      "browser_prefs.cc",
      "chrome_command_line_pref_store.cc",
      "chrome_pref_model_associator_client.cc",

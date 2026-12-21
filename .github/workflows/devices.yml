@@ -34,7 +34,7 @@ permissions:
 jobs:
   measure:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -54,6 +54,9 @@ jobs:
     env:
       AERIUM_CHECKPOINT_KEY: ${{ secrets.AERIUM_CHECKPOINT_KEY }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -79,7 +82,24 @@ jobs:
           FLAGS: ${{ inputs.flags }}
         run: |
           mkdir -p out
-          printf '_ %s\n' "$FLAGS" > command-line.txt
+          python3 - <<'EOF'
+          import os, re
+          with open('defaults/aerium_defaults.cc', encoding='utf-8') as f:
+              text = f.read()
+          names = []
+          for array in ('kFeaturesOnTuning', 'kFeaturesOnHighMemory'):
+              body = re.search(array + r'\[\] = \{(.*?)\};', text, re.S).group(1)
+              names += [n.split(':')[0] for n in re.findall(r'"([^"]+)"', body)]
+          flags = os.environ['FLAGS']
+          off = ','.join(names)
+          plain, found = re.subn(r'(--disable-features=\S+)', lambda m: m.group(1) + ',' + off, flags, count=1)
+          if not found:
+              plain = f'{flags} --disable-features={off}'
+          for name, line in (('tuned', flags), ('plain', plain)):
+              with open(f'command-line-{name}.txt', 'w', encoding='utf-8') as f:
+                  f.write(f'_ {line}\n')
+          EOF
+          cat command-line-plain.txt
           cat > measure.sh <<'EOF'
           set -x
           apk=$(ls release/aerium-*.apk | grep -v mapping | head -n1)
@@ -92,8 +112,12 @@ jobs:
           adb root || true
           sleep 3
           adb wait-for-device
-          adb push command-line.txt /data/local/tmp/chrome-command-line
-          adb shell chmod 644 /data/local/tmp/chrome-command-line
+          use() {
+            adb shell am force-stop "$pkg"
+            adb push "command-line-$1.txt" /data/local/tmp/chrome-command-line > /dev/null
+            adb shell chmod 644 /data/local/tmp/chrome-command-line
+          }
+          use tuned
           adb logcat -c
           tap() {
             adb shell uiautomator dump /sdcard/tap.xml > /dev/null 2>&1 && adb pull /sdcard/tap.xml out/tap.xml > /dev/null 2>&1
@@ -120,22 +144,45 @@ jobs:
           tap 'text="Skip"' || true
           sleep 5
           activity=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$pkg" | tail -n1 | tr -d '\r')
-          : > out/starts.txt
-          for i in 1 2 3; do
-            adb shell am start -W -S -n "$activity" | sed -n 's/^TotalTime: //p' | tr -d '\r' >> out/starts.txt
-            sleep 10
-          done
-          for url in https://example.com https://en.wikipedia.org/wiki/Web_browser https://github.com/explore https://news.ycombinator.com https://developer.mozilla.org/en-US/docs/Web/HTML; do
-            adb shell am start -a android.intent.action.VIEW -d "$url" -p "$pkg" >> out/launch.txt 2>&1
+          measure() {
+            use "$1"
+            for i in 1 2 3; do
+              adb shell am start -W -S -n "$activity" | sed -n 's/^TotalTime: //p' | tr -d '\r' >> "out/starts_$1.txt"
+              sleep 10
+              adb shell input keyevent KEYCODE_HOME
+              sleep 3
+            done
+            for url in https://example.com https://en.wikipedia.org/wiki/Web_browser https://github.com/explore https://news.ycombinator.com https://developer.mozilla.org/en-US/docs/Web/HTML; do
+              adb shell am start -a android.intent.action.VIEW -d "$url" -p "$pkg" >> out/launch.txt 2>&1
+              sleep 12
+            done
             sleep 15
+            pss "$1_front" >> "out/front_$1.txt"
+            adb shell screencap -p /sdcard/front.png && adb pull /sdcard/front.png "out/front_$1.png"
+            adb shell uiautomator dump /sdcard/front.xml > /dev/null 2>&1 && adb pull /sdcard/front.xml "out/front_$1.xml"
+            adb shell input keyevent KEYCODE_HOME
+            sleep 45
+            pss "$1_back" >> "out/back_$1.txt"
+          }
+          for variant in tuned plain plain tuned; do
+            measure "$variant"
           done
-          sleep 20
-          pss front > out/front.txt
-          adb shell screencap -p /sdcard/front.png && adb pull /sdcard/front.png out/front.png
-          adb shell uiautomator dump /sdcard/front.xml > /dev/null 2>&1 && adb pull /sdcard/front.xml out/front.xml
-          adb shell input keyevent KEYCODE_HOME
-          sleep 60
-          pss back > out/back.txt
+          guard() {
+            adb shell "cat '/data/data/$pkg/app_chrome/Aerium Startup'" 2>/dev/null | tr -d '\r' | awk '{print $2}'
+          }
+          {
+            echo "settled $(guard)"
+            for i in 1 2 3; do
+              adb shell am start -W -S -n "$activity" > /dev/null
+              sleep 5
+            done
+            echo "failed $(guard)"
+            adb shell am start -W -S -n "$activity" > /dev/null
+            sleep 40
+            adb shell input keyevent KEYCODE_HOME
+            sleep 5
+            echo "after $(guard)"
+          } > out/guard.txt
           adb shell ps -A -o NAME > out/processes.txt
           adb logcat -d -v threadtime > out/logcat.txt
           adb logcat -d -b crash -v threadtime > out/crash.txt
@@ -162,17 +209,24 @@ jobs:
           memory=$(awk '{printf "%d", $2 / 1024}' out/memtotal.txt 2>/dev/null)
           screen=$(grep -oE '[0-9]+x[0-9]+' out/screen.txt 2>/dev/null | tail -n1)
           density=$(grep -oE '[0-9]+$' out/screen.txt 2>/dev/null | tail -n1)
-          starts=$(sort -n out/starts.txt 2>/dev/null | grep -E '^[0-9]+$' | tr '\n' ' ')
-          median=$(sort -n out/starts.txt 2>/dev/null | grep -E '^[0-9]+$' | awk '{a[NR]=$1} END {if (NR) print a[int((NR + 1) / 2)]}')
-          read -r front front_count front_renderers < out/front.txt
-          read -r back back_count back_renderers < out/back.txt
+          median() {
+            awk -v column="$2" '$column ~ /^[0-9]+$/ {print $column}' "$1" 2>/dev/null | sort -n \
+              | awk '{a[NR] = $1} END {if (NR) print a[int((NR + 1) / 2)]; else print "?"}'
+          }
           crashed=$(grep -qE 'FATAL EXCEPTION|\*\*\* \*\*\* \*\*\*' out/crash.txt 2>/dev/null && echo yes || echo no)
+          guard=$(tr '\n' ' ' < out/guard.txt 2>/dev/null)
+          [ "$guard" = 'settled 0 failed 3 after 3 ' ] && safe=works || safe="failed ($guard)"
           {
             echo "### $DEVICE"
             echo
-            echo "| Memory | Screen | Start (median of 3) | Starts | Memory with 5 pages | Processes | Renderers | Memory in background | Processes in background | Crash |"
-            echo "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"
-            echo "| ${memory:-?} MB | ${screen:-?} at ${density:-?} dpi | ${median:-?} ms | ${starts:-none} | ${front:-?} MB | ${front_count:-?} | ${front_renderers:-?} | ${back:-?} MB | ${back_count:-?} | $crashed |"
+            echo "${memory:-?} MB, ${screen:-?} at ${density:-?} dpi, crash: $crashed, safe mode: $safe"
+            echo
+            echo "| Tuning | Start (median) | Starts | Memory with 5 pages | Processes | Renderers | Memory in background |"
+            echo "| --- | --- | --- | --- | --- | --- | --- |"
+            for variant in tuned plain; do
+              starts=$(sort -n "out/starts_$variant.txt" 2>/dev/null | grep -E '^[0-9]+$' | tr '\n' ' ')
+              echo "| $variant | $(median "out/starts_$variant.txt" 1) ms | ${starts:-none} | $(median "out/front_$variant.txt" 1) MB | $(median "out/front_$variant.txt" 2) | $(median "out/front_$variant.txt" 3) | $(median "out/back_$variant.txt" 1) MB |"
+            done
           } >> "$GITHUB_STEP_SUMMARY"
           exit 0
       - name: Seal the results

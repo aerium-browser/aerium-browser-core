@@ -1,0 +1,194 @@
+# Copyright 2026 Aerium Browser
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: Network
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'x64 full build run to check'
+        type: string
+        required: false
+        default: ''
+      apk_url:
+        description: 'Or a published x64 APK to check instead'
+        type: string
+        required: false
+        default: ''
+      api_level:
+        description: 'Android version of the emulator'
+        type: string
+        required: false
+        default: '36'
+      idle:
+        description: 'Seconds to leave the new tab page open'
+        type: string
+        required: false
+        default: '480'
+      flags:
+        description: 'Command line for the browser in the emulator'
+        type: string
+        required: false
+        default: '--disable-breakpad --disable-crashpad-for-testing --disable-features=WebAssemblyTrapHandler,PartitionAllocMemoryTagging'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  network:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      AERIUM_CHECKPOINT_KEY: ${{ secrets.AERIUM_CHECKPOINT_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install the capture tools
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q tshark tcpdump
+          mkdir -p capture
+          tool=$(command -v tcpdump)
+          cp "$tool" capture/
+          ldd "$tool" | grep -oE '/[^ ]+' | sort -u | xargs -I{} cp -L {} capture/
+          ls -la capture
+      - name: Download the published APK
+        if: ${{ inputs.apk_url != '' }}
+        env:
+          URL: ${{ inputs.apk_url }}
+        run: |
+          mkdir -p release
+          curl -sSfL -o release/aerium-published.apk "$URL"
+      - name: Download the APK
+        if: ${{ inputs.apk_url == '' }}
+        uses: actions/download-artifact@v5
+        with:
+          name: aerium-full-x64
+          path: release
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Write the test script
+        run: |
+          mkdir -p out
+          cat > network.sh <<'EOF'
+          set -x
+          apk=$(ls release/aerium-*.apk | grep -v mapping | head -n1)
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n1)
+          pkg=$("$aapt2" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          adb install -r -g "$apk" > out/install.txt 2>&1
+          adb root || true
+          sleep 3
+          adb wait-for-device
+          adb shell pm list packages -U "$pkg" | tr -d '\r' | sed -n "s/^package:$pkg uid:\([0-9]*\).*/\1/p" | head -n1 > out/uid.txt
+          printf '_ %s --log-net-log=/data/data/%s/cache/net-log.json\n' "$FLAGS" "$pkg" > command-line.txt
+          adb push command-line.txt /data/local/tmp/chrome-command-line
+          adb shell chmod 644 /data/local/tmp/chrome-command-line
+          adb push capture /data/local/tmp/capture > /dev/null
+          adb shell chmod -R 755 /data/local/tmp/capture
+          for table in iptables ip6tables; do
+            adb shell "$table -w 5 -I OUTPUT -j NFLOG --nflog-group 30"
+            adb shell "$table -w 5 -I INPUT -p udp --sport 53 -j NFLOG --nflog-group 30"
+          done
+          adb shell "cd /data/local/tmp/capture && nohup ./ld-linux-x86-64.so.2 --library-path . ./tcpdump -Z root -i nflog:30 -U -s 0 -w /data/local/tmp/net.pcap < /dev/null > /data/local/tmp/capture.log 2>&1 &"
+          sleep 3
+          adb logcat -c
+          phase() {
+            echo "$(adb shell date +%s | tr -d '\r') $1" >> out/phases.txt
+          }
+          shot() {
+            adb shell screencap -p "/sdcard/$1.png" && adb pull "/sdcard/$1.png" "out/$1.png" > /dev/null 2>&1
+          }
+          tap() {
+            adb shell uiautomator dump /sdcard/tap.xml > /dev/null 2>&1 && adb pull /sdcard/tap.xml out/tap.xml > /dev/null 2>&1
+            b=$(grep -oE "$1[^>]*bounds=\"[^\"]+\"" out/tap.xml | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -n1)
+            [ -n "$b" ] || { echo "not found: $1" >> out/flow.txt; return 1; }
+            set -- $(echo "$b" | tr -c '0-9' ' ')
+            adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+            sleep 4
+          }
+          phase 'first start'
+          adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 > out/launch.txt 2>&1
+          sleep 90
+          shot start
+          phase 'new tab'
+          tap 'text="Skip"' || true
+          sleep "$IDLE"
+          shot newtab
+          phase 'typing'
+          tap 'resource-id="[^"]*(url_bar|search_box_text)"' || true
+          adb shell input text weather
+          sleep 15
+          shot typing
+          adb shell input keyevent KEYCODE_BACK
+          sleep 2
+          adb shell input keyevent KEYCODE_BACK
+          sleep 5
+          phase 'browsing'
+          for url in https://example.com https://example.org; do
+            adb shell am start -a android.intent.action.VIEW -d "$url" -p "$pkg" >> out/launch.txt 2>&1
+            sleep 30
+          done
+          shot browsing
+          phase 'background'
+          adb shell input keyevent KEYCODE_HOME
+          sleep 120
+          adb pull "/data/data/$pkg/cache/net-log.json" out/net-log-1.json > /dev/null 2>&1
+          phase 'second start'
+          activity=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$pkg" | tail -n1 | tr -d '\r')
+          adb shell am start -W -S -n "$activity" >> out/launch.txt 2>&1
+          sleep 150
+          shot second
+          adb shell pidof "$pkg" > out/pid.txt 2>&1
+          adb shell pkill -INT ld-linux || true
+          sleep 3
+          adb pull /data/local/tmp/net.pcap out/net.pcap
+          adb pull /data/local/tmp/capture.log out/capture.log
+          adb shell iptables -w 5 -nvL OUTPUT > out/iptables.txt
+          adb pull "/data/data/$pkg/cache/net-log.json" out/net-log-2.json > /dev/null 2>&1
+          adb logcat -d -v threadtime > out/logcat.txt
+          adb logcat -d -b crash -v threadtime > out/crash.txt
+          exit 0
+          EOF
+      - name: Run the APK in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          FLAGS: ${{ inputs.flags }}
+          IDLE: ${{ inputs.idle }}
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          disk-size: 8000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash network.sh
+      - name: Check the hosts
+        run: |
+          set -euo pipefail
+          cat out/capture.log
+          test -s out/uid.txt
+          python3 tools/network_check.py out/net.pcap --uid "$(cat out/uid.txt)" --phases out/phases.txt \
+            --opened example.com --opened example.org --markdown "$GITHUB_STEP_SUMMARY"
+      - name: Seal the results
+        if: always()
+        run: |
+          mkdir -p sealed out
+          tar -c -C out . | zstd -q -T0 -19 \
+            | openssl enc -aes-256-ctr -pbkdf2 -salt -pass env:AERIUM_CHECKPOINT_KEY -out sealed/network.enc
+          ls -la sealed
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: network-results
+          path: sealed/
+          retention-days: 10

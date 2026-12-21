@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "aerium/defaults/aerium_startup.h"
 #include "base/base_switches.h"
 #include "base/byte_size.h"
 #include "base/command_line.h"
@@ -73,43 +74,46 @@ constexpr const char* kFeaturesOff[] = {
 constexpr const char* kFeaturesOn[] = {
     "AndroidDevToolsFrontend",
     "CertificateTransparencyAskBeforeEnabling",
-    "DrawQuadSplitLimit:num_of_splits/8",
-    "EnableADPFSeparateRendererMainSession",
-    "EnableADPFWorkloadReset",
     "GlobalPrivacyControlApi",
-    "HistoryDatabaseWriteAheadLogging",
     "HstsTopLevelNavigationsOnly",
-    "IncreasedCmdBufferParseSlice",
     "LocalNetworkAccessChecksWebRTC",
     "LocalNetworkAccessChecksWebSockets",
     "LocalNetworkAccessChecksWebTransport",
-    "OffloadAcceptCHFrameCheck",
     "OmniboxSiteSearch",
     "OriginKeyedProcessesByDefault",
     "PartitionConnectionsByNetworkIsolationKey",
-    "Path2DPaintCache",
-    "PreventDuplicateImageDecodes",
-    "ProcessHtmlDataImmediately:first/true/main/true/rest/true",
-    "RendererProcessLimitOnAndroid",
-    "ResampleScrollEventsForFling",
     "SitePerProcess",
-    "SpdyHeadersToHttpResponseUseBuilder",
-    "SpeculativeImageDecodes",
     "SplitCacheByIncludeCredentials",
     "SplitCacheByNetworkIsolationKey",
     "SplitCodeCacheByNetworkIsolationKey",
-    "StreamlineRendererInit",
     "SubmenusInAppMenu",
     "TaskManagerClank",
     "UniversalOptOut",
     "UniversalOptOutSettings",
-    "V8MaxValidPolymorphicMapCount",
 };
 
 constexpr base::ByteSize kStrictIsolationMemory = base::MiB(3200);
 
 constexpr const char* kFeaturesOnStrictIsolation[] = {
     "StrictOriginIsolation",
+};
+
+constexpr const char* kFeaturesOnTuning[] = {
+    "DrawQuadSplitLimit:num_of_splits/8",
+    "EnableADPFSeparateRendererMainSession",
+    "EnableADPFWorkloadReset",
+    "HistoryDatabaseWriteAheadLogging",
+    "IncreasedCmdBufferParseSlice",
+    "OffloadAcceptCHFrameCheck",
+    "Path2DPaintCache",
+    "PreventDuplicateImageDecodes",
+    "ProcessHtmlDataImmediately:first/true/main/true/rest/true",
+    "RendererProcessLimitOnAndroid",
+    "ResampleScrollEventsForFling",
+    "SpdyHeadersToHttpResponseUseBuilder",
+    "SpeculativeImageDecodes",
+    "StreamlineRendererInit",
+    "V8MaxValidPolymorphicMapCount",
 };
 
 constexpr base::ByteSize kHighMemory = base::MiB(6656);
@@ -196,9 +200,13 @@ void ApplyFeatureDefaults(base::CommandLine* command_line) {
     on.insert(on.end(), std::begin(kFeaturesOnStrictIsolation),
               std::end(kFeaturesOnStrictIsolation));
   }
-  if (memory >= kHighMemory) {
-    on.insert(on.end(), std::begin(kFeaturesOnHighMemory),
-              std::end(kFeaturesOnHighMemory));
+  if (!StartupKeepsFailing()) {
+    on.insert(on.end(), std::begin(kFeaturesOnTuning),
+              std::end(kFeaturesOnTuning));
+    if (memory >= kHighMemory) {
+      on.insert(on.end(), std::begin(kFeaturesOnHighMemory),
+                std::end(kFeaturesOnHighMemory));
+    }
   }
   std::vector<std::string> off(std::begin(kFeaturesOff),
                                std::end(kFeaturesOff));

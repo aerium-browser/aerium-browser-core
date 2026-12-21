@@ -17,6 +17,7 @@ from refresh import git_env
 CHROMIUM = 'https://github.com/chromium/chromium'
 REVIEWED = [os.path.join(ROOT, 'tools', 'upstream_reviewed.txt'),
             os.path.join(ROOT, 'tools', 'google_known.txt')]
+DEFAULTS = os.path.join(ROOT, 'defaults', 'aerium_defaults.cc')
 
 SHIPPED = ('base/', 'build/config/', 'cc/', 'chrome/', 'components/', 'content/', 'crypto/',
            'device/', 'extensions/', 'gpu/', 'media/', 'mojo/', 'net/', 'printing/', 'services/',
@@ -28,7 +29,7 @@ SKIPPED = re.compile(
     r'android_webview|webview)(/|$)'
     r'|_(unit|browser|interactive_ui|api|perf|ui|integration)?tests?\.|_test_utils?\.|Test\.java$'
     r'|_fuzzer\.|_(win|mac|linux|chromeos|ios|fuchsia|cros|ash|lacros)(_[a-z]+)?\.(cc|h|mm)$')
-CODE = re.compile(r'\.(cc|h|java|kt|mojom|grd|grdp|json|ts|js|html|xml)$')
+CODE = re.compile(r'\.(cc|h|java|kt|mojom|grd|grdp|json|json5|ts|js|html|xml)$')
 
 FEATURE = re.compile(r'BASE_FEATURE\(\s*k(\w+)\s*,(.*?)\);', re.S)
 PREF = re.compile(r'Register(?:Boolean)?Pref\(\s*([\w:.]+)\s*,\s*(true|false)\b')
@@ -41,6 +42,12 @@ HOST = re.compile(
     r'withgoogle\.com|g\.co|goo\.gl|google\.[a-z]{2,3}(?:\.[a-z]{2})?|youtube\.com|ytimg\.com))'
     r'(?![\w-])', re.I)
 COMMENT = re.compile(r'^\s*(//|#|\*|/\*|<!--)')
+LABEL = re.compile(r'^\s*(api_service_name|legacy_api_url):|\btype\.googleapis\.com/')
+LISTS = re.compile(r'kFeatures\w+\[\] = \{(.*?)\};', re.S)
+SETTING = re.compile(r'SetDefault\(\s*registry,\s*"([^"]+)"')
+NAME = re.compile(r'BASE_FEATURE\(\s*k(\w+)\s*,(?:\s*"(\w+)"\s*,)?')
+RUNTIME = re.compile(r'^\s*name:\s*"(\w+)"', re.M)
+QUOTED = re.compile(r'"([\w.]+)"')
 WATCHED_NAME = re.compile(
     r'Google|Gemini|Glic|Actor|Signin|SignIn|Account|Sync|Lens|Aim|AiMode|Gsa|Promo|Discover|'
     r'Feed|Hats|Survey|Ntp|Optimization|Telemetry|Metrics|Report|Upload|Assistant|Cloud|Uma|Ukm|'
@@ -83,7 +90,7 @@ def changed(work, old, new):
               capture_output=True, check=True).stdout.decode('utf-8', 'replace').split('\0')
     files = {}
     for status, path in zip(out[0::2], out[1::2]):
-        if status in ('A', 'M') and path.startswith(SHIPPED) and CODE.search(path) \
+        if status in ('A', 'M', 'D') and path.startswith(SHIPPED) and CODE.search(path) \
                 and not SKIPPED.search(path):
             files[path] = status
     return files
@@ -119,7 +126,7 @@ def features(text):
 def hosts(text):
     found = {}
     for line in text.splitlines():
-        if COMMENT.match(line):
+        if COMMENT.match(line) or LABEL.search(line):
             continue
         for host in HOST.findall(line):
             found[host.lower()] = found.get(host.lower(), 0) + 1
@@ -135,17 +142,38 @@ def messages(text):
             for m in MESSAGE.finditer(text)}
 
 
-def scan(old, new):
+def used(path):
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    names = {entry.split(':')[0] for body in LISTS.findall(text)
+             for entry in re.findall(r'"([^"]+)"', body)}
+    return names, set(SETTING.findall(text))
+
+
+def defined(path, text, names, settings):
+    found = set()
+    if path.endswith('.json5'):
+        found.update(RUNTIME.findall(text))
+    elif path.endswith(('.cc', '.h')):
+        for name, spelled in NAME.findall(text):
+            found.add(spelled or name)
+        return (found & names) | (settings.intersection(QUOTED.findall(text)) if settings else set())
+    return found & names
+
+
+def scan(old, new, names=frozenset(), settings=frozenset()):
     tmp = tempfile.mkdtemp(prefix='aerium-leftovers-')
-    findings, others = {}, {}
+    findings, others, had, has = {}, {}, set(), set()
     try:
         work = os.path.join(tmp, 'src')
         fetch(work, (old, new))
         files = changed(work, old, new)
         blobs = Blobs(work, old, new, sorted(files))
         for path, status in sorted(files.items()):
-            after = blobs.read(f'{new}:{path}')
-            before = blobs.read(f'{old}:{path}') if status == 'M' else ''
+            after = blobs.read(f'{new}:{path}') if status != 'D' else ''
+            before = blobs.read(f'{old}:{path}') if status != 'A' else ''
+            had |= defined(path, before, names, settings)
+            has |= defined(path, after, names, settings)
             if path.endswith(('.cc', '.h')):
                 was = features(before)
                 for name, on in features(after).items():
@@ -172,7 +200,7 @@ def scan(old, new):
         blobs.close()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    return findings, others
+    return findings, others, had - has
 
 
 def main():
@@ -180,6 +208,7 @@ def main():
     ap.add_argument('--from', dest='old', required=True)
     ap.add_argument('--to', dest='new')
     ap.add_argument('--reviewed', action='append')
+    ap.add_argument('--defaults', default=DEFAULTS)
     ap.add_argument('--markdown')
     args = ap.parse_args()
     new = args.new or open(os.path.join(ROOT, 'chromium.pin')).read().strip()
@@ -188,10 +217,13 @@ def main():
         if os.path.exists(path):
             with open(path, encoding='utf-8') as f:
                 reviewed.update(line.strip() for line in f if line.strip())
-    findings, others = scan(args.old, new)
+    findings, others, gone = scan(args.old, new, *used(args.defaults))
     open_items = {k: v for k, v in findings.items() if k not in reviewed}
     lines = [f'Upstream changes from {args.old} to {new}: {len(findings)} possible Google '
              f'leftovers, {len(open_items)} not reviewed yet.']
+    if gone:
+        lines += ['', 'Names in aerium_defaults.cc that Chromium no longer has:']
+        lines += [f'- `{name}`' for name in sorted(gone)]
     if open_items:
         lines += ['', 'Not reviewed yet:'] + [f'- `{k}` {v}' for k, v in sorted(open_items.items())]
     if others:
@@ -202,7 +234,7 @@ def main():
     if args.markdown:
         with open(args.markdown, 'w', encoding='utf-8') as f:
             f.write(text)
-    return 1 if open_items else 0
+    return 1 if open_items or gone else 0
 
 
 if __name__ == '__main__':

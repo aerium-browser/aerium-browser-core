@@ -1,11 +1,125 @@
+endpoint accounts.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint accounts.google.com chrome/browser/resources/glic/experimental_opt_in/experimental_opt_in.ts
+endpoint assistant.google.com components/web_distiller/core/eligibility/eligibility_decider.cc
+endpoint calendar.google.com components/web_distiller/core/eligibility/eligibility_decider.cc
+endpoint contacts.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint corp.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint docs.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint docs.google.com components/web_distiller/core/eligibility/eligibility_decider.cc
+endpoint drive.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint drive.google.com components/web_distiller/core/eligibility/eligibility_decider.cc
 endpoint fonts.googleapis.com chrome/browser/resources/contextual_tasks/extension/manifest.json
 endpoint fonts.googleapis.com chrome/browser/resources/contextual_tasks/extension/tab_picker_font.ts
 endpoint fonts.gstatic.com chrome/browser/resources/contextual_tasks/extension/manifest.json
 endpoint fonts.gstatic.com chrome/browser/resources/contextual_tasks/extension/tab_picker_font.ts
+endpoint gds.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint gemini.google.com chrome/browser/glic/gemini_enterprise/geic_guest_url.cc
+endpoint gemini.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint glic-cic.apps.corp.google.com chrome/browser/glic/host/glic_cic_proxy_loader.cc
+endpoint glic-cic.apps.corp.google.com chrome/browser/glic/public/features.cc
+endpoint google.com chrome/app/shared_settings_strings.grdp
+endpoint google.com extensions/strings/extensions_strings.grd
+endpoint gws-prod.corp.google.com chrome/browser/resources/contextual_tasks/internals/app.html.ts
+endpoint login.corp.google.com chrome/browser/glic/host/glic_cic_proxy_loader.cc
+endpoint mail.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint mail.google.com components/web_distiller/core/eligibility/eligibility_decider.cc
+endpoint maps.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint messages.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint myaccount.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint myactivity.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
 endpoint myactivity.google.com chrome/common/chrome_features.cc
+endpoint notebooklm.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint photos.google.com components/web_distiller/core/eligibility/eligibility_decider.cc
+endpoint remotedesktop-staging.corp.google.com chrome/browser/webauthn/chrome_web_authentication_delegate_base.cc
+endpoint sb-ssl.google.com components/safe_browsing/core/browser/client_side_detection/client_side_detection_service_base.cc
+endpoint staging-aicode.sandbox.googleapis.com chrome/browser/devtools/gca_service_handler.cc
+endpoint studio.firebase.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint support.google.com chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+endpoint support.google.com chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubBaseFragment.java
+endpoint support.google.com chrome/browser/ui/webui/feature_showcase/gemini_disclosure.cc
+endpoint takeout.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint translate.google.com chrome/browser/readaloud/read_aloud_blocklist.cc
+endpoint www.google.com chrome/browser/history/java/src/org/chromium/chrome/browser/history/StubbedHistoryProvider.java
+endpoint www.google.com chrome/browser/resources/contextual_tasks/internals/app.ts
+endpoint www.google.com chrome/browser/ttc/core/entrypoint_controller.cc
+endpoint youtube.com chrome/browser/readaloud/read_aloud_blocklist.cc
+feature ActorNotificationIntentRouting
 feature ApiGlicAccessFromWebContinuity
+feature AutofillEnableWalletDirectOffers
+feature AutofillEnableWalletDirectOffersNotificationBubble
+feature AutofillEnableWalletReminderNotice
+feature AutofillNewSuggestionGeneration
+feature BrowserActuatorChannelEnabled
+feature BrowserActuatorProtoStreamTransport
+feature CacheSigninAllowedOnNextStartup
+feature ChroMenuSearchJourney
+feature ChromeOsDeviceAttestationEnabled
+feature ClientSideDetectionScamDetectionRequestWithUrl
+feature ClientSideDetectionServerModelForScamDetectionDesktop
+feature ClientSideDetectionTrickToBill
+feature CollectWebGPUSupportMetrics
+feature ComponentsBase32InRust
+feature ComposeboxContextMenuTooltips
 feature ComposeboxUnselectMatchOnTabExit
 feature ContextualTasksSidePanelAllowWindowOpen
+feature DeviceSignalsBackfillDisclaimer
+feature DeviceTrustConnectorAndroid
+feature DisallowAudioOutputDuringPrerendering
+feature EnablePlatformRuntimeComponent
+feature EnterpriseRealTimeUrlCheckUrlSkiplist
+feature ExtensibleEnterpriseSSOAsyncCapabilityCheck
+feature ExtensibleEnterpriseSsoOriginsFiltering
+feature ExtensionContentVerificationReportsMissingManifest
+feature ExtensionGcmMakeRegisterNoOp
+feature ExtensionGcmMakeSendNoOp
+feature FocusModeJourney
+feature GeicAnchorEntryPointForOnboardedUsers
+feature GeicProviderSwitchNotice
 feature GlicActorBlockFilePicker
 feature GlicActorFileUploadToolCredentialedHostsOnly
+feature GlicCookieSyncEarlyNoStartup
+feature GlicCookieSyncOnTokenChange
+feature GlicCrossProfileTransfer
+feature GlicDrivePicker
+feature GlicDynamicChromeTools
+feature GlicExperimentalTriggeringBackgroundOptInNotification
+feature GlicGuestUrlQueryParams
+feature GlicKeyboardPrint
+feature GlicNoWebview
+feature GlicPinSelectedTabsOnInvoke
+feature GlicTextSelectionContextMenu
+feature IPHAccountSwitchingPromoFeature
+feature IPHIndigoContextMenuSnoozeFeature
+feature IPHOnStartupSettingsNewLabel
+feature IPHiOSSafetyPromoDesktopFeature
+feature MaliciousApkDownloadCheck
+feature OnDeviceModelCachesDiskSpaceCheck
+feature OnDeviceModelPerformanceParams
+feature PasswordBlockInsecureContent
+feature PasswordChangeRedactSubframes
+feature PasswordChangeWithPrivateInferenceLoginCheck
+feature PasswordManagerOnDeviceEncryptionTimeToUnlockMetrics
+feature PaymentHandlerDialogUseFrameOriginAsInitiator
 feature PrerenderAsyncResumeNoVarySearchHint
+feature PrivateInsightsFeature
+feature ReadAloudBlockedDomains
+feature RemoteActorCredentialSharing
+feature RemoteActorCredentialSharingSearch
+feature SecurePaymentConfirmationBbksAllowTeeStorage
+feature SkipSyncTokenVerificationForSoftwareCanvas2D
+feature SkipSyncTokenVerificationForSoftwareCanvasNon2D
+feature SplitViewJourney
+feature SyncUnmergeRemotePrefRemovals
+feature ThreeDSecureTelemetryForIos
+feature TouchToFillSheetShowsFrameOrigin
+feature TranslateLanguageSearchUI
+feature UseCachedNetworkName
+feature UserPolicyCacheSizeLimit
+feature WebAppLaunchHandlerUserActivation
+feature WebAuthnRemoteDesktopClientOverrideForKiosk
+feature WebRtcImplicitRollbackClearsPendingRemoteDescription
+pref kNtpAnimatedDoodlesEnabled
+pref kNtpDoodleMuralsEnabled
+pref kPrivacySandboxRelatedWebsiteSetsEnabled
+pref kSigninAllowedOnNextStartupCache
+string IDS_READALOUD_OPT_IN_DIALOG_MESSAGE
