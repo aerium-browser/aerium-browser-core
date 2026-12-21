@@ -61,6 +61,44 @@ jobs:
           echo "number=$(jq -r '.run_number' <<<"$info")" >> "$GITHUB_OUTPUT"
           echo "sha=$(jq -r '.head_sha' <<<"$info")" >> "$GITHUB_OUTPUT"
 
+      - name: Check out the upstream review list
+        if: steps.run.outputs.skip != 'true'
+        uses: actions/checkout@v5
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Check that upstream changes were reviewed
+        if: steps.run.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.run.outputs.sha }}
+        working-directory: source
+        run: |
+          set -euo pipefail
+          git fetch -q --depth 1 origin "$SHA"
+          NEW=$(git show "$SHA:chromium.pin" | tr -d '[:space:]')
+          TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null) || TAG=""
+          if [ -z "$TAG" ]; then
+            echo "No published release yet, nothing to compare."
+            exit 0
+          fi
+          git fetch -q --depth 1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          OLD=$(git show "$TAG:chromium.pin" | tr -d '[:space:]')
+          if [ "$OLD" = "$NEW" ]; then
+            echo "Chromium is still $NEW, as in $TAG."
+            exit 0
+          fi
+          if ! python3 tools/leftovers.py --from "$OLD" --to "$NEW" --markdown leftovers.md; then
+            {
+              echo "### Upstream changes to review before publishing"
+              echo
+              cat leftovers.md
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Chromium $OLD to $NEW has unreviewed Google leftovers, see the summary."
+            exit 1
+          fi
+
       - name: Download the APK
         if: steps.run.outputs.skip != 'true'
         uses: actions/download-artifact@v5

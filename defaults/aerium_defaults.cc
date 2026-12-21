@@ -11,9 +11,11 @@
 #include <vector>
 
 #include "base/base_switches.h"
+#include "base/byte_size.h"
 #include "base/command_line.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
+#include "base/system/sys_info.h"
 #include "base/values.h"
 #include "chrome/browser/preloading/preloading_prefs.h"
 #include "chrome/common/pref_names.h"
@@ -71,23 +73,51 @@ constexpr const char* kFeaturesOff[] = {
 constexpr const char* kFeaturesOn[] = {
     "AndroidDevToolsFrontend",
     "CertificateTransparencyAskBeforeEnabling",
+    "DrawQuadSplitLimit:num_of_splits/8",
+    "EnableADPFSeparateRendererMainSession",
+    "EnableADPFWorkloadReset",
     "GlobalPrivacyControlApi",
+    "HistoryDatabaseWriteAheadLogging",
     "HstsTopLevelNavigationsOnly",
+    "IncreasedCmdBufferParseSlice",
     "LocalNetworkAccessChecksWebRTC",
     "LocalNetworkAccessChecksWebSockets",
     "LocalNetworkAccessChecksWebTransport",
+    "OffloadAcceptCHFrameCheck",
     "OmniboxSiteSearch",
     "OriginKeyedProcessesByDefault",
     "PartitionConnectionsByNetworkIsolationKey",
+    "Path2DPaintCache",
+    "PreventDuplicateImageDecodes",
+    "ProcessHtmlDataImmediately:first/true/main/true/rest/true",
+    "RendererProcessLimitOnAndroid",
+    "ResampleScrollEventsForFling",
     "SitePerProcess",
+    "SpdyHeadersToHttpResponseUseBuilder",
+    "SpeculativeImageDecodes",
     "SplitCacheByIncludeCredentials",
     "SplitCacheByNetworkIsolationKey",
     "SplitCodeCacheByNetworkIsolationKey",
-    "StrictOriginIsolation",
+    "StreamlineRendererInit",
     "SubmenusInAppMenu",
     "TaskManagerClank",
     "UniversalOptOut",
     "UniversalOptOutSettings",
+    "V8MaxValidPolymorphicMapCount",
+};
+
+constexpr base::ByteSize kStrictIsolationMemory = base::MiB(3200);
+
+constexpr const char* kFeaturesOnStrictIsolation[] = {
+    "StrictOriginIsolation",
+};
+
+constexpr base::ByteSize kHighMemory = base::MiB(6656);
+
+constexpr const char* kFeaturesOnHighMemory[] = {
+    "BlinkUseLargeEmptySlotSpanRingForBufferRoot",
+    "PartitionAllocAdjustSizeWhenInForeground",
+    "PartitionAllocLargeEmptySlotSpanRing",
 };
 
 void CollectNames(const std::string& list, std::set<std::string>* names) {
@@ -161,6 +191,15 @@ void ApplyFeatureDefaults(base::CommandLine* command_line) {
   CollectNames(enabled, &taken);
   CollectNames(disabled, &taken);
   std::vector<std::string> on(std::begin(kFeaturesOn), std::end(kFeaturesOn));
+  const base::ByteSize memory = base::SysInfo::AmountOfTotalPhysicalMemory();
+  if (memory > kStrictIsolationMemory) {
+    on.insert(on.end(), std::begin(kFeaturesOnStrictIsolation),
+              std::end(kFeaturesOnStrictIsolation));
+  }
+  if (memory >= kHighMemory) {
+    on.insert(on.end(), std::begin(kFeaturesOnHighMemory),
+              std::end(kFeaturesOnHighMemory));
+  }
   std::vector<std::string> off(std::begin(kFeaturesOff),
                                std::end(kFeaturesOff));
   const std::string features_off =
@@ -171,7 +210,9 @@ void ApplyFeatureDefaults(base::CommandLine* command_line) {
     if (!IsFeatureName(name)) {
       continue;
     }
-    std::erase(on, std::string(name));
+    std::erase_if(on, [name](const std::string& entry) {
+      return std::string_view(entry).substr(0, entry.find(':')) == name;
+    });
     off.emplace_back(name);
   }
   const std::string referrer_mode =

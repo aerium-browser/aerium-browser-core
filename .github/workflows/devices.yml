@@ -1,0 +1,191 @@
+# Copyright 2026 Aerium Browser
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: Devices
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'x64 full build run to measure'
+        type: string
+        required: false
+        default: ''
+      apk_url:
+        description: 'Or a published x64 APK to measure instead'
+        type: string
+        required: false
+        default: ''
+      api_level:
+        description: 'Android version of the emulators'
+        type: string
+        required: false
+        default: '36'
+      flags:
+        description: 'Command line for the browser in the emulators'
+        type: string
+        required: false
+        default: '--disable-breakpad --disable-crashpad-for-testing --disable-features=WebAssemblyTrapHandler,PartitionAllocMemoryTagging'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: phone-2gb
+            ram: 2048
+            profile: ''
+          - device: phone-4gb
+            ram: 4096
+            profile: ''
+          - device: phone-8gb
+            ram: 8192
+            profile: ''
+          - device: tablet-4gb
+            ram: 4096
+            profile: pixel_tablet
+    env:
+      AERIUM_CHECKPOINT_KEY: ${{ secrets.AERIUM_CHECKPOINT_KEY }}
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download the published APK
+        if: ${{ inputs.apk_url != '' }}
+        env:
+          URL: ${{ inputs.apk_url }}
+        run: |
+          mkdir -p release
+          curl -sSfL -o release/aerium-published.apk "$URL"
+      - name: Download the APK
+        if: ${{ inputs.apk_url == '' }}
+        uses: actions/download-artifact@v5
+        with:
+          name: aerium-full-x64
+          path: release
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Write the measuring script
+        env:
+          FLAGS: ${{ inputs.flags }}
+        run: |
+          mkdir -p out
+          printf '_ %s\n' "$FLAGS" > command-line.txt
+          cat > measure.sh <<'EOF'
+          set -x
+          apk=$(ls release/aerium-*.apk | grep -v mapping | head -n1)
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n1)
+          pkg=$("$aapt2" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          adb shell cat /proc/meminfo | head -n1 > out/memtotal.txt
+          adb shell wm size > out/screen.txt
+          adb shell wm density >> out/screen.txt
+          adb install -r -g "$apk" > out/install.txt 2>&1
+          adb root || true
+          sleep 3
+          adb wait-for-device
+          adb push command-line.txt /data/local/tmp/chrome-command-line
+          adb shell chmod 644 /data/local/tmp/chrome-command-line
+          adb logcat -c
+          tap() {
+            adb shell uiautomator dump /sdcard/tap.xml > /dev/null 2>&1 && adb pull /sdcard/tap.xml out/tap.xml > /dev/null 2>&1
+            b=$(grep -oE "$1[^>]*bounds=\"[^\"]+\"" out/tap.xml | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -n1)
+            [ -n "$b" ] || return 1
+            set -- $(echo "$b" | tr -c '0-9' ' ')
+            adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+            sleep 4
+          }
+          pss() {
+            adb shell dumpsys meminfo > "out/meminfo_$1.txt"
+            awk -v pkg="$pkg" '
+              /^Total PSS by process:/ { on = 1; next }
+              on && /^[[:space:]]*$/ { exit }
+              on && index($0, pkg) {
+                size = $1; gsub(/,/, "", size); sub(/K:?$/, "", size)
+                total += size; count++
+                if (index($0, "sandboxed_process")) renderers++
+              }
+              END { printf "%d %d %d\n", total / 1024, count, renderers }' "out/meminfo_$1.txt"
+          }
+          adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 > out/launch.txt 2>&1
+          sleep 45
+          tap 'text="Skip"' || true
+          sleep 5
+          activity=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$pkg" | tail -n1 | tr -d '\r')
+          : > out/starts.txt
+          for i in 1 2 3; do
+            adb shell am start -W -S -n "$activity" | sed -n 's/^TotalTime: //p' | tr -d '\r' >> out/starts.txt
+            sleep 10
+          done
+          for url in https://example.com https://en.wikipedia.org/wiki/Web_browser https://github.com/explore https://news.ycombinator.com https://developer.mozilla.org/en-US/docs/Web/HTML; do
+            adb shell am start -a android.intent.action.VIEW -d "$url" -p "$pkg" >> out/launch.txt 2>&1
+            sleep 15
+          done
+          sleep 20
+          pss front > out/front.txt
+          adb shell screencap -p /sdcard/front.png && adb pull /sdcard/front.png out/front.png
+          adb shell uiautomator dump /sdcard/front.xml > /dev/null 2>&1 && adb pull /sdcard/front.xml out/front.xml
+          adb shell input keyevent KEYCODE_HOME
+          sleep 60
+          pss back > out/back.txt
+          adb shell ps -A -o NAME > out/processes.txt
+          adb logcat -d -v threadtime > out/logcat.txt
+          adb logcat -d -b crash -v threadtime > out/crash.txt
+          exit 0
+          EOF
+      - name: Run the APK in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          ram-size: ${{ matrix.ram }}M
+          disk-size: 8000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash measure.sh
+      - name: Report the numbers
+        if: always()
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          set +e
+          memory=$(awk '{printf "%d", $2 / 1024}' out/memtotal.txt 2>/dev/null)
+          screen=$(grep -oE '[0-9]+x[0-9]+' out/screen.txt 2>/dev/null | tail -n1)
+          density=$(grep -oE '[0-9]+$' out/screen.txt 2>/dev/null | tail -n1)
+          starts=$(sort -n out/starts.txt 2>/dev/null | grep -E '^[0-9]+$' | tr '\n' ' ')
+          median=$(sort -n out/starts.txt 2>/dev/null | grep -E '^[0-9]+$' | awk '{a[NR]=$1} END {if (NR) print a[int((NR + 1) / 2)]}')
+          read -r front front_count front_renderers < out/front.txt
+          read -r back back_count back_renderers < out/back.txt
+          crashed=$(grep -qE 'FATAL EXCEPTION|\*\*\* \*\*\* \*\*\*' out/crash.txt 2>/dev/null && echo yes || echo no)
+          {
+            echo "### $DEVICE"
+            echo
+            echo "| Memory | Screen | Start (median of 3) | Starts | Memory with 5 pages | Processes | Renderers | Memory in background | Processes in background | Crash |"
+            echo "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"
+            echo "| ${memory:-?} MB | ${screen:-?} at ${density:-?} dpi | ${median:-?} ms | ${starts:-none} | ${front:-?} MB | ${front_count:-?} | ${front_renderers:-?} | ${back:-?} MB | ${back_count:-?} | $crashed |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Seal the results
+        if: always()
+        run: |
+          mkdir -p sealed out
+          tar -c -C out . | zstd -q -T0 -19 \
+            | openssl enc -aes-256-ctr -pbkdf2 -salt -pass env:AERIUM_CHECKPOINT_KEY -out sealed/devices.enc
+          ls -la sealed
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: devices-${{ matrix.device }}
+          path: sealed/
+          retention-days: 10

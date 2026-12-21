@@ -1,0 +1,11 @@
+endpoint fonts.googleapis.com chrome/browser/resources/contextual_tasks/extension/manifest.json
+endpoint fonts.googleapis.com chrome/browser/resources/contextual_tasks/extension/tab_picker_font.ts
+endpoint fonts.gstatic.com chrome/browser/resources/contextual_tasks/extension/manifest.json
+endpoint fonts.gstatic.com chrome/browser/resources/contextual_tasks/extension/tab_picker_font.ts
+endpoint myactivity.google.com chrome/common/chrome_features.cc
+feature ApiGlicAccessFromWebContinuity
+feature ComposeboxUnselectMatchOnTabExit
+feature ContextualTasksSidePanelAllowWindowOpen
+feature GlicActorBlockFilePicker
+feature GlicActorFileUploadToolCredentialedHostsOnly
+feature PrerenderAsyncResumeNoVarySearchHint

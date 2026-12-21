@@ -66,6 +66,14 @@ jobs:
           python3 tools/dryrun.py --version "$LATEST" --markdown dryrun.md \
             patches --hide ui/engine/patches || true
 
+      - name: Look for Google leftovers in the new version
+        if: steps.watch.outputs.latest != ''
+        env:
+          PINNED: ${{ steps.watch.outputs.pinned }}
+          LATEST: ${{ steps.watch.outputs.latest }}
+        run: |
+          python3 tools/leftovers.py --from "$PINNED" --to "$LATEST" --markdown leftovers.md || true
+
       - name: Open an issue
         if: steps.watch.outputs.latest != ''
         env:
@@ -86,6 +94,12 @@ jobs:
               cat dryrun.md
             else
               echo "The dry run did not finish."
+            fi
+            echo
+            if [ -s leftovers.md ]; then
+              head -c 50000 leftovers.md
+            else
+              echo "The leftover scan did not finish."
             fi
             echo
             echo "Release notes: https://chromereleases.googleblog.com/"
