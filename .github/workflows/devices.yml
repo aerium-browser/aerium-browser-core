@@ -26,6 +26,11 @@ on:
         type: string
         required: false
         default: '--disable-breakpad --disable-crashpad-for-testing --disable-features=WebAssemblyTrapHandler,PartitionAllocMemoryTagging'
+      against:
+        description: 'Command line to compare with, empty for the same one without the tuning'
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -80,6 +85,7 @@ jobs:
       - name: Write the measuring script
         env:
           FLAGS: ${{ inputs.flags }}
+          AGAINST: ${{ inputs.against }}
         run: |
           mkdir -p out
           python3 - <<'EOF'
@@ -87,19 +93,26 @@ jobs:
           with open('defaults/aerium_defaults.cc', encoding='utf-8') as f:
               text = f.read()
           names = []
-          for array in ('kFeaturesOnTuning', 'kFeaturesOnHighMemory'):
+          for array in ('kFeaturesOnTuning', 'kFeaturesOnSpareProcess', 'kFeaturesOnMediumMemory',
+                        'kFeaturesOnHighMemory'):
               body = re.search(array + r'\[\] = \{(.*?)\};', text, re.S).group(1)
               names += [n.split(':')[0] for n in re.findall(r'"([^"]+)"', body)]
           flags = os.environ['FLAGS']
-          off = ','.join(names)
+          off = ','.join(dict.fromkeys(names))
           plain, found = re.subn(r'(--disable-features=\S+)', lambda m: m.group(1) + ',' + off, flags, count=1)
           if not found:
               plain = f'{flags} --disable-features={off}'
+          plain = os.environ['AGAINST'].strip() or plain
           for name, line in (('tuned', flags), ('plain', plain)):
               with open(f'command-line-{name}.txt', 'w', encoding='utf-8') as f:
                   f.write(f'_ {line}\n')
           EOF
-          cat command-line-plain.txt
+          cat command-line-tuned.txt command-line-plain.txt
+          mkdir -p www
+          python3 -c "
+          lines = ''.join(f'<p>Line {i} of the test page</p>' for i in range(600))
+          script = '<script>let s=0;for(let i=0;i<3e6;i++)s+=i%7</script>'
+          open('www/index.html', 'w').write('<!doctype html><title>Test</title>' + script + lines)"
           cat > measure.sh <<'EOF'
           set -x
           apk=$(ls release/aerium-*.apk | grep -v mapping | head -n1)
@@ -143,6 +156,10 @@ jobs:
           sleep 45
           tap 'text="Skip"' || true
           sleep 5
+          (cd www && exec python3 -m http.server 8000 > /dev/null 2>&1) &
+          server=$!
+          adb reverse tcp:8000 tcp:8000
+          adb forward tcp:9222 localabstract:chrome_devtools_remote
           activity=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$pkg" | tail -n1 | tr -d '\r')
           measure() {
             use "$1"
@@ -152,6 +169,10 @@ jobs:
               adb shell input keyevent KEYCODE_HOME
               sleep 3
             done
+            adb shell am start -a android.intent.action.VIEW -d http://localhost:8000/ -p "$pkg" >> out/launch.txt 2>&1
+            sleep 10
+            python3 tools/page_speed.py --count 8 --wait 7 http://localhost:8000/ http://127.0.0.1:8000/ \
+              >> "out/pages_$1.txt" 2>> out/pages_errors.txt
             for url in https://example.com https://en.wikipedia.org/wiki/Web_browser https://github.com/explore https://news.ycombinator.com https://developer.mozilla.org/en-US/docs/Web/HTML; do
               adb shell am start -a android.intent.action.VIEW -d "$url" -p "$pkg" >> out/launch.txt 2>&1
               sleep 12
@@ -183,6 +204,16 @@ jobs:
             sleep 5
             echo "after $(guard)"
           } > out/guard.txt
+          use tuned
+          for mode in verify speed; do
+            adb shell cmd package compile -m "$mode" -f "$pkg" > "out/compile_$mode.txt" 2>&1
+            for i in 1 2 3 4 5 6; do
+              adb shell am start -W -S -n "$activity" | sed -n 's/^TotalTime: //p' | tr -d '\r' >> "out/code_$mode.all"
+              sleep 6
+            done
+            tail -n +2 "out/code_$mode.all" > "out/code_$mode.txt"
+          done
+          kill "$server"
           adb shell ps -A -o NAME > out/processes.txt
           adb logcat -d -v threadtime > out/logcat.txt
           adb logcat -d -b crash -v threadtime > out/crash.txt
@@ -222,12 +253,14 @@ jobs:
             echo
             echo "${memory:-?} MB, ${screen:-?} at ${density:-?} dpi, crash: $crashed, safe mode: $safe"
             echo
-            echo "| Tuning | Start (median) | Starts | Memory with 5 pages | Processes | Renderers | Memory in background |"
-            echo "| --- | --- | --- | --- | --- | --- | --- |"
+            echo "| Tuning | Start (median) | Starts | Open a page | Memory with 5 pages | Processes | Renderers | Memory in background |"
+            echo "| --- | --- | --- | --- | --- | --- | --- | --- |"
             for variant in tuned plain; do
               starts=$(sort -n "out/starts_$variant.txt" 2>/dev/null | grep -E '^[0-9]+$' | tr '\n' ' ')
-              echo "| $variant | $(median "out/starts_$variant.txt" 1) ms | ${starts:-none} | $(median "out/front_$variant.txt" 1) MB | $(median "out/front_$variant.txt" 2) | $(median "out/front_$variant.txt" 3) | $(median "out/back_$variant.txt" 1) MB |"
+              echo "| $variant | $(median "out/starts_$variant.txt" 1) ms | ${starts:-none} | $(median "out/pages_$variant.txt" 2) ms | $(median "out/front_$variant.txt" 1) MB | $(median "out/front_$variant.txt" 2) | $(median "out/front_$variant.txt" 3) | $(median "out/back_$variant.txt" 1) MB |"
             done
+            echo
+            echo "Start with the app code not prepared: $(median out/code_verify.txt 1) ms, fully prepared: $(median out/code_speed.txt 1) ms"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           exit 0
       - name: Seal the results

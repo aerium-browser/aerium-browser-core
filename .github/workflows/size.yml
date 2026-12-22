@@ -1,0 +1,47 @@
+# Copyright 2026 Aerium Browser
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: Size
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Bundle build run to measure'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  size:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Download the bundle
+        uses: actions/download-artifact@v5
+        with:
+          name: aerium-bundle-arm64
+          path: sealed
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Unpack the symbols
+        env:
+          AERIUM_CHECKPOINT_KEY: ${{ secrets.AERIUM_CHECKPOINT_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p bundle
+          openssl enc -d -aes-256-ctr -pbkdf2 -pass env:AERIUM_CHECKPOINT_KEY -in sealed/bundle.enc \
+            | tar -x -C bundle
+          rm -rf sealed
+          unzip -q -j bundle/symbols.zip '*/libchrome.so' -d bundle
+          rm bundle/symbols.zip
+      - name: Report the sizes
+        run: |
+          set -euo pipefail
+          python3 tools/size_report.py bundle/libchrome.so | tee -a "$GITHUB_STEP_SUMMARY"
