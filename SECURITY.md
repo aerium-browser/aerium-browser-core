@@ -4,7 +4,7 @@ Aerium is a spare time project built on Chromium, not a company with its own sec
 
 ## Reporting a vulnerability
 
-Please don't open a public issue for a security problem. Report it privately instead:
+Please don't share a security problem in public. Report it privately instead:
 
 **[Report a vulnerability](https://github.com/aerium-browser/aerium-browser-core/security/advisories/new)**
 

@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: upstream-watch
@@ -24,9 +23,6 @@ jobs:
 
       - name: Compare chromium.pin with the newest Android stable
         id: watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           PINNED=$(tr -d '[:space:]' < chromium.pin)
@@ -38,12 +34,6 @@ jobs:
           esac
           if [ "$(printf '%s\n%s\n' "$PINNED" "$LATEST" | sort -V | tail -n1)" = "$PINNED" ]; then
             echo "Up to date."
-            exit 0
-          fi
-          TITLE="Chromium $LATEST is out"
-          if gh issue list -R "$REPO" --state all --search "\"$TITLE\" in:title" --json title \
-              -q '.[].title' | grep -qxF "$TITLE"; then
-            echo "An issue for $LATEST already exists."
             exit 0
           fi
           echo "pinned=$PINNED" >> "$GITHUB_OUTPUT"
@@ -74,18 +64,16 @@ jobs:
         run: |
           python3 tools/leftovers.py --from "$PINNED" --to "$LATEST" --markdown leftovers.md || true
 
-      - name: Open an issue
+      - name: Report the new version
         if: steps.watch.outputs.latest != ''
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
           PINNED: ${{ steps.watch.outputs.pinned }}
           LATEST: ${{ steps.watch.outputs.latest }}
         run: |
           set -euo pipefail
-          TITLE="Chromium $LATEST is out"
-          gh label create upstream -R "$REPO" --color 2A4485 --description "New Chromium release" 2>/dev/null || true
           {
+            echo "# Chromium $LATEST is out"
+            echo
             echo "Android stable moved from $PINNED to $LATEST."
             echo
             echo "To update, set \`chromium.pin\` to $LATEST, regenerate the patch series against it and run the Build workflow."
@@ -103,5 +91,6 @@ jobs:
             fi
             echo
             echo "Release notes: https://chromereleases.googleblog.com/"
-          } > body.md
-          gh issue create -R "$REPO" --title "$TITLE" --label upstream --body-file body.md
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=Chromium $LATEST is out::Aerium is still on $PINNED."
+          exit 1

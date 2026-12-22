@@ -40,8 +40,6 @@ Aerium is no longer based on Vanadium or any of its forks. It's now built on pur
 
 The whole interface has been redesigned, and the next release brings a lot of new things: a toolbar you build yourself, desktop style tabs, a home screen widget, search shortcuts, sleeping tabs, a mobile data saver and cookie banners rejected for you. Until the redesign is stable, new releases take a bit longer while we fix bugs and polish everything. Thanks for your patience.
 
-Follow [Announcements](https://github.com/aerium-browser/aerium-browser-core/discussions/categories/announcements) to stay up to date.
-
 ## Why Aerium
 
 Aerium is built straight from Chromium's own source, not on top of another browser or fork. Nothing sits in between, so when a new Chromium version comes out, Aerium moves to it right away instead of waiting for another project to catch up first. That keeps Aerium on the same Chromium version as Chrome itself.
@@ -122,19 +120,17 @@ build.sh     fetch, patch, compile
 
 Fork it and run the **Build** workflow, it builds on GitHub runners and resumes on its own. Or run `./build.sh` on Linux.
 
-## Community
+## What's next
 
-Questions, ideas, bug reports or just want to say what you think? Head to [Discussions](https://github.com/aerium-browser/aerium-browser-core/discussions). It's the best place to reach us and other Aerium users, and it's where we post news about upcoming releases. Before opening an issue, take a quick look there, your question may already be answered.
+Aerium already does what we set out to build. From here the work goes into keeping it fast, stable and on the newest Chromium security updates, and into bringing it to more platforms and more people. We don't take feature requests.
 
-Aerium is run by a small team in their spare time, so issues are for clear bug reports, not support requests. If you'd like a feature, a pull request is the way to get it in.
+## Found a bug?
+
+Write to [support@aeriumbrowser.com](mailto:support@aeriumbrowser.com) with your Aerium version, your phone and Android version, and the steps to repeat it. If it also happens in Chrome, please report it to [Chromium](https://issues.chromium.org/issues) instead.
 
 ### Official channels
 
 Aerium is only published on GitHub, at [aeriumbrowser.com](https://aeriumbrowser.com) and on Google Play. We don't run ads and have no official accounts on Reddit or other social networks. Posts elsewhere come from users, not from us. Download Aerium only from these sources.
-
-## Support
-
-No ads, no investors, no data sales. Aerium is built by a small team in their spare time and paid for out of pocket. Bromite, Cromite and ungoogled-chromium for Android all stopped after years of volunteer work, and Aerium can't go much further without your support either. For perspective: since launch, Aerium has received about $0.50 in donations, in a single Monero transfer. Donations go to real costs like the Google Play developer fee and the domain. Buying [Aerium Vault](https://vault.aeriumbrowser.com) when it comes out supports Aerium too. If Aerium is useful to you, any amount in [Monero](https://aeriumbrowser.com/donate/xmr), [Litecoin](https://aeriumbrowser.com/donate/ltc) or [Bitcoin Lightning](https://aeriumbrowser.com/donate/btc) keeps it alive. A star helps too.
 
 ## License
 
