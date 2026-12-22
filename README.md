@@ -42,6 +42,8 @@ Aerium is built straight from Chromium's own source, not on top of Vanadium, ano
 
 A free password manager from the same team. It keeps your passwords, passkeys and two-factor codes on your own devices, with no account. It's out for Windows, and the Android app and the browser extension are on their way. Vault Sync, an optional add-on that keeps your devices in step, is coming soon: $5 for one year, with no auto-renewal. See [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com).
 
+Vault uses quantum-safe encryption, and its Android app doesn't even declare the internet permission in its manifest. On your phone, only Vault Sync, a separate app, goes online, and it connects to three places only: your own devices on your local Wi-Fi, your own server if you set one up, and vault.aeriumbrowser.com to check the license.
+
 ## Compared with other browsers
 
 | | **Aerium** | Brave | Vivaldi | Cromite | Chrome |
@@ -123,6 +125,8 @@ Aerium already does what we set out to build. From here the work goes into keepi
 ## Found a bug?
 
 Write to [support@aeriumbrowser.com](mailto:support@aeriumbrowser.com) with your Aerium version, your phone and Android version, and the steps to repeat it. If it also happens in Chrome, please report it to [Chromium](https://issues.chromium.org/issues) instead.
+
+To send us encrypted email, use our [public PGP key](https://keys.openpgp.org/vks/v1/by-fingerprint/03FB25668A192F56881E1685BCE33214E28D61DA). Its fingerprint is `03FB 2566 8A19 2F56 881E 1685 BCE3 3214 E28D 61DA`.
 
 ### Official channels
 
