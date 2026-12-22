@@ -3,7 +3,9 @@
 
 import argparse
 import ipaddress
+import json
 import os
+import re
 import subprocess
 import sys
 
@@ -35,7 +37,7 @@ def collect(path, uid):
         if p.get('dns.flags.response') in ('1', 'True'):
             for name in split(p.get('dns.qry.name'))[:1]:
                 for address in split(p.get('dns.a')) + split(p.get('dns.aaaa')):
-                    names[address] = name
+                    names.setdefault(address, set()).add(name)
             continue
         kind = 'tcp' if p.get('tcp.stream') else 'udp'
         stream = p.get(f'{kind}.stream')
@@ -50,6 +52,43 @@ def collect(path, uid):
         entry['names'] += split(p.get('http.host'))
         entry['lookups'] += split(p.get('dns.qry.name'))
     return [e for e in streams.values() if e['uid'] == uid], names
+
+
+def addresses(value):
+    if isinstance(value, dict):
+        for v in value.values():
+            yield from addresses(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from addresses(v)
+    elif isinstance(value, str) and re.fullmatch(r'[0-9A-Fa-f:.]{3,45}', value):
+        try:
+            yield str(ipaddress.ip_address(value))
+        except ValueError:
+            pass
+
+
+def read_net_log(path):
+    hosts, names = {}, {}
+    if not os.path.exists(path):
+        return names
+    with open(path, encoding='utf-8', errors='replace') as f:
+        for line in f:
+            try:
+                event = json.loads(line.strip().rstrip(','))
+                source, params = event['source']['id'], event['params']
+            except (ValueError, KeyError, TypeError):
+                continue
+            if not isinstance(params, dict):
+                continue
+            host = params.get('host')
+            if isinstance(host, str):
+                host = re.sub(r'^[a-z]+://', '', host.lower()).split('/')[0]
+                hosts[source] = re.sub(r':\d+$', '', host)
+            if source in hosts:
+                for address in addresses(params):
+                    names.setdefault(address, set()).add(hosts[source])
+    return names
 
 
 def local(address):
@@ -70,7 +109,7 @@ def contacted(streams, names):
             found = [n for n in e['names'] if n not in OUTER_NAMES]
             if not found and local(e['address']):
                 continue
-            found = found or [names.get(e['address']) or f"{e['address']}:{e['port']}"]
+            found = found or names.get(e['address']) or [f"{e['address']}:{e['port']}"]
         for host in set(found):
             hosts.setdefault(host, []).append(e['time'])
     return hosts
@@ -105,12 +144,17 @@ def main():
     ap.add_argument('--phases', required=True)
     ap.add_argument('--known', default=KNOWN)
     ap.add_argument('--opened', action='append', default=[])
+    ap.add_argument('--net-log', action='append', default=[])
     ap.add_argument('--markdown')
     args = ap.parse_args()
     known = set(args.opened)
     with open(args.known, encoding='utf-8') as f:
         known.update(line.strip().lower() for line in f if line.strip())
-    hosts = contacted(*collect(args.capture, args.uid))
+    streams, names = collect(args.capture, args.uid)
+    for path in args.net_log:
+        for address, found in read_net_log(path).items():
+            names.setdefault(address, set()).update(found)
+    hosts = contacted(streams, names)
     phases = read_phases(args.phases)
     unknown = sorted(h for h in hosts if not approved(h, known))
     missing = [h for h in args.opened if h not in hosts]

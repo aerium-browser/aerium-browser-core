@@ -189,6 +189,7 @@ jobs:
           exit 0
           EOF
       - name: Run the APK in an emulator
+        timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ inputs.api_level }}
@@ -227,7 +228,7 @@ jobs:
               starts=$(sort -n "out/starts_$variant.txt" 2>/dev/null | grep -E '^[0-9]+$' | tr '\n' ' ')
               echo "| $variant | $(median "out/starts_$variant.txt" 1) ms | ${starts:-none} | $(median "out/front_$variant.txt" 1) MB | $(median "out/front_$variant.txt" 2) | $(median "out/front_$variant.txt" 3) | $(median "out/back_$variant.txt" 1) MB |"
             done
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
           exit 0
       - name: Seal the results
         if: always()
