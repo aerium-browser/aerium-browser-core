@@ -40,9 +40,11 @@ Aerium is built straight from Chromium's own source, not on top of Vanadium, ano
 
 ## Aerium Vault
 
-A free password manager from the same team. It keeps your passwords, passkeys and two-factor codes on your own devices, with no account. It's out for Windows, and the Android app and the browser extension are on their way. Vault Sync, an optional add-on that keeps your devices in step, is coming soon: $5 for one year, with no auto-renewal. See [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com).
+A free password manager from the same team. It keeps your passwords, passkeys and two-factor codes on your own devices, with no account. It's coming soon to Android, Windows, Linux, macOS and your browser, together with Vault Sync, an optional add-on that keeps your devices in step: $5 for one year, with no auto-renewal. See [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com).
 
-Vault uses quantum-safe encryption, with the latest quantum encryption updates applied as of December 2026. Its Android app doesn't even declare the internet permission in its manifest. On your phone, only Vault Sync, a separate app, goes online, and it connects to three places only: your own devices on your local Wi-Fi, your own server if you set one up, and vault.aeriumbrowser.com to check the license.
+Vault uses quantum-safe encryption, with the latest quantum encryption updates applied as of December 2026. Its Android app doesn't even declare the internet permission in its manifest, and neither does its Mac app in its entitlements. Only Vault Sync, a separate app, goes online, and it connects to three places only: your own devices on your local Wi-Fi, your own server if you set one up, and vault.aeriumbrowser.com to check the license.
+
+Vault is closed source, which keeps it secure and stops copycats and modified versions. We never recommend installing modified apps, because whoever changes one can easily hide malware in it. Buying Vault Sync helps us protect people's privacy, and it supports the Aerium browser project too.
 
 ## Compared with other browsers
 
@@ -130,7 +132,7 @@ To send us encrypted email, use our [public PGP key](https://keys.openpgp.org/vk
 
 ### Official channels
 
-Aerium is only published on GitHub, at [aeriumbrowser.com](https://aeriumbrowser.com) and on Google Play. We don't run ads and have no official accounts on Reddit or other social networks. Posts elsewhere come from users, not from us. Download Aerium only from these sources.
+Aerium is only published on GitHub, at [aeriumbrowser.com](https://aeriumbrowser.com) and on Google Play. We don't run ads and have no official accounts on any social networks. Posts elsewhere come from users, not from us. Download Aerium only from these sources.
 
 ## License
 
