@@ -208,7 +208,7 @@ jobs:
           target="$SHA"
           head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           same=$(gh api "repos/$GITHUB_REPOSITORY/compare/$SHA...$head" --jq '.status == "ahead"
-            and (.files | length < 300 and all(.[]; (.previous_filename // .filename), .filename | startswith(".github/")))') || same=false
+            and (.files | length < 300 and all(.[]; (.previous_filename // .filename), .filename | test("^(\\.github/|badges/|donate/|screenshots/|tools/badges\\.py$|[^/]+\\.md$)")))') || same=false
           [ "$same" = true ] && target="$head"
           echo "target=$target" >> "$GITHUB_OUTPUT"
           echo "$target"
