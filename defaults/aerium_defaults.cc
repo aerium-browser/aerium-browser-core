@@ -80,7 +80,6 @@ constexpr const char* kFeaturesOn[] = {
     "LocalNetworkAccessChecksWebSockets",
     "LocalNetworkAccessChecksWebTransport",
     "OmniboxSiteSearch",
-    "OriginKeyedProcessesByDefault",
     "PartitionConnectionsByNetworkIsolationKey",
     "SitePerProcess",
     "SplitCacheByIncludeCredentials",
@@ -92,13 +91,17 @@ constexpr const char* kFeaturesOn[] = {
     "UniversalOptOutSettings",
 };
 
-constexpr base::ByteSize kStrictIsolationMemory = base::MiB(3200);
+constexpr base::ByteSize kSiteIsolationMemory = base::MiB(3200);
 
-constexpr const char* kFeaturesOnStrictIsolation[] = {
+constexpr base::ByteSize kHighMemory = base::MiB(6656);
+
+constexpr const char* kFeaturesOnOriginIsolation[] = {
+    "OriginKeyedProcessesByDefault",
     "StrictOriginIsolation",
 };
 
 constexpr const char* kFeaturesOnTuning[] = {
+    "AndroidSwapPressureTabDiscard",
     "DrawQuadSplitLimit:num_of_splits/8",
     "EnableADPFSeparateRendererMainSession",
     "EnableADPFWorkloadReset",
@@ -116,9 +119,17 @@ constexpr const char* kFeaturesOnTuning[] = {
     "V8MaxValidPolymorphicMapCount",
 };
 
-constexpr base::ByteSize kHighMemory = base::MiB(6656);
+constexpr const char* kFeaturesOnSpareProcess[] = {
+    "OverrideAndroidOmniboxSpareRendererDelay:omnibox_spare_renderer_delay_ms/500",
+    "SpareRendererProcessPriority:lowest-ranking/true/remove-binding-no-timeout/true",
+};
+
+constexpr const char* kFeaturesOnMediumMemory[] = {
+    "AndroidWarmUpSpareRendererWithTimeout:kill_when_backgrounded/true/only_for_navigation/true/spare_renderer_timeout_seconds/60",
+};
 
 constexpr const char* kFeaturesOnHighMemory[] = {
+    "AndroidWarmUpSpareRendererWithTimeout:kill_when_backgrounded/true/only_for_navigation/true/spare_renderer_timeout_seconds/-1",
     "BlinkUseLargeEmptySlotSpanRingForBufferRoot",
     "PartitionAllocAdjustSizeWhenInForeground",
     "PartitionAllocLargeEmptySlotSpanRing",
@@ -196,16 +207,23 @@ void ApplyFeatureDefaults(base::CommandLine* command_line) {
   CollectNames(disabled, &taken);
   std::vector<std::string> on(std::begin(kFeaturesOn), std::end(kFeaturesOn));
   const base::ByteSize memory = base::SysInfo::AmountOfTotalPhysicalMemory();
-  if (memory > kStrictIsolationMemory) {
-    on.insert(on.end(), std::begin(kFeaturesOnStrictIsolation),
-              std::end(kFeaturesOnStrictIsolation));
+  if (memory >= kHighMemory) {
+    on.insert(on.end(), std::begin(kFeaturesOnOriginIsolation),
+              std::end(kFeaturesOnOriginIsolation));
   }
   if (!StartupKeepsFailing()) {
     on.insert(on.end(), std::begin(kFeaturesOnTuning),
               std::end(kFeaturesOnTuning));
-    if (memory >= kHighMemory) {
-      on.insert(on.end(), std::begin(kFeaturesOnHighMemory),
-                std::end(kFeaturesOnHighMemory));
+    if (memory > kSiteIsolationMemory) {
+      on.insert(on.end(), std::begin(kFeaturesOnSpareProcess),
+                std::end(kFeaturesOnSpareProcess));
+      if (memory >= kHighMemory) {
+        on.insert(on.end(), std::begin(kFeaturesOnHighMemory),
+                  std::end(kFeaturesOnHighMemory));
+      } else {
+        on.insert(on.end(), std::begin(kFeaturesOnMediumMemory),
+                  std::end(kFeaturesOnMediumMemory));
+      }
     }
   }
   std::vector<std::string> off(std::begin(kFeaturesOff),
