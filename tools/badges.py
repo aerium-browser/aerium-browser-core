@@ -121,7 +121,7 @@ def short(n):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=os.path.join(HERE, "..", "badges"))
-    parser.add_argument("--downloads", default="20k+")
+    parser.add_argument("--downloads", default="25k+")
     parser.add_argument("--version")
     parser.add_argument("--chromium")
     parser.add_argument("--stars")

@@ -40,7 +40,7 @@ Aerium is built straight from Chromium's own source, not on top of Vanadium, ano
 
 ## Aerium Vault
 
-A free password manager from the same team. It keeps your passwords, passkeys and two-factor codes on your own devices, with no account. It's out for Windows, and the Android app and the browser extension are on their way. Vault Sync, $5 for one year, is an optional add-on that keeps your devices in step. See [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com).
+A free password manager from the same team. It keeps your passwords, passkeys and two-factor codes on your own devices, with no account. It's out for Windows, and the Android app and the browser extension are on their way. Vault Sync, an optional add-on that keeps your devices in step, is coming soon: $5 for one year, with no auto-renewal. See [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com).
 
 ## Compared with other browsers
 
