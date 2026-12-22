@@ -116,7 +116,9 @@ Fork it and run the **Build** workflow, it builds on GitHub runners and resumes 
 
 ## What's next
 
-Aerium already does what we set out to build. From here the work goes into keeping it fast, stable and on the newest Chromium security updates, and into bringing it to more platforms and more people. We don't take feature requests.
+Aerium already does what we set out to build. From here the work goes into keeping it fast, stable and on the newest Chromium security updates, and into bringing it to more platforms. We don't take feature requests.
+
+**Solid, not popular.** We don't run advertising campaigns, and we won't. We aren't trying to make Aerium the most popular browser. We want it to be the most solid one, and that's where all our work goes.
 
 ## Found a bug?
 
