@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fatih-gh <fatih@aeriumbrowser.com>
+Date: Thu, 1 Jan 2026 00:00:00 +0000
+Subject: [PATCH] Hide the developer options
+
+---
+ .../browser/about_settings/AboutChromeSettings.java       | 3 +--
+ .../browser/tracing/settings/DeveloperSettings.java       | 8 +-------
+ 2 files changed, 2 insertions(+), 9 deletions(-)
+
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java
+index 70db74f9c1eaa89beb77cf5e1fa939b674411d14..4a27f5bc591a80db6128f0f3b75ffd6df0345f48 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java
+@@ -57,8 +57,7 @@ public class AboutChromeSettings extends ChromeBaseSettingsFragment
+     private static final String MSG_DEVELOPER_ALREADY_ENABLED =
+             "Developer options are already enabled.";
+ 
+-    private int mDeveloperHitCountdown =
+-            DeveloperSettings.shouldShowDeveloperSettings() ? -1 : TAPS_FOR_DEVELOPER_SETTINGS;
++    private int mDeveloperHitCountdown;
+     private @Nullable Toast mToast;
+     private final SettableMonotonicObservableSupplier<String> mPageTitle =
+             ObservableSuppliers.createMonotonic();
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java
+index fc8ecbcf1ce8dccc34240dfbcaef1eef158eff41..27661065c726b45b3276410d0d3a1e7c91740f19 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java
+@@ -13,8 +13,6 @@ import org.chromium.base.TriStateUtils;
+ import org.chromium.base.supplier.MonotonicObservableSupplier;
+ import org.chromium.base.supplier.NonNullObservableSupplier;
+ import org.chromium.base.supplier.ObservableSuppliers;
+-import org.chromium.base.version_info.Channel;
+-import org.chromium.base.version_info.VersionConstants;
+ import org.chromium.base.version_info.VersionInfo;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
+@@ -41,13 +39,9 @@ public class DeveloperSettings extends ChromeBaseSettingsFragment
+     private static @TriState int sIsEnabledForTests;
+ 
+     public static boolean shouldShowDeveloperSettings() {
+-        // Always enabled on canary, dev and local builds, otherwise can be enabled by tapping the
+-        // Chrome version in Settings>About multiple times.
+         if (sIsEnabledForTests != TriState.NOT_SET) return sIsEnabledForTests == TriState.TRUE;
+ 
+-        if (VersionConstants.CHANNEL <= Channel.DEV) return true;
+-        return ChromeSharedPreferences.getInstance()
+-                .readBoolean(ChromePreferenceKeys.SETTINGS_DEVELOPER_ENABLED, false);
++        return false;
+     }
+ 
+     public static void setDeveloperSettingsEnabled() {
