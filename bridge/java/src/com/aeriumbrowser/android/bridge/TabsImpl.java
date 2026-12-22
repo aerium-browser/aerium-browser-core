@@ -13,6 +13,8 @@ import android.provider.Browser;
 import androidx.annotation.Nullable;
 
 import com.aeriumbrowser.android.api.OpenMode;
+import com.aeriumbrowser.android.api.SavedTab;
+import com.aeriumbrowser.android.api.SavedTabGroup;
 import com.aeriumbrowser.android.api.Subscription;
 import com.aeriumbrowser.android.api.TabInfo;
 import com.aeriumbrowser.android.api.TabsApi;
@@ -30,18 +32,24 @@ import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tab.TabSelectionType;
 import org.chromium.chrome.browser.tab.TabUtils;
 import org.chromium.chrome.browser.tabmodel.TabClosureParams;
+import org.chromium.chrome.browser.tabmodel.TabGroupMergeNotificationType;
 import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tabmodel.TabModelObserver;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.tabmodel.TabModelSelectorTabObserver;
 import org.chromium.chrome.browser.tabmodel.TabModelUtils;
 import org.chromium.chrome.browser.tabwindow.TabWindowManager;
+import org.chromium.components.tab_groups.TabGroupColorId;
+import org.chromium.components.tab_groups.TabGroupId;
 import org.chromium.content_public.browser.LoadUrlParams;
 import org.chromium.content_public.browser.NavigationHandle;
 import org.chromium.url.GURL;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 final class TabsImpl implements TabsApi {
     @Override
@@ -124,6 +132,92 @@ final class TabsImpl implements TabsApi {
         } catch (RuntimeException e) {
             return;
         }
+    }
+
+    @Override
+    public List<SavedTab> save() {
+        List<SavedTab> tabs = new ArrayList<>();
+        for (TabModelSelector selector :
+                TabWindowManagerSingleton.getInstance().getAllTabModelSelectors()) {
+            TabModel model = selector.getModel(false);
+            Map<TabGroupId, SavedTabGroup> groups = new HashMap<>();
+            for (Tab tab : model) {
+                TabGroupId id = tab.getTabGroupId();
+                SavedTabGroup group = id == null ? null : groups.get(id);
+                if (id != null && group == null) {
+                    String title = model.getTabGroupTitle(id);
+                    group =
+                            new SavedTabGroup(
+                                    title == null ? "" : title,
+                                    model.getTabGroupColorWithFallback(id),
+                                    model.getTabGroupCollapsed(id));
+                    groups.put(id, group);
+                }
+                String title = tab.getTitle();
+                tabs.add(
+                        new SavedTab(
+                                tab.getUrl().getSpec(),
+                                title == null ? "" : title,
+                                tab.getIsPinned(),
+                                group));
+            }
+        }
+        return tabs;
+    }
+
+    @Override
+    public boolean restore(List<SavedTab> tabs) {
+        TabModelSelector selector = selector();
+        if (selector == null || !selector.isTabStateInitialized()) return false;
+        TabModel model = selector.getModel(false);
+        List<Tab> pinned = new ArrayList<>();
+        List<SavedTabGroup> order = new ArrayList<>();
+        Map<SavedTabGroup, List<Tab>> groups = new IdentityHashMap<>();
+        for (SavedTab saved : tabs) {
+            Tab tab =
+                    selector.getTabCreatorManager()
+                            .getTabCreator(false)
+                            .createNewTab(
+                                    new LoadUrlParams(saved.url),
+                                    saved.title.isEmpty() ? saved.url : saved.title,
+                                    TabLaunchType.FROM_SYNC_BACKGROUND,
+                                    null,
+                                    model.getCount());
+            if (tab == null) continue;
+            if (saved.group != null) {
+                List<Tab> members = groups.get(saved.group);
+                if (members == null) {
+                    members = new ArrayList<>();
+                    groups.put(saved.group, members);
+                    order.add(saved.group);
+                }
+                members.add(tab);
+            } else if (saved.pinned) {
+                pinned.add(tab);
+            }
+        }
+        for (SavedTabGroup group : order) {
+            List<Tab> members = groups.get(group);
+            if (members != null) group(model, group, members);
+        }
+        for (Tab tab : pinned) model.pinTab(tab.getId(), false);
+        return true;
+    }
+
+    private static void group(TabModel model, SavedTabGroup group, List<Tab> tabs) {
+        Tab first = tabs.get(0);
+        if (tabs.size() == 1) {
+            model.createSingleTabGroup(first);
+        } else {
+            model.mergeListOfTabsToGroup(tabs, first, TabGroupMergeNotificationType.DONT_NOTIFY);
+        }
+        TabGroupId id = first.getTabGroupId();
+        if (id == null) return;
+        if (!group.title.isEmpty()) model.setTabGroupTitle(id, group.title);
+        if (group.color >= 0 && group.color < TabGroupColorId.NUM_ENTRIES) {
+            model.setTabGroupColor(id, group.color);
+        }
+        model.setTabGroupCollapsed(id, group.collapsed);
     }
 
     @Override

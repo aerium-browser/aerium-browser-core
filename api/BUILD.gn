@@ -17,6 +17,8 @@ android_library("api_java") {
     "java/src/com/aeriumbrowser/android/api/NavigationApi.java",
     "java/src/com/aeriumbrowser/android/api/OpenMode.java",
     "java/src/com/aeriumbrowser/android/api/PrefsApi.java",
+    "java/src/com/aeriumbrowser/android/api/SavedTab.java",
+    "java/src/com/aeriumbrowser/android/api/SavedTabGroup.java",
     "java/src/com/aeriumbrowser/android/api/Setting.java",
     "java/src/com/aeriumbrowser/android/api/SettingsApi.java",
     "java/src/com/aeriumbrowser/android/api/SiteUsage.java",

@@ -32,6 +32,10 @@ public interface TabsApi {
 
     void launch(String url);
 
+    List<SavedTab> save();
+
+    boolean restore(List<SavedTab> tabs);
+
     void select(int tabId);
 
     void close(int tabId, boolean remember);
