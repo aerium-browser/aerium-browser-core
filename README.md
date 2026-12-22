@@ -34,19 +34,13 @@ uBlock Origin Lite and Chrome Web Store extensions, on current Chromium.
 
 <br>
 
-## What's changed
-
-Aerium is no longer based on Vanadium or any of its forks. It's now built on pure Chromium, straight from the source, with nothing in between.
-
-The whole interface has been redesigned, and the next release brings a lot of new things: a toolbar you build yourself, desktop style tabs, a home screen widget, search shortcuts, sleeping tabs, a mobile data saver and cookie banners rejected for you. Until the redesign is stable, new releases take a bit longer while we fix bugs and polish everything. Thanks for your patience.
-
 ## Why Aerium
 
-Aerium is built straight from Chromium's own source, not on top of another browser or fork. Nothing sits in between, so when a new Chromium version comes out, Aerium moves to it right away instead of waiting for another project to catch up first. That keeps Aerium on the same Chromium version as Chrome itself.
+Aerium is built straight from Chromium's own source, not on top of Vanadium, another browser or a fork. Nothing sits in between, so when a new Chromium version comes out, Aerium moves to it right away instead of waiting for another project to catch up first. That keeps Aerium on the same Chromium version as Chrome itself.
 
 ## Aerium Vault
 
-A password manager from the same team is coming soon. It keeps your passwords, passkeys and two-factor codes on your own devices, works in Aerium as an extension and on Android as an app, and syncs between them without an account. It will be a one-time $5 purchase, and every copy helps keep Aerium free. See [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com).
+A free password manager from the same team. It keeps your passwords, passkeys and two-factor codes on your own devices, with no account. It's out for Windows, and the Android app and the browser extension are on their way. Vault Sync, $5 for one year, is an optional add-on that keeps your devices in step. See [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com).
 
 ## Compared with other browsers
 
