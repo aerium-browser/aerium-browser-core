@@ -129,12 +129,14 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)
           apk="release/aerium-$VERSION-arm64-v8a.apk"
           signer=$("${tools}apksigner" verify --print-certs --min-sdk-version 28 "$apk" \
-            | sed -n 's/^Signer.* certificate SHA-256 digest: //p' | sort -u)
+            | grep -v '^Source Stamp' \
+            | sed -n 's/^.*Signer.* certificate SHA-256 digest: //p' | sort -u)
           echo "$signer"
           while read -r one; do
             case "$one" in
               fc200d571c5912e38d02a2cb8221f32cf47934202e612dca76b51e073cfb274b) ;;
               bded2812df1d3154c01ae71389d452d921000200d466c1904d9adfa845685dd4) ;;
+              df97b4422a8e3bd488ba31c3294a2591ba74bc1fdfcb34d0ac03b88156693a4d) ;;
               *) echo "Unexpected signing certificate"; exit 1 ;;
             esac
           done <<<"$signer"
