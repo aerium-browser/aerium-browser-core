@@ -202,8 +202,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.files.outputs.version }}
           BUILD: ${{ steps.run.outputs.number }}
+          SHA: ${{ steps.run.outputs.sha }}
         run: |
           set -euo pipefail
+          target="$SHA"
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          same=$(gh api "repos/$GITHUB_REPOSITORY/compare/$SHA...$head" --jq '.status == "ahead"
+            and (.files | length < 300 and all(.[]; (.previous_filename // .filename), .filename | startswith(".github/")))') || same=false
+          [ "$same" = true ] && target="$head"
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "$target"
           tag="v$VERSION"
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" > /dev/null 2>&1; then
             tag="$tag-b$BUILD"
@@ -219,7 +227,7 @@ jobs:
         with:
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
           tag_name: ${{ steps.tag.outputs.tag }}
-          target_commitish: ${{ steps.run.outputs.sha }}
+          target_commitish: ${{ steps.tag.outputs.target }}
           name: Aerium ${{ steps.files.outputs.version }}
           draft: true
           make_latest: 'true'
@@ -234,7 +242,7 @@ jobs:
         with:
           token: ${{ github.token }}
           tag_name: ${{ steps.tag.outputs.tag }}
-          target_commitish: ${{ steps.run.outputs.sha }}
+          target_commitish: ${{ steps.tag.outputs.target }}
           name: Aerium ${{ steps.files.outputs.version }}
           draft: true
           make_latest: 'true'
