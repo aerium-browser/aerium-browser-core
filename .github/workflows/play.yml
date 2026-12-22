@@ -1,0 +1,248 @@
+# Copyright 2026 Aerium Browser
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: Play release
+
+on:
+  workflow_run:
+    workflows: ['Build']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Bundle build run to send to Google Play'
+        type: string
+        required: true
+      track:
+        description: 'Track that gets the draft'
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+        default: internal
+
+permissions:
+  contents: write
+  actions: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion != 'cancelled' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.display_title == 'Bundle build')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Find the bundle
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          title=$(jq -r '.display_title' <<<"$info")
+          if [ "$title" != "Bundle build" ]; then
+            echo "Run $RUN_ID is a $title, nothing to send."
+            exit 1
+          fi
+          found=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name == "aerium-bundle-arm64" and .expired == false) | .id' | head -n 1)
+          if [ -z "$found" ]; then
+            echo "Run $RUN_ID has no saved bundle, nothing to send."
+            [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && exit 1
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "id=$RUN_ID"
+            echo "number=$(jq -r '.run_number' <<<"$info")"
+            echo "sha=$(jq -r '.head_sha' <<<"$info")"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        if: steps.run.outputs.skip != 'true'
+        with:
+          persist-credentials: false
+
+      - name: Download the bundle
+        if: steps.run.outputs.skip != 'true'
+        uses: actions/download-artifact@v5
+        with:
+          name: aerium-bundle-arm64
+          path: sealed
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+
+      - name: Unpack the bundle
+        id: files
+        if: steps.run.outputs.skip != 'true'
+        env:
+          AERIUM_CHECKPOINT_KEY: ${{ secrets.AERIUM_CHECKPOINT_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p bundle release
+          openssl enc -d -aes-256-ctr -pbkdf2 -pass env:AERIUM_CHECKPOINT_KEY -in sealed/bundle.enc \
+            | tar -x -C bundle
+          rm -rf sealed
+          (cd bundle && sha256sum -c SHA256SUMS)
+          version=$(tr -d '[:space:]' < bundle/version.txt)
+          grep -qE '^[0-9]+(\.[0-9]+){3}$' <<<"$version"
+          cp bundle/version.txt release/version.txt
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Send it to Google Play and get the signed APK
+        id: play
+        if: steps.run.outputs.skip != 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          VERSION: ${{ steps.files.outputs.version }}
+          BUILD: ${{ steps.run.outputs.number }}
+          TRACK: ${{ inputs.track || 'internal' }}
+        run: |
+          set -euo pipefail
+          args=()
+          [ -f bundle/mapping.txt ] && args+=(--mapping bundle/mapping.txt)
+          [ -f bundle/symbols.zip ] && args+=(--symbols bundle/symbols.zip)
+          python3 tools/play_release.py --bundle bundle/app.aab "${args[@]}" \
+            --version "$VERSION" --build "$BUILD" --track "$TRACK" \
+            --out "release/aerium-$VERSION-arm64-v8a.apk"
+          rm -rf bundle
+
+      - name: Check the signed APK
+        if: steps.run.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.files.outputs.version }}
+          CODE: ${{ steps.play.outputs.code }}
+        run: |
+          set -euo pipefail
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)
+          apk="release/aerium-$VERSION-arm64-v8a.apk"
+          signer=$("${tools}apksigner" verify --print-certs --min-sdk-version 28 "$apk" \
+            | sed -n 's/^Signer.* certificate SHA-256 digest: //p' | sort -u)
+          echo "$signer"
+          while read -r one; do
+            case "$one" in
+              fc200d571c5912e38d02a2cb8221f32cf47934202e612dca76b51e073cfb274b) ;;
+              bded2812df1d3154c01ae71389d452d921000200d466c1904d9adfa845685dd4) ;;
+              *) echo "Unexpected signing certificate"; exit 1 ;;
+            esac
+          done <<<"$signer"
+          badging=$("${tools}aapt2" dump badging "$apk" | sed -n 1p)
+          grep -qF "name='com.aeriumbrowser.android' versionCode='$CODE' versionName='$VERSION'" <<<"$badging"
+          cd release
+          sha256sum aerium-*.apk | tee SHA256SUMS.txt
+
+      - name: Send the signed APK to Telegram
+        id: telegram
+        if: steps.run.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          AERIUM_KIND: play
+          BUILD_NUMBER: ${{ steps.run.outputs.number }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: bash ./.github/scripts/telegram-beta.sh
+
+      - name: Check that upstream changes were reviewed
+        if: steps.run.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.run.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git fetch -q --depth 1 origin "$SHA"
+          NEW=$(git show "$SHA:chromium.pin" | tr -d '[:space:]')
+          TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null) || TAG=""
+          if [ -z "$TAG" ]; then
+            echo "No published release yet, nothing to compare."
+            exit 0
+          fi
+          git fetch -q --depth 1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          OLD=$(git show "$TAG:chromium.pin" | tr -d '[:space:]')
+          if [ "$OLD" = "$NEW" ]; then
+            echo "Chromium is still $NEW, as in $TAG."
+            exit 0
+          fi
+          if ! python3 tools/leftovers.py --from "$OLD" --to "$NEW" --markdown leftovers.md; then
+            {
+              echo "### Upstream changes to review before publishing"
+              echo
+              cat leftovers.md
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Chromium $OLD to $NEW has unreviewed Google leftovers, see the summary."
+            exit 1
+          fi
+
+      - name: Record build provenance
+        if: steps.run.outputs.skip != 'true'
+        uses: actions/attest-build-provenance@v2
+        continue-on-error: true
+        with:
+          subject-path: release/aerium-*.apk
+
+      - name: Pick the release tag
+        id: tag
+        if: steps.run.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.files.outputs.version }}
+          BUILD: ${{ steps.run.outputs.number }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" > /dev/null 2>&1; then
+            tag="$tag-b$BUILD"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "$tag"
+
+      - name: Draft the release
+        id: release
+        if: steps.run.outputs.skip != 'true'
+        continue-on-error: true
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+          tag_name: ${{ steps.tag.outputs.tag }}
+          target_commitish: ${{ steps.run.outputs.sha }}
+          name: Aerium ${{ steps.files.outputs.version }}
+          draft: true
+          make_latest: 'true'
+          fail_on_unmatched_files: true
+          files: |
+            release/aerium-*.apk
+            release/SHA256SUMS.txt
+
+      - name: Draft the release with the workflow token
+        if: steps.run.outputs.skip != 'true' && steps.release.outcome == 'failure'
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ github.token }}
+          tag_name: ${{ steps.tag.outputs.tag }}
+          target_commitish: ${{ steps.run.outputs.sha }}
+          name: Aerium ${{ steps.files.outputs.version }}
+          draft: true
+          make_latest: 'true'
+          fail_on_unmatched_files: true
+          files: |
+            release/aerium-*.apk
+            release/SHA256SUMS.txt
+
+      - name: Report a failed Telegram message
+        if: steps.telegram.outcome == 'failure'
+        run: |
+          echo "The signed APK did not reach Telegram."
+          exit 1

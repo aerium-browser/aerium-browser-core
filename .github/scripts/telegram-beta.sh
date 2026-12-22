@@ -11,6 +11,8 @@ apk=$(find "$GITHUB_WORKSPACE/release" -maxdepth 1 \( -name 'aerium-*.apk' -o -n
 [ -n "$apk" ] || { echo "Nothing to send"; exit 1; }
 label=beta
 [ "${AERIUM_KIND:-}" = bundle ] && label="app bundle"
+[ "${AERIUM_KIND:-}" = play ] && label="signed by Google Play"
+number=${BUILD_NUMBER:-$GITHUB_RUN_NUMBER}
 version=$(tr -d '[:space:]' < "$GITHUB_WORKSPACE/release/version.txt" 2>/dev/null || echo "")
 sum=$(sha256sum "$apk" | cut -c1-16)
 
@@ -90,7 +92,7 @@ send() {
 }
 
 ok=0
-if send "$apk" "Aerium $version $label, build $GITHUB_RUN_NUMBER
+if send "$apk" "Aerium $version $label, build $number
 sha256 $sum"; then
   ok=1
 fi
@@ -100,12 +102,12 @@ if [ "$ok" = 1 ] && [ "${AERIUM_KIND:-}" = bundle ]; then
     sleep 20
     mapping_txt="${apk%.*}-mapping.txt"
     cp "$apk.mapping" "$mapping_txt"
-    send "$mapping_txt" "Deobfuscation file for Play Console, build $GITHUB_RUN_NUMBER" || true
+    send "$mapping_txt" "Deobfuscation file for Play Console, build $number" || true
   fi
   symbols=$(find "$GITHUB_WORKSPACE/release" -maxdepth 1 -name 'aerium-*-native-debug-symbols.zip' | head -n1)
   if [ -n "$symbols" ]; then
     sleep 20
-    send "$symbols" "Native debug symbols for Play Console, build $GITHUB_RUN_NUMBER" || true
+    send "$symbols" "Native debug symbols for Play Console, build $number" || true
   fi
 fi
 

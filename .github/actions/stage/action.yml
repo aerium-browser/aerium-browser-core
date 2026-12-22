@@ -438,6 +438,37 @@ runs:
         retention-days: 10
         overwrite: true
 
+    - name: Seal the bundle
+      id: seal
+      continue-on-error: true
+      if: inputs.finished != 'true' && steps.pack.outputs.packed == 'finished' && env.AERIUM_FLAVOR == 'full' && env.AERIUM_KIND == 'bundle' && inputs.arch == 'arm64'
+      shell: bash
+      run: |
+        set -euo pipefail
+        [ -n "${AERIUM_CHECKPOINT_KEY:-}" ] || { echo "AERIUM_CHECKPOINT_KEY is not set"; exit 1; }
+        cd "$GITHUB_WORKSPACE"
+        mkdir -p bundle sealed
+        aab=$(find release -maxdepth 1 -name 'aerium-*.aab' | head -n 1)
+        ln "$aab" bundle/app.aab
+        [ -f "$aab.mapping" ] && ln "$aab.mapping" bundle/mapping.txt
+        symbols=$(find release -maxdepth 1 -name 'aerium-*-native-debug-symbols.zip' | head -n 1)
+        [ -n "$symbols" ] && ln "$symbols" bundle/symbols.zip
+        cp release/version.txt bundle/version.txt
+        (cd bundle && sha256sum -- * > ../bundle.sums && mv ../bundle.sums SHA256SUMS)
+        tar -c -C bundle . | openssl enc -aes-256-ctr -pbkdf2 -salt -pass env:AERIUM_CHECKPOINT_KEY -out sealed/bundle.enc
+        rm -rf bundle
+        ls -la sealed
+
+    - name: Upload the sealed bundle
+      if: steps.seal.outcome == 'success'
+      uses: actions/upload-artifact@v7
+      with:
+        name: aerium-bundle-arm64
+        path: ${{ github.workspace }}/sealed/
+        retention-days: 10
+        compression-level: 0
+        overwrite: true
+
     - name: Send the beta to Telegram
       if: inputs.finished != 'true' && steps.pack.outputs.packed == 'finished' && env.AERIUM_FLAVOR == 'full' && env.AERIUM_KIND != 'release'
       shell: bash
