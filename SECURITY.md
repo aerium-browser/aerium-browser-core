@@ -33,16 +33,18 @@ Only the latest release gets fixes. Aerium follows Chromium's stable channel, so
 
 ## Checking a download
 
-The APKs on the releases page are the ones Google Play delivers, and they are all signed with the same certificate. Its SHA-256 fingerprint is:
+The APKs on the releases page are the ones Google Play delivers, and they are all signed the same way. The SHA-256 fingerprint of the signing certificate depends on the Android version.
 
-```
-FC:20:0D:57:1C:59:12:E3:8D:02:A2:CB:82:21:F3:2C:F4:79:34:20:2E:61:2D:CA:76:B5:1E:07:3C:FB:27:4B
-```
-
-On Android 12 and older:
+On Android 16 and older:
 
 ```
 BD:ED:28:12:DF:1D:31:54:C0:1A:E7:13:89:D4:52:D9:21:00:02:00:D4:66:C1:90:4D:9A:DF:A8:45:68:5D:D4
+```
+
+On Android 17 and newer:
+
+```
+FC:20:0D:57:1C:59:12:E3:8D:02:A2:CB:82:21:F3:2C:F4:79:34:20:2E:61:2D:CA:76:B5:1E:07:3C:FB:27:4B
 ```
 
 [AppVerifier](https://github.com/soupslurpr/AppVerifier) checks it for you, or run `apksigner verify --print-certs` on the file. If an APK calls itself Aerium and shows a different fingerprint, don't install it, and please tell us where you found it.
