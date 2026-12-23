@@ -17,7 +17,7 @@ uBlock Origin Lite and Chrome Web Store extensions, on current Chromium.
 <a href="https://aeriumbrowser.com/virustotal/"><img src="https://raw.githubusercontent.com/aerium-browser/aerium-browser-core/badges/virustotal.svg" height="22" alt="VirusTotal"></a>
 
 <a href="https://play.google.com/store/apps/details?id=com.aeriumbrowser.android"><img src="badges/google-play.png" height="56" alt="Get it on Google Play"></a>&nbsp;
-<a href="https://github.com/aerium-browser/aerium-browser-core/releases/latest"><img src="badges/download-apk.svg" height="56" alt="Download the APK"></a>&nbsp;
+<a href="https://dl.aeriumbrowser.com/aerium/latest.apk"><img src="badges/download-apk.svg" height="56" alt="Download the APK"></a>&nbsp;
 <a href="https://aeriumbrowser.com"><img src="badges/website.svg" height="56" alt="Visit the website"></a>
 
 <a href="https://alternativeto.net/software/aerium-browser/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" height="48" alt="Aerium on AlternativeTo"></a>&nbsp;
@@ -74,9 +74,9 @@ Vault is closed source, which keeps it secure and stops copycats and modified ve
 
 Aerium is available on [Google Play](https://play.google.com/store/apps/details?id=com.aeriumbrowser.android). Updates arrive automatically through the Play Store.
 
-### GitHub releases
+### APK
 
-The APKs on the [releases page](https://github.com/aerium-browser/aerium-browser-core/releases) are the same ones Google Play delivers, so the two can update each other. New versions reach Google Play first.
+[Download the latest APK](https://dl.aeriumbrowser.com/aerium/latest.apk), or pick one from the [releases page](https://github.com/aerium-browser/aerium-browser-core/releases). They are the same ones Google Play delivers, so the two can update each other. New versions reach Google Play first.
 
 Check the signing certificate's SHA-256 fingerprint, for example with [AppVerifier](https://github.com/soupslurpr/AppVerifier):
 
