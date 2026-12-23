@@ -39,7 +39,7 @@ Aerium is built straight from Chromium's own source, not on top of Vanadium, ano
 
 ## Aerium Vault
 
-A free password manager from the same team. It keeps your passwords, passkeys and two-factor codes on your own devices, with no account. Get it for Android, Windows, Linux, macOS and your browser at [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com). Vault Sync, an optional add-on that keeps your devices in step, goes on sale soon: $5 for one year, with no auto-renewal.
+A free password manager from the same team. It keeps your passwords, passkeys and two-factor codes on your own devices, with no account. Get it for Android, Windows, Linux, macOS and your browser at [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com). Vault Sync, an optional add-on that keeps your devices in step, costs [$5 for one year](https://vault.aeriumbrowser.com/sync/), with no auto-renewal.
 
 Vault uses quantum-safe encryption, with the latest quantum encryption updates applied as of December 2026. The app never connects to the internet, on your phone or your computer. The Android app doesn't even declare the internet permission in its manifest, and neither does the Mac app in its entitlements. The Linux app locks itself out of the network, and the Windows app has no code for connecting. Only Vault Sync, a separate app, goes online, and it connects to four places only: your own devices on your local Wi-Fi, your own server if you set one up, vault.aeriumbrowser.com to check the license and dl.aeriumbrowser.com to keep both apps up to date.
 
