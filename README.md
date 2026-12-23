@@ -126,6 +126,8 @@ Fork it and run the **Build** workflow, it builds on GitHub runners and resumes 
 
 Aerium already does what we set out to build. From here the work goes into keeping it fast, stable and on the newest Chromium security updates, and into bringing it to more platforms. We don't take feature requests.
 
+**Why no feature requests?** Chromium isn't just an ordinary app. It's closer to an operating system: millions of lines of code that run whatever a website sends to your phone. New security holes are found all the time, so it needs security updates very often, and those have to reach you quickly. Every extra feature has to be carried over, tested and repaired with each of those updates, which slows them down. Keeping Aerium focused is what keeps it up to date.
+
 **Solid, not popular.** We don't run advertising campaigns, and we won't. We aren't trying to make Aerium the most popular browser. We want it to be the most solid one, and that's where all our work goes.
 
 ## Found a bug?
