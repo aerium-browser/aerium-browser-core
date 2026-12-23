@@ -20,8 +20,7 @@ uBlock Origin Lite and Chrome Web Store extensions, on current Chromium.
 <a href="https://dl.aeriumbrowser.com/aerium/latest.apk"><img src="badges/download-apk.svg" height="56" alt="Download the APK"></a>&nbsp;
 <a href="https://aeriumbrowser.com"><img src="badges/website.svg" height="56" alt="Visit the website"></a>
 
-<a href="https://alternativeto.net/software/aerium-browser/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" height="48" alt="Aerium on AlternativeTo"></a>&nbsp;
-<a href="https://www.androidauthority.com/google-chrome-alternatives-android-based-on-chromium-3726016/#:~:text=Honorable%20mentions"><img src="badges/android-authority.svg" height="48" alt="Featured in Android Authority"></a>
+<a href="https://alternativeto.net/software/aerium-browser/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" height="48" alt="Aerium on AlternativeTo"></a>
 
 <br>
 
@@ -42,7 +41,9 @@ Aerium is built straight from Chromium's own source, not on top of Vanadium, ano
 
 A free password manager from the same team. It keeps your passwords, passkeys and two-factor codes on your own devices, with no account. It's coming soon to Android, Windows, Linux, macOS and your browser, together with Vault Sync, an optional add-on that keeps your devices in step: $5 for one year, with no auto-renewal. See [vault.aeriumbrowser.com](https://vault.aeriumbrowser.com).
 
-Vault uses quantum-safe encryption, with the latest quantum encryption updates applied as of December 2026. Its Android app doesn't even declare the internet permission in its manifest, and neither does its Mac app in its entitlements. Only Vault Sync, a separate app, goes online, and it connects to three places only: your own devices on your local Wi-Fi, your own server if you set one up, and vault.aeriumbrowser.com to check the license.
+Vault uses quantum-safe encryption, with the latest quantum encryption updates applied as of December 2026. The app never connects to the internet, on your phone or your computer. The Android app doesn't even declare the internet permission in its manifest, and neither does the Mac app in its entitlements. The Linux app locks itself out of the network, and the Windows app has no code for connecting. Only Vault Sync, a separate app, goes online, and it connects to three places only: your own devices on your local Wi-Fi, your own server if you set one up, and vault.aeriumbrowser.com to check the license.
+
+We don't recommend the password managers built into browsers. They often open together with your computer, so malware that gets in can read every saved password at once. Aerium Vault is more like a closed box: a separate app with its own lock and quantum-safe encryption.
 
 Vault is closed source, which keeps it secure and stops copycats and modified versions. We never recommend installing modified apps, because whoever changes one can easily hide malware in it. Buying Vault Sync helps us protect people's privacy, and it supports the Aerium browser project too.
 
