@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fatih-gh <fatih@aeriumbrowser.com>
+Date: Thu, 1 Jan 2026 00:00:00 +0000
+Subject: [PATCH] Keep windows without tabs from crashing
+
+---
+ chrome/browser/extensions/api/tabs/windows_util.cc          | 4 ++++
+ .../chrome/browser/tabmodel/IncognitoTabModelImpl.java      | 1 +
+ .../ui/browser_window/ChromeAndroidTaskTrackerImpl.java     | 6 +++---
+ 3 files changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/extensions/api/tabs/windows_util.cc b/chrome/browser/extensions/api/tabs/windows_util.cc
+index eace871225552ffd35c2c6ac03cbdb6ba825c1f0..b563e1e40a944cdf97d222e427cab183de7be8e2 100644
+--- a/chrome/browser/extensions/api/tabs/windows_util.cc
++++ b/chrome/browser/extensions/api/tabs/windows_util.cc
+@@ -76,6 +76,10 @@ bool GetControllerFromWindowID(ExtensionFunction* function,
+ bool CanOperateOnWindow(const ExtensionFunction* function,
+                         const extensions::WindowController* controller,
+                         extensions::WindowController::TypeFilter filter) {
++  if (!controller || !function->browser_context()) {
++    return false;
++  }
++
+   if (filter && !controller->MatchesFilter(filter)) {
+     return false;
+   }
+diff --git a/chrome/browser/tabmodel/android/java/src/org/chromium/chrome/browser/tabmodel/IncognitoTabModelImpl.java b/chrome/browser/tabmodel/android/java/src/org/chromium/chrome/browser/tabmodel/IncognitoTabModelImpl.java
+index b226ec406d3cdf2703a83e04b1e550b450e73017..99e4111a9fcda741b411426a49fd97623c7fe006 100644
+--- a/chrome/browser/tabmodel/android/java/src/org/chromium/chrome/browser/tabmodel/IncognitoTabModelImpl.java
++++ b/chrome/browser/tabmodel/android/java/src/org/chromium/chrome/browser/tabmodel/IncognitoTabModelImpl.java
+@@ -161,6 +161,7 @@ class IncognitoTabModelImpl implements IncognitoTabModelInternal {
+         for (IncognitoTabModelObserver observer : mIncognitoObservers) {
+             observer.didBecomeEmpty();
+         }
++        if (mDelegateModel instanceof EmptyTabModel) return;
+ 
+         mDelegateModel
+                 .getCurrentTabSupplier()
+diff --git a/chrome/browser/ui/browser_window/internal/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskTrackerImpl.java b/chrome/browser/ui/browser_window/internal/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskTrackerImpl.java
+index b7c62da9827a5360133e1ff4b87317be3c38cd8f..3a39cb39b236d6b0d925d6ced8869c476b81ab25 100644
+--- a/chrome/browser/ui/browser_window/internal/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskTrackerImpl.java
++++ b/chrome/browser/ui/browser_window/internal/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskTrackerImpl.java
+@@ -94,9 +94,9 @@ final class ChromeAndroidTaskTrackerImpl implements ChromeAndroidTaskTracker {
+             return existingTask;
+         }
+ 
+-        if (pendingId != null) {
+-            ChromeAndroidTaskImpl pendingTask = mPendingTasks.remove(pendingId);
+-            assert pendingTask != null : "Invalid pendingId provided.";
++        ChromeAndroidTaskImpl pendingTask =
++                pendingId == null ? null : mPendingTasks.remove(pendingId);
++        if (pendingTask != null) {
+             pendingTask.addActivityScopedObjects(activityScopedObjects);
+             mTasks.put(taskId, pendingTask);
+             for (var observer : mObservers) {
