@@ -1,0 +1,3 @@
+This update brings the latest security fixes, stronger privacy, smoother performance on phones and tablets, and many fixes and improvements based on your feedback. Built on Chromium @MAJOR@.
+
+Thank you to everyone who sent reports and ideas. Please keep them coming through the feedback link on our Play page.

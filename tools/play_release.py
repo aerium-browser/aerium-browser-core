@@ -226,6 +226,17 @@ def commit(play, edit):
                           '&changesNotSentForReview=true', tries=1)
 
 
+def notes(args):
+    if not args.notes:
+        return ''
+    with open(args.notes, encoding='utf-8') as file:
+        text = file.read().strip().replace('@MAJOR@', args.version.split('.')[0])
+    if len(text) > 500:
+        print('::warning::The release notes are longer than 500 characters, so they were left out.')
+        return ''
+    return text
+
+
 def draft(play, edit, args, code):
     track = play.call('GET', f'edits/{edit}/tracks/{args.track}')
     releases = track.get('releases') or []
@@ -235,8 +246,18 @@ def draft(play, edit, args, code):
             print(f'The {args.track} track already has a draft made by hand, so it stays as it is.')
             return
     kept = [release for release in releases if release.get('status') != 'draft']
-    kept.append({'name': f'{args.version} build {args.build}', 'status': 'draft', 'versionCodes': [str(code)]})
-    play.call('PUT', f'edits/{edit}/tracks/{args.track}', {'track': args.track, 'releases': kept})
+    fresh = {'name': f'{args.version} build {args.build}', 'status': 'draft', 'versionCodes': [str(code)]}
+    text = notes(args)
+    if text:
+        fresh['releaseNotes'] = [{'language': 'en-US', 'text': text}]
+    kept.append(fresh)
+    try:
+        play.call('PUT', f'edits/{edit}/tracks/{args.track}', {'track': args.track, 'releases': kept})
+    except PlayError as error:
+        if not fresh.pop('releaseNotes', None):
+            raise
+        print(f'::warning::The release notes were not accepted. {error}')
+        play.call('PUT', f'edits/{edit}/tracks/{args.track}', {'track': args.track, 'releases': kept})
     print(f'Added a draft to the {args.track} track.')
 
 
@@ -325,6 +346,7 @@ def main():
     parser.add_argument('--bundle', required=True)
     parser.add_argument('--mapping')
     parser.add_argument('--symbols')
+    parser.add_argument('--notes')
     parser.add_argument('--version', required=True)
     parser.add_argument('--build', required=True)
     parser.add_argument('--track', default='internal')

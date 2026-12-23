@@ -116,6 +116,7 @@ jobs:
           [ -f bundle/symbols.zip ] && args+=(--symbols bundle/symbols.zip)
           python3 tools/play_release.py --bundle bundle/app.aab "${args[@]}" \
             --version "$VERSION" --build "$BUILD" --track "$TRACK" \
+            --notes .github/notes/play.txt \
             --out "release/aerium-$VERSION-arm64-v8a.apk"
           rm -rf bundle
 
@@ -219,6 +220,17 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "$tag"
 
+      - name: Write the release notes
+        if: steps.run.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.files.outputs.version }}
+        run: |
+          set -euo pipefail
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null \
+            | grep -oE '[0-9]+(\.[0-9]+){3}' | head -n 1) || previous="the last version"
+          sed -e "s/@VERSION@/$VERSION/g" -e "s/@PREVIOUS@/$previous/g" .github/notes/github.md | tee release/notes.md
+
       - name: Draft the release
         id: release
         if: steps.run.outputs.skip != 'true'
@@ -229,6 +241,7 @@ jobs:
           tag_name: ${{ steps.tag.outputs.tag }}
           target_commitish: ${{ steps.tag.outputs.target }}
           name: Aerium ${{ steps.files.outputs.version }}
+          body_path: release/notes.md
           draft: true
           make_latest: 'true'
           fail_on_unmatched_files: true
@@ -244,6 +257,7 @@ jobs:
           tag_name: ${{ steps.tag.outputs.tag }}
           target_commitish: ${{ steps.tag.outputs.target }}
           name: Aerium ${{ steps.files.outputs.version }}
+          body_path: release/notes.md
           draft: true
           make_latest: 'true'
           fail_on_unmatched_files: true
