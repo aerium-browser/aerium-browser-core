@@ -9,10 +9,10 @@ Subject: [PATCH] Delete tabs when only closed windows remain
  2 files changed, 22 insertions(+), 1 deletion(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index f1bc314317a8ae44bfac687611ab1d5400c0f976..3199112aafd254f302423b4428c3334fee1affd0 100644
+index 2c4d46984330a389ae0c5d36fe23064678009ff6..b903798e0f04c2539a2e9260f0900e5512200726 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -6179,6 +6179,10 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -6184,6 +6184,10 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
          return mMultiInstanceManager;
      }
  

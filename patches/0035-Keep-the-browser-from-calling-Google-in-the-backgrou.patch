@@ -9,10 +9,10 @@ Subject: [PATCH] Keep the browser from calling Google in the background
  2 files changed, 82 insertions(+), 3 deletions(-)
 
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 9bf9d5297157a811d2017119d00dc119a33e4b60..f3ca00ef9ca6f7d4e819e00be8cd1d9687c39f64 100644
+index a9ea65b8502ea63ee34c375fb21bf88639466fc7..6ee44066f9c9a91ccfceb94f62fb689fb704b3c7 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -10248,9 +10248,7 @@ ChromeContentBrowserClient::GetOverrideValueForStaticStorageQuota(
+@@ -10254,9 +10254,7 @@ ChromeContentBrowserClient::GetOverrideValueForStaticStorageQuota(
  }
  
  std::string ChromeContentBrowserClient::GetDnsTxtResolverUrlPrefix() {

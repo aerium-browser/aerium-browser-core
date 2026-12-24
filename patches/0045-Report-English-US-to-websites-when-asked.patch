@@ -52,10 +52,10 @@ index a26b270c4b74dbf2c44a7f1179192c3a799f2951..4d2adcb11ce485995158df39e8588dee
    prefs->plugin_fullscreen_allowed =
        pref_service->GetBoolean(prefs::kFullscreenAllowed);
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
-index 6ed1f585772764c69e69ba8bd5bba8efe1dbec9e..767b6c0ac0e32a956aa0bf361ce8f2c175b28d15 100644
+index 88eb6309537cb33246ff43d6e6b20ebfb690f4d5..4a7c06785c49805eed8635d93f82fb1c289225a9 100644
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -3865,7 +3865,11 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+@@ -3874,7 +3874,11 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
    // Pass on the browser locale.
    const base::i18n::LanguageTag locale =
        GetContentClient()->browser()->GetApplicationLocale();

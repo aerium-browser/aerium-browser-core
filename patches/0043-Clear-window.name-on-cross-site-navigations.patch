@@ -8,10 +8,10 @@ Subject: [PATCH] Clear window.name on cross-site navigations
  1 file changed, 11 insertions(+), 2 deletions(-)
 
 diff --git a/content/browser/renderer_host/render_frame_host_manager.cc b/content/browser/renderer_host/render_frame_host_manager.cc
-index 5d4b9305128d3c741f9fe53b9fe43ad740318635..8c56bc89d6fea86ea09bb76342bd74d71814c3f5 100644
+index 6e7bb2a51152db08343f78d7b84403f7b7e1445c..54a17b47a4dc8acc01050f5aaddf82379da2a4bb 100644
 --- a/content/browser/renderer_host/render_frame_host_manager.cc
 +++ b/content/browser/renderer_host/render_frame_host_manager.cc
-@@ -2959,9 +2959,17 @@ RenderFrameHostManager::ShouldProactivelySwapBrowsingInstance(
+@@ -2993,9 +2993,17 @@ RenderFrameHostManager::ShouldProactivelySwapBrowsingInstance(
      return BrowsingContextGroupSwap::CreateNoSwap(
          ShouldSwapBrowsingInstance::kNo_ProactiveSwapDisabled);
    }
@@ -30,7 +30,7 @@ index 5d4b9305128d3c741f9fe53b9fe43ad740318635..8c56bc89d6fea86ea09bb76342bd74d7
      return BrowsingContextGroupSwap::CreateNoSwap(
          ShouldSwapBrowsingInstance::kNo_ProactiveSwapDisabled);
    }
-@@ -3062,7 +3070,8 @@ RenderFrameHostManager::ShouldProactivelySwapBrowsingInstance(
+@@ -3096,7 +3104,8 @@ RenderFrameHostManager::ShouldProactivelySwapBrowsingInstance(
                                   .GetBackForwardCache()
                                   .GetFutureBackForwardCacheEligibilityPotential(
                                       render_frame_host_.get());

@@ -9,7 +9,7 @@ Subject: [PATCH] Open external links in Aerogel and close tabs on exit
  2 files changed, 23 insertions(+), 1 deletion(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index 6ac6f52e9adf6919302b6649c9cca8660fbdd7a7..664e2bb13af04ae31a15dffc0d30fb6aa4f4fd4d 100644
+index a66a5f850d1ab3c79344678e87d20b8f6447681a..6578cf0f1daaaf44f9baf55c9d4f94cfaf96f008 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 @@ -53,6 +53,8 @@ import androidx.lifecycle.Lifecycle;
@@ -21,7 +21,7 @@ index 6ac6f52e9adf6919302b6649c9cca8660fbdd7a7..664e2bb13af04ae31a15dffc0d30fb6a
  import org.chromium.base.ActivityState;
  import org.chromium.base.ApkInfo;
  import org.chromium.base.ApplicationStatus;
-@@ -2650,12 +2652,14 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -2655,12 +2657,14 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
              }
  
              boolean noRestoreState =

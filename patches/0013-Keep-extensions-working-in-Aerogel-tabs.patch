@@ -13,7 +13,7 @@ Subject: [PATCH] Keep extensions working in Aerogel tabs
  6 files changed, 30 insertions(+), 12 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index 664e2bb13af04ae31a15dffc0d30fb6aa4f4fd4d..9bc57a3dc0611ff651b72820bbb08e5c7696e843 100644
+index 6578cf0f1daaaf44f9baf55c9d4f94cfaf96f008..ec4feb0a0a9c04e35c1ab3898326e2f9c1134788 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 @@ -1333,15 +1333,17 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt

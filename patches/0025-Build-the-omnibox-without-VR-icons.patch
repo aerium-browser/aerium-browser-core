@@ -9,10 +9,10 @@ Subject: [PATCH] Build the omnibox without VR icons
  2 files changed, 8 insertions(+)
 
 diff --git a/chrome/browser/ui/omnibox/omnibox_edit_model.cc b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-index 83ac1df813e9d7a1dc3f62bde5749d46225d8a09..71d7dd582fb909cc4619887d90415ceaf24cfeb2 100644
+index a5be8186e21b681f9afa83a74b7e42c1fbf021e5..9f8387f2db66883a4ed7d490a9343e141a41dd09 100644
 --- a/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-@@ -2146,11 +2146,15 @@ gfx::Image OmniboxEditModel::GetMatchIcon(const AutocompleteMatch& match,
+@@ -2157,11 +2157,15 @@ gfx::Image OmniboxEditModel::GetMatchIcon(const AutocompleteMatch& match,
      }
    }
  

@@ -42,10 +42,10 @@ Subject: [PATCH] Add noise to canvas readback and layout measurements
  create mode 100644 third_party/blink/renderer/platform/graphics/fingerprint_noise.h
 
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
-index 563fda10f95028a7f7f569f50bd97d3a0c85d15d..6ed1f585772764c69e69ba8bd5bba8efe1dbec9e 100644
+index 525eef4644bbce3bd0dcd6a3dd489de64cd17be0..88eb6309537cb33246ff43d6e6b20ebfb690f4d5 100644
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -33,6 +33,7 @@
+@@ -36,6 +36,7 @@
  #include "base/files/file_util.h"
  #include "base/functional/bind.h"
  #include "base/functional/callback.h"
@@ -53,7 +53,7 @@ index 563fda10f95028a7f7f569f50bd97d3a0c85d15d..6ed1f585772764c69e69ba8bd5bba8ef
  #include "base/i18n/language_tag.h"
  #include "base/location.h"
  #include "base/logging.h"
-@@ -3866,6 +3867,14 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+@@ -3875,6 +3876,14 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
        GetContentClient()->browser()->GetApplicationLocale();
    command_line->AppendSwitchASCII(switches::kLang, locale.tag_string());
  
@@ -190,7 +190,7 @@ index 2e293d4b493fe17f209fedb6b6133bfb68889b15..6ed140faa703ecbe0540d4e060220b80
  
    FontGlobalContext::Init();
 diff --git a/third_party/blink/renderer/core/execution_context/execution_context.cc b/third_party/blink/renderer/core/execution_context/execution_context.cc
-index d3a879ef41e007d7a3e20ee10c5473d78c0f77d4..4e64fe2894e6703e3ae9cedb5cfb87b301a8586a 100644
+index 0a71b920273c7c1e25fcb8660ba599fbccb798eb..c98a7186174961cda04dc64bf75d359c6813671d 100644
 --- a/third_party/blink/renderer/core/execution_context/execution_context.cc
 +++ b/third_party/blink/renderer/core/execution_context/execution_context.cc
 @@ -52,6 +52,7 @@
@@ -253,10 +253,10 @@ index d3a879ef41e007d7a3e20ee10c5473d78c0f77d4..4e64fe2894e6703e3ae9cedb5cfb87b3
    return security_context_.GetMutableSecurityOrigin();
  }
 diff --git a/third_party/blink/renderer/core/execution_context/execution_context.h b/third_party/blink/renderer/core/execution_context/execution_context.h
-index 1ba794acb6876de866d8a2cb97f0df8d6aff8a61..75825f5cee55324a87df43af5d2778177f71e629 100644
+index 77817d2b07bdce0ca6db1d6a716cdaab78711293..daf144e8aa6bae099032f9a6530ad6128d6fb28a 100644
 --- a/third_party/blink/renderer/core/execution_context/execution_context.h
 +++ b/third_party/blink/renderer/core/execution_context/execution_context.h
-@@ -506,6 +506,9 @@ class CORE_EXPORT ExecutionContext : public Supplementable<ExecutionContext>,
+@@ -511,6 +511,9 @@ class CORE_EXPORT ExecutionContext : public Supplementable<ExecutionContext>,
      canvas_noise_token_ = token;
    }
  
@@ -266,7 +266,7 @@ index 1ba794acb6876de866d8a2cb97f0df8d6aff8a61..75825f5cee55324a87df43af5d277817
    // Returns the policy state for network-efficiency-guardrails in this
    // document.
    virtual std::optional<mojom::blink::PolicyDisposition>
-@@ -589,6 +592,7 @@ class CORE_EXPORT ExecutionContext : public Supplementable<ExecutionContext>,
+@@ -594,6 +597,7 @@ class CORE_EXPORT ExecutionContext : public Supplementable<ExecutionContext>,
    bool require_trusted_types_ = false;
  
    std::optional<NoiseToken> canvas_noise_token_;
@@ -471,7 +471,7 @@ index 4fffb64ab9687d79d0fe5bcd8d089952cd28ebbf..205258dc43cb686596bc9ea228f4af69
    // See crbug.com/542314185 for architectural details.
    void AllowPopupCapabilityDelegation();
 diff --git a/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
-index e1a2649107db26215e1a99a7cfc9eaf386006f55..c6abca25a8f3243ea8e58089220038b3f39bc12a 100644
+index f53e29fe7eb49a2b8e82effd647784fa8c1bbdbc..22e484cd232a63f9a04fd40774637f3a3be4fc0c 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
 @@ -36,6 +36,7 @@
@@ -509,7 +509,7 @@ index e1a2649107db26215e1a99a7cfc9eaf386006f55..c6abca25a8f3243ea8e58089220038b3
  
  void WebGL2RenderingContextBase::RenderbufferStorageHelper(
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-index 77543ffc17ed0f38bc19d21da7b8d68ec68bc1a3..7c76907200f3ebcce22bd8ff17b5ebb0426c0072 100644
+index 974544b566720b42419bfd48c688711527326d87..4189b22076c4ecebb10782ab3d4458dd40faaf74 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 @@ -142,6 +142,7 @@
@@ -520,7 +520,7 @@ index 77543ffc17ed0f38bc19d21da7b8d68ec68bc1a3..7c76907200f3ebcce22bd8ff17b5ebb0
  #include "third_party/blink/renderer/platform/graphics/gpu/canvas_utils.h"
  #include "third_party/blink/renderer/platform/graphics/gpu/image_extractor.h"
  #include "third_party/blink/renderer/platform/graphics/gpu/shared_gpu_context.h"
-@@ -5364,6 +5365,41 @@ WebGLRenderingContextBase::GetPackPixelStoreParams() {
+@@ -5371,6 +5372,41 @@ WebGLRenderingContextBase::GetPackPixelStoreParams() {
    return params;
  }
  
@@ -562,7 +562,7 @@ index 77543ffc17ed0f38bc19d21da7b8d68ec68bc1a3..7c76907200f3ebcce22bd8ff17b5ebb0
  WebGLImageConversion::PixelStoreParams
  WebGLRenderingContextBase::GetUnpackPixelStoreParams(TexImageDimension) {
    WebGLImageConversion::PixelStoreParams params;
-@@ -5491,6 +5527,14 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
+@@ -5498,6 +5534,14 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
      }
      ContextGL()->ReadPixels(x, y, width, height, format, type, data);
    }
@@ -578,10 +578,10 @@ index 77543ffc17ed0f38bc19d21da7b8d68ec68bc1a3..7c76907200f3ebcce22bd8ff17b5ebb0
  
  void WebGLRenderingContextBase::RenderbufferStorageImpl(
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
-index 8b2344f6863871717f7941c0e1f9ab3cea716ff9..1ccb23eab547f5c086c16da8eb0868c190084891 100644
+index 0abd38af9df988cd3151c08a210dee96bed5c046..775ba0fd2d8a2a8244912298501baf4f119a840d 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
-@@ -1397,6 +1397,14 @@ class MODULES_EXPORT WebGLRenderingContextBase
+@@ -1400,6 +1400,14 @@ class MODULES_EXPORT WebGLRenderingContextBase
    }
  
    virtual WebGLImageConversion::PixelStoreParams GetPackPixelStoreParams();
@@ -921,7 +921,7 @@ index e127f45130bb0473f2e0b7a4b6fc0b5e9e3b1975..91fc99e3b0428d5a5640253e47733472
  }
  
 diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/renderer/platform/BUILD.gn
-index f8bd1d8d562de359a7d13a1edb705e155613cd07..f3e12c1815bb66b1e30c5606788b8b41786f85db 100644
+index 5cf7f31f26891eb2225ec6d57247c663edb5ceae..250c5821180a26d80cf65c4098dbbb5eaa25dade 100644
 --- a/third_party/blink/renderer/platform/BUILD.gn
 +++ b/third_party/blink/renderer/platform/BUILD.gn
 @@ -1112,6 +1112,8 @@ component("platform") {
