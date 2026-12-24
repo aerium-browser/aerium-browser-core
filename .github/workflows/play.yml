@@ -250,6 +250,7 @@ jobs:
             release/SHA256SUMS.txt
 
       - name: Draft the release with the workflow token
+        id: again
         if: steps.run.outputs.skip != 'true' && steps.release.outcome == 'failure'
         uses: softprops/action-gh-release@v2
         with:
@@ -264,6 +265,21 @@ jobs:
           files: |
             release/aerium-*.apk
             release/SHA256SUMS.txt
+
+      - name: Check the description of the draft
+        if: steps.run.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          OTHER: ${{ github.token }}
+          ID: ${{ steps.again.outputs.id || steps.release.outputs.id }}
+        run: |
+          for t in "$GH_TOKEN" "$OTHER"; do
+            if [ -n "$(GH_TOKEN="$t" gh api "repos/$GITHUB_REPOSITORY/releases/$ID" --jq '.body // ""')" ]; then
+              exit 0
+            fi
+            GH_TOKEN="$t" gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F body=@release/notes.md --silent || true
+          done
+          test -n "$(gh api "repos/$GITHUB_REPOSITORY/releases/$ID" --jq '.body // ""')"
 
       - name: Report a failed Telegram message
         if: steps.telegram.outcome == 'failure'
