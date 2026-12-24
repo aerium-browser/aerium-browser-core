@@ -4,13 +4,14 @@ Date: Thu, 1 Jan 2026 00:00:00 +0000
 Subject: [PATCH] Keep extensions working in Aerogel tabs
 
 ---
- .../chromium/chrome/browser/ChromeTabbedActivity.java    | 8 +++++---
- .../chrome/browser/incognito/IncognitoUtils.java         | 9 +--------
- chrome/browser/profiles/profile_destroyer.cc             | 5 +++++
- content/browser/web_contents/web_contents_impl.cc        | 9 +++++++++
- content/public/browser/web_contents.h                    | 3 +++
- extensions/browser/process_manager.cc                    | 8 +++++++-
- 6 files changed, 30 insertions(+), 12 deletions(-)
+ .../chrome/browser/ChromeTabbedActivity.java      |  8 +++++---
+ .../chrome/browser/incognito/IncognitoUtils.java  |  9 +--------
+ chrome/browser/profiles/profile_destroyer.cc      |  5 +++++
+ content/browser/web_contents/web_contents_impl.cc |  9 +++++++++
+ content/public/browser/web_contents.h             |  3 +++
+ .../browser/api/web_request/web_request_api.cc    | 15 ++++++++++++++-
+ extensions/browser/process_manager.cc             |  8 +++++++-
+ 7 files changed, 44 insertions(+), 13 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 index 6578cf0f1daaaf44f9baf55c9d4f94cfaf96f008..ec4feb0a0a9c04e35c1ab3898326e2f9c1134788 100644
@@ -121,6 +122,39 @@ index 0c11cde488f5ab7b8a5027f55015ef7de61a75d7..2f8380e942867e2852b1211304f28bf6
    // Returns the WebContents associated with the |frame_tree_node_id|. This may
    // return nullptr if the RenderFrameHost is shutting down.
    CONTENT_EXPORT static WebContents* FromFrameTreeNodeId(
+diff --git a/extensions/browser/api/web_request/web_request_api.cc b/extensions/browser/api/web_request/web_request_api.cc
+index 55ebd64c1f69f590a1b266866bcb22fba1b4a091..cc8a070e650e4dc6f8018e538300db93bf063de7 100644
+--- a/extensions/browser/api/web_request/web_request_api.cc
++++ b/extensions/browser/api/web_request/web_request_api.cc
+@@ -9,6 +9,7 @@
+ #include <algorithm>
+ #include <limits>
+ #include <memory>
++#include <set>
+ #include <utility>
+ #include <vector>
+ 
+@@ -1148,7 +1149,19 @@ bool WebRequestAPI::HasExtraHeadersListenerForTesting() {
+ }
+ 
+ void WebRequestAPI::ResetURLLoaderFactories() {
+-  browser_context_->GetDefaultStoragePartition()->ResetURLLoaderFactories();
++  std::set<content::BrowserContext*> contexts = {browser_context_.get()};
++  for (auto it = content::RenderProcessHost::AllHostsIterator(); !it.IsAtEnd();
++       it.Advance()) {
++    content::BrowserContext* context = it.GetCurrentValue()->GetBrowserContext();
++    if (context->IsOffTheRecord() && !context->ShutdownStarted() &&
++        ExtensionsBrowserClient::Get()->GetOriginalContext(context) ==
++            browser_context_) {
++      contexts.insert(context);
++    }
++  }
++  for (content::BrowserContext* context : contexts) {
++    context->GetDefaultStoragePartition()->ResetURLLoaderFactories();
++  }
+   if (g_test_observer) {
+     g_test_observer->OnDidResetURLLoaderFactories();
+   }
 diff --git a/extensions/browser/process_manager.cc b/extensions/browser/process_manager.cc
 index 017b5107b3e317a4c28889b33518fc7285a1fd63..5ab57ef9470ec8f117cb50a5606cb17b8295292d 100644
 --- a/extensions/browser/process_manager.cc
