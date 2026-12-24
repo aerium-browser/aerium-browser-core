@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 60
     env:
       AERIUM_CHECKPOINT_KEY: ${{ secrets.AERIUM_CHECKPOINT_KEY }}
-      FLOW: ${{ inputs.flow || 'blocking' }}
+      FLOW: ${{ inputs.flow || 'launch' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -73,14 +73,58 @@ jobs:
         run: |
           mkdir -p release
           curl -sSfL -o release/aerium-published.apk "$URL"
+      - name: Find the app
+        id: app
+        if: ${{ !inputs.apk_url }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+          ARCH: ${{ inputs.arch || 'arm64' }}
+        run: |
+          set -euo pipefail
+          names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.expired == false) | .name')
+          for one in "aerium-full-$ARCH" "aerium-bundle-$ARCH"; do
+            if grep -qxF "$one" <<<"$names"; then
+              echo "name=$one" >> "$GITHUB_OUTPUT"
+              echo "$one"
+              exit 0
+            fi
+          done
+          echo "Run $RUN_ID has no saved app for $ARCH."
+          exit 1
       - name: Download the APK
         if: ${{ !inputs.apk_url }}
         uses: actions/download-artifact@v5
         with:
-          name: aerium-full-${{ inputs.arch || 'arm64' }}
+          name: ${{ steps.app.outputs.name }}
           path: release
           run-id: ${{ inputs.run_id || github.event.workflow_run.id }}
           github-token: ${{ github.token }}
+      - name: Turn the bundle into an APK
+        if: ${{ startsWith(steps.app.outputs.name, 'aerium-bundle-') }}
+        env:
+          VERSION: '1.18.1'
+          SUM: '675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c'
+        run: |
+          set -euo pipefail
+          mkdir -p bundle
+          openssl enc -d -aes-256-ctr -pbkdf2 -pass env:AERIUM_CHECKPOINT_KEY -in release/bundle.enc \
+            | tar -x -C bundle
+          rm release/bundle.enc
+          (cd bundle && sha256sum -c SHA256SUMS)
+          curl -sSfL --retry 3 -o bundletool.jar \
+            "https://github.com/google/bundletool/releases/download/$VERSION/bundletool-all-$VERSION.jar"
+          echo "$SUM  bundletool.jar" | sha256sum -c
+          keytool -genkeypair -keystore test.jks -storepass android -keypass android -alias test \
+            -dname CN=Test -keyalg RSA -keysize 2048 -validity 30
+          java -jar bundletool.jar build-apks --bundle=bundle/app.aab --output=app.apks --mode=universal \
+            --ks=test.jks --ks-pass=pass:android --ks-key-alias=test
+          unzip -q app.apks universal.apk
+          mv universal.apk release/aerium-bundle.apk
+          [ -f bundle/mapping.txt ] && mv bundle/mapping.txt release/aerium-bundle.apk.mapping
+          rm -rf bundle app.apks
+          ls -la release
       - name: List what the APK carries
         run: |
           apk=$(ls release/aerium-*.apk | grep -v mapping | head -n1)
@@ -169,6 +213,7 @@ jobs:
           adb shell uiautomator dump /sdcard/ui3.xml > /dev/null 2>&1 && adb pull /sdcard/ui3.xml out/ui3.xml
           adb shell pidof "$pkg" > out/pid2.txt 2>&1
           adb logcat -d -b crash -v threadtime > out/crash2.txt
+          grep -q '^[0-9]' out/pid2.txt || exit 1
           exit 0
           EOF
       - name: Check the extension sources from the runner
