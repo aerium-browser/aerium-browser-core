@@ -266,20 +266,27 @@ jobs:
             release/aerium-*.apk
             release/SHA256SUMS.txt
 
-      - name: Check the description of the draft
+      - name: Check the draft
         if: steps.run.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
           OTHER: ${{ github.token }}
           ID: ${{ steps.again.outputs.id || steps.release.outputs.id }}
+          TARGET: ${{ steps.tag.outputs.target }}
         run: |
+          good() {
+            local text target
+            text=$(gh api "repos/$GITHUB_REPOSITORY/releases/$ID" --jq '.body // ""') || return 1
+            target=$(gh api "repos/$GITHUB_REPOSITORY/releases/$ID" --jq .target_commitish) || return 1
+            [ -n "$text" ] && [ "$target" = "$TARGET" ]
+          }
           for t in "$GH_TOKEN" "$OTHER"; do
-            if [ -n "$(GH_TOKEN="$t" gh api "repos/$GITHUB_REPOSITORY/releases/$ID" --jq '.body // ""')" ]; then
-              exit 0
-            fi
-            GH_TOKEN="$t" gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F body=@release/notes.md --silent || true
+            export GH_TOKEN="$t"
+            if good; then exit 0; fi
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" \
+              -F body=@release/notes.md -f target_commitish="$TARGET" --silent || true
           done
-          test -n "$(gh api "repos/$GITHUB_REPOSITORY/releases/$ID" --jq '.body // ""')"
+          good
 
       - name: Report a failed Telegram message
         if: steps.telegram.outcome == 'failure'

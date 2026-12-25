@@ -470,6 +470,7 @@ runs:
         overwrite: true
 
     - name: Send the beta to Telegram
+      continue-on-error: ${{ steps.seal.outcome == 'success' }}
       if: inputs.finished != 'true' && steps.pack.outputs.packed == 'finished' && env.AERIUM_FLAVOR == 'full' && env.AERIUM_KIND != 'release'
       shell: bash
       run: bash ./.github/scripts/telegram-beta.sh

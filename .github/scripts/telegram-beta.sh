@@ -20,10 +20,17 @@ curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/logOut" > /dev/null || 
 
 release="$GITHUB_WORKSPACE/release"
 
+image=aiogram/telegram-bot-api@sha256:e71b78c32ac7d6a56a127f8bb432aaa9cb0055fda37c3ef79d2b1b0723eadf70
+for i in 1 2 3 4 5 6; do
+  if docker pull -q "$image" > /dev/null; then break; fi
+  echo "Attempt $i to get the Telegram Bot API image failed"
+  sleep $((i * 20))
+done
+
 docker run -d --name tgapi -p 127.0.0.1:8081:8081 \
   -e TELEGRAM_API_ID -e TELEGRAM_API_HASH -e TELEGRAM_LOCAL=1 \
   -v "$release:/release:ro" \
-  aiogram/telegram-bot-api@sha256:e71b78c32ac7d6a56a127f8bb432aaa9cb0055fda37c3ef79d2b1b0723eadf70 > /dev/null
+  "$image" > /dev/null
 echo "Telegram Bot API image pinned to e71b78c3"
 
 api="http://127.0.0.1:8081/bot$TELEGRAM_BOT_TOKEN"
