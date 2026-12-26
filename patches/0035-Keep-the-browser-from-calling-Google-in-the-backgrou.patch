@@ -5,8 +5,8 @@ Subject: [PATCH] Keep the browser from calling Google in the background
 
 ---
  .../browser/chrome_content_browser_client.cc  |  4 +-
- services/network/url_loader_factory.cc        | 81 +++++++++++++++++++
- 2 files changed, 82 insertions(+), 3 deletions(-)
+ services/network/url_loader_factory.cc        | 87 +++++++++++++++++++
+ 2 files changed, 88 insertions(+), 3 deletions(-)
 
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 index a9ea65b8502ea63ee34c375fb21bf88639466fc7..6ee44066f9c9a91ccfceb94f62fb689fb704b3c7 100644
@@ -24,7 +24,7 @@ index a9ea65b8502ea63ee34c375fb21bf88639466fc7..6ee44066f9c9a91ccfceb94f62fb689f
  
  bool ChromeContentBrowserClient::ShouldAllowPrefetchRedirection(
 diff --git a/services/network/url_loader_factory.cc b/services/network/url_loader_factory.cc
-index 671ebebd7640b805946fad9768590cac5280aae0..2802b2a108fc75e8d751919ac8f73e5d106b047a 100644
+index 671ebebd7640b805946fad9768590cac5280aae0..54e394f239479a59db977698c85d7049db7a233b 100644
 --- a/services/network/url_loader_factory.cc
 +++ b/services/network/url_loader_factory.cc
 @@ -7,6 +7,7 @@
@@ -43,7 +43,7 @@ index 671ebebd7640b805946fad9768590cac5280aae0..2802b2a108fc75e8d751919ac8f73e5d
  #include "net/url_request/url_request_context.h"
  #include "net/url_request/url_request_http_transaction_factory_override.h"
  #include "services/network/cookie_manager.h"
-@@ -78,6 +80,76 @@ ObserverWrapper<T> CreateObserverWrapper(
+@@ -78,6 +80,82 @@ ObserverWrapper<T> CreateObserverWrapper(
        remote_for_fallback_ptr ? remote_for_fallback_ptr.get() : nullptr);
  }
  
@@ -95,6 +95,12 @@ index 671ebebd7640b805946fad9768590cac5280aae0..2802b2a108fc75e8d751919ac8f73e5d
 +      url.path().starts_with("/service/update2/crx")) {
 +    return false;
 +  }
++  if (annotation == net::internal::ComputeAnnotationHash("update_client")) {
++    return request.method != net::HttpRequestHeaders::kGetMethod &&
++           !request.headers.GetHeaderView("X-Goog-Update-Updater")
++                .value_or("")
++                .starts_with("chromiumcrx-");
++  }
 +  static constexpr int32_t kAllowed[] = {
 +      net::internal::ComputeAnnotationHash("omnibox_suggest"),
 +      net::internal::ComputeAnnotationHash("extension_crx_fetcher"),
@@ -120,7 +126,7 @@ index 671ebebd7640b805946fad9768590cac5280aae0..2802b2a108fc75e8d751919ac8f73e5d
  }  // namespace
  
  constexpr int URLLoaderFactory::kMaxKeepaliveConnections;
-@@ -211,6 +283,15 @@ void URLLoaderFactory::CreateLoaderAndStartWithSyncClient(
+@@ -211,6 +289,15 @@ void URLLoaderFactory::CreateLoaderAndStartWithSyncClient(
    // have been rejected at the CorsURLLoader layer.
    DCHECK(!resource_request.trusted_params || params_->is_trusted);
  
