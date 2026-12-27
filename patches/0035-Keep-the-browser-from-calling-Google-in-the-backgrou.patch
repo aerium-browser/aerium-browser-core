@@ -5,8 +5,11 @@ Subject: [PATCH] Keep the browser from calling Google in the background
 
 ---
  .../browser/chrome_content_browser_client.cc  |  4 +-
- services/network/url_loader_factory.cc        | 87 +++++++++++++++++++
- 2 files changed, 88 insertions(+), 3 deletions(-)
+ ..._button_group_preload_pages_preference.xml |  4 +-
+ .../xml/extended_preloading_preferences.xml   |  8 --
+ .../xml/standard_preloading_preferences.xml   |  8 --
+ services/network/url_loader_factory.cc        | 88 +++++++++++++++++++
+ 5 files changed, 91 insertions(+), 21 deletions(-)
 
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 index a9ea65b8502ea63ee34c375fb21bf88639466fc7..6ee44066f9c9a91ccfceb94f62fb689fb704b3c7 100644
@@ -23,8 +26,62 @@ index a9ea65b8502ea63ee34c375fb21bf88639466fc7..6ee44066f9c9a91ccfceb94f62fb689f
  }
  
  bool ChromeContentBrowserClient::ShouldAllowPrefetchRedirection(
+diff --git a/chrome/browser/prefetch/android/java/res/layout/radio_button_group_preload_pages_preference.xml b/chrome/browser/prefetch/android/java/res/layout/radio_button_group_preload_pages_preference.xml
+index 18e7bfb81bb24984836cec47b80ad6f226bdefdb..781b6718620c6c3a3d5e88b8a1bf6c0410ae46e8 100644
+--- a/chrome/browser/prefetch/android/java/res/layout/radio_button_group_preload_pages_preference.xml
++++ b/chrome/browser/prefetch/android/java/res/layout/radio_button_group_preload_pages_preference.xml
+@@ -24,13 +24,13 @@ found in the LICENSE file.
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         app:primaryText="@string/preload_pages_standard_preloading_title"
+-        app:descriptionText="@string/preload_pages_standard_preloading_summary" />
++        app:descriptionText="@string/preload_pages_standard_preloading_bullet_one" />
+ 
+     <org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionAndAuxButton
+         android:id="@+id/extended_preloading"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         app:primaryText="@string/preload_pages_extended_preloading_title"
+-        app:descriptionText="@string/preload_pages_extended_preloading_summary" />
++        app:descriptionText="@string/preload_pages_extended_preloading_bullet_one" />
+ 
+ </org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout>
+diff --git a/chrome/browser/prefetch/android/java/res/xml/extended_preloading_preferences.xml b/chrome/browser/prefetch/android/java/res/xml/extended_preloading_preferences.xml
+index 714032545d7b338c81c518101d5ed9a683b03c5c..aebed024639cc38f009f076653cd807971e0700e 100644
+--- a/chrome/browser/prefetch/android/java/res/xml/extended_preloading_preferences.xml
++++ b/chrome/browser/prefetch/android/java/res/xml/extended_preloading_preferences.xml
+@@ -21,12 +21,4 @@ found in the LICENSE file.
+         android:key="bullet_two"
+         android:summary="@string/preload_pages_extended_preloading_bullet_two"
+         app:allowDividerBelow="false" />
+-    <org.chromium.components.browser_ui.settings.TextMessagePreference
+-        android:key="bullet_three"
+-        android:summary="@string/preload_pages_extended_preloading_bullet_three"
+-        app:allowDividerBelow="false" />
+-    <org.chromium.components.browser_ui.settings.TextMessagePreference
+-        android:key="bullet_four"
+-        android:summary="@string/preload_pages_extended_preloading_bullet_four"
+-        app:allowDividerBelow="false" />
+ </PreferenceScreen>
+diff --git a/chrome/browser/prefetch/android/java/res/xml/standard_preloading_preferences.xml b/chrome/browser/prefetch/android/java/res/xml/standard_preloading_preferences.xml
+index 73c838eb79e024bae39e8999e75b8a247f391077..8eafeb1a74259bb4c25be8f1e1a8ec8333d29639 100644
+--- a/chrome/browser/prefetch/android/java/res/xml/standard_preloading_preferences.xml
++++ b/chrome/browser/prefetch/android/java/res/xml/standard_preloading_preferences.xml
+@@ -21,12 +21,4 @@ found in the LICENSE file.
+         android:key="bullet_two"
+         android:summary="@string/preload_pages_standard_preloading_bullet_two"
+         app:allowDividerBelow="false" />
+-    <org.chromium.components.browser_ui.settings.TextMessagePreference
+-        android:key="bullet_three"
+-        android:summary="@string/preload_pages_standard_preloading_bullet_three"
+-        app:allowDividerBelow="false" />
+-    <org.chromium.components.browser_ui.settings.TextMessagePreference
+-        android:key="bullet_four"
+-        android:summary="@string/preload_pages_standard_preloading_bullet_four"
+-        app:allowDividerBelow="false" />
+ </PreferenceScreen>
 diff --git a/services/network/url_loader_factory.cc b/services/network/url_loader_factory.cc
-index 671ebebd7640b805946fad9768590cac5280aae0..54e394f239479a59db977698c85d7049db7a233b 100644
+index 671ebebd7640b805946fad9768590cac5280aae0..3228ca1ee360db196b04f9ecb95b466197302909 100644
 --- a/services/network/url_loader_factory.cc
 +++ b/services/network/url_loader_factory.cc
 @@ -7,6 +7,7 @@
@@ -43,7 +100,7 @@ index 671ebebd7640b805946fad9768590cac5280aae0..54e394f239479a59db977698c85d7049
  #include "net/url_request/url_request_context.h"
  #include "net/url_request/url_request_http_transaction_factory_override.h"
  #include "services/network/cookie_manager.h"
-@@ -78,6 +80,82 @@ ObserverWrapper<T> CreateObserverWrapper(
+@@ -78,6 +80,83 @@ ObserverWrapper<T> CreateObserverWrapper(
        remote_for_fallback_ptr ? remote_for_fallback_ptr.get() : nullptr);
  }
  
@@ -53,7 +110,8 @@ index 671ebebd7640b805946fad9768590cac5280aae0..54e394f239479a59db977698c85d7049
 +      "gvt1.com",            "gvt2.com",              "gvt3.com",
 +      "googleusercontent.com", "ggpht.com",           "google-analytics.com",
 +      "googletagmanager.com", "googlesyndication.com", "googleadservices.com",
-+      "doubleclick.net",     "app-measurement.com",
++      "doubleclick.net",     "app-measurement.com",   "googlezip.net",
++      "chromium-i18n.appspot.com",
 +  };
 +  for (std::string_view domain : kDomains) {
 +    if (host == domain) {
@@ -126,7 +184,7 @@ index 671ebebd7640b805946fad9768590cac5280aae0..54e394f239479a59db977698c85d7049
  }  // namespace
  
  constexpr int URLLoaderFactory::kMaxKeepaliveConnections;
-@@ -211,6 +289,15 @@ void URLLoaderFactory::CreateLoaderAndStartWithSyncClient(
+@@ -211,6 +290,15 @@ void URLLoaderFactory::CreateLoaderAndStartWithSyncClient(
    // have been rejected at the CorsURLLoader layer.
    DCHECK(!resource_request.trusted_params || params_->is_trusted);
  

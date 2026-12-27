@@ -66,6 +66,7 @@ constexpr const char* kFeaturesOff[] = {
     "OptimizationHintsFetchingSRP",
     "OptimizationTargetPrediction",
     "ParallelDownloading",
+    "PrefetchProxy",
     "SafetyHub",
     "SafetyHubThreeDotDetails",
     "Ttc",

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fatih-gh <fatih@aeriumbrowser.com>
+Date: Thu, 1 Jan 2026 00:00:00 +0000
+Subject: [PATCH] Keep the location out of searches
+
+---
+ components/search_engines/template_url.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/components/search_engines/template_url.h b/components/search_engines/template_url.h
+index 60975ab93e0b89cebeedfa84b3d77b8b85523494..b7c252a2271fb9398147e16d06adb72578f1e2c6 100644
+--- a/components/search_engines/template_url.h
++++ b/components/search_engines/template_url.h
+@@ -874,7 +874,7 @@ class TemplateURL {
+ 
+   int prepopulate_id() const { return data().prepopulate_id; }
+ 
+-  bool send_x_geo_header() const { return data().send_x_geo_header; }
++  bool send_x_geo_header() const { return false; }
+ 
+   const std::string& sync_guid() const { return data().sync_guid; }
+   void GenerateSyncGUID();
