@@ -74,6 +74,7 @@ constexpr const char* kFeaturesOff[] = {
 };
 
 constexpr const char* kFeaturesOn[] = {
+    "AblateSearchProviderWarmup",
     "AndroidDevToolsFrontend",
     "CertificateTransparencyAskBeforeEnabling",
     "GlobalPrivacyControlApi",

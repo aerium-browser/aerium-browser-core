@@ -29,7 +29,7 @@ public final class AeriumPrefs {
     }
 
     public static int getCrossOriginReferrer() {
-        return ContextUtils.getAppSharedPreferences().getInt(CROSS_ORIGIN_REFERRER, 0);
+        return ContextUtils.getAppSharedPreferences().getInt(CROSS_ORIGIN_REFERRER, 1);
     }
 
     public static void setCrossOriginReferrer(int mode) {

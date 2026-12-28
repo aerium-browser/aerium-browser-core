@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fatih-gh <fatih@aeriumbrowser.com>
+Date: Thu, 1 Jan 2026 00:00:00 +0000
+Subject: [PATCH] Keep cookies for six months at most
+
+---
+ net/cookies/canonical_cookie.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/net/cookies/canonical_cookie.cc b/net/cookies/canonical_cookie.cc
+index a01aff1c8dd8c35ed892def014e254ee182bad06..b4167939079fe22672d585b33bea57d2fbda3e18 100644
+--- a/net/cookies/canonical_cookie.cc
++++ b/net/cookies/canonical_cookie.cc
+@@ -299,7 +299,7 @@ base::Time CanonicalCookie::ValidateAndAdjustExpiryDate(
+   base::Time maximum_expiry_date;
+   if (!cookie_util::IsTimeLimitedInsecureCookiesEnabled() ||
+       scheme == net::CookieSourceScheme::kSecure) {
+-    maximum_expiry_date = fixed_creation_date + base::Days(400);
++    maximum_expiry_date = fixed_creation_date + base::Days(180);
+   } else {
+     maximum_expiry_date = fixed_creation_date + base::Hours(3);
+   }

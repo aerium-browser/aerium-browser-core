@@ -272,6 +272,8 @@ if [ -z "${AERIUM_FRESH:-}" ]; then
     fi
 fi
 
+python3 "$SCRIPT_DIR/tools/crlset.py" --version "$VERSION" --out aerium/defaults/aerium_crl_set.inc
+
 aerium_version_arg=""
 if [ -n "${GITHUB_RUN_NUMBER:-}" ]; then
     aerium_build_number=$(echo "$VERSION" | cut -d. -f3)

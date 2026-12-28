@@ -13,6 +13,9 @@ The core builds on Chromium. The files in patches/ change Chromium source
 files: Chromium's code keeps its BSD licence, and Aerium's changes are under
 the GPL above.
 
+tools/crl_set.bin is Chromium's list of revoked certificates, Copyright 2015
+The Chromium Authors, under the same BSD licence.
+
 TRADEMARKS
 
 "Aerium", "Aerium Guard", the Aerium logo and every icon generated from it, and
