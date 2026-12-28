@@ -8,8 +8,8 @@ Subject: [PATCH] Keep the browser from calling Google in the background
  ..._button_group_preload_pages_preference.xml |  4 +-
  .../xml/extended_preloading_preferences.xml   |  8 --
  .../xml/standard_preloading_preferences.xml   |  8 --
- services/network/url_loader_factory.cc        | 88 +++++++++++++++++++
- 5 files changed, 91 insertions(+), 21 deletions(-)
+ services/network/url_loader_factory.cc        | 90 +++++++++++++++++++
+ 5 files changed, 93 insertions(+), 21 deletions(-)
 
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 index a9ea65b8502ea63ee34c375fb21bf88639466fc7..6ee44066f9c9a91ccfceb94f62fb689fb704b3c7 100644
@@ -81,7 +81,7 @@ index 73c838eb79e024bae39e8999e75b8a247f391077..8eafeb1a74259bb4c25be8f1e1a8ec83
 -        app:allowDividerBelow="false" />
  </PreferenceScreen>
 diff --git a/services/network/url_loader_factory.cc b/services/network/url_loader_factory.cc
-index 671ebebd7640b805946fad9768590cac5280aae0..3228ca1ee360db196b04f9ecb95b466197302909 100644
+index 671ebebd7640b805946fad9768590cac5280aae0..df0539117fed8dea4babb087568d0725bda9ac5e 100644
 --- a/services/network/url_loader_factory.cc
 +++ b/services/network/url_loader_factory.cc
 @@ -7,6 +7,7 @@
@@ -100,7 +100,7 @@ index 671ebebd7640b805946fad9768590cac5280aae0..3228ca1ee360db196b04f9ecb95b4661
  #include "net/url_request/url_request_context.h"
  #include "net/url_request/url_request_http_transaction_factory_override.h"
  #include "services/network/cookie_manager.h"
-@@ -78,6 +80,83 @@ ObserverWrapper<T> CreateObserverWrapper(
+@@ -78,6 +80,85 @@ ObserverWrapper<T> CreateObserverWrapper(
        remote_for_fallback_ptr ? remote_for_fallback_ptr.get() : nullptr);
  }
  
@@ -172,6 +172,8 @@ index 671ebebd7640b805946fad9768590cac5280aae0..3228ca1ee360db196b04f9ecb95b4661
 +      net::internal::ComputeAnnotationHash("download_web_contents_frame"),
 +      net::internal::ComputeAnnotationHash("parallel_download_job"),
 +      net::internal::ComputeAnnotationHash("save_file_manager"),
++      net::internal::ComputeAnnotationHash("url_prevision_fetcher"),
++      net::internal::ComputeAnnotationHash("url_provision_fetcher"),
 +  };
 +  for (int32_t allowed : kAllowed) {
 +    if (annotation == allowed) {
@@ -184,7 +186,7 @@ index 671ebebd7640b805946fad9768590cac5280aae0..3228ca1ee360db196b04f9ecb95b4661
  }  // namespace
  
  constexpr int URLLoaderFactory::kMaxKeepaliveConnections;
-@@ -211,6 +290,15 @@ void URLLoaderFactory::CreateLoaderAndStartWithSyncClient(
+@@ -211,6 +292,15 @@ void URLLoaderFactory::CreateLoaderAndStartWithSyncClient(
    // have been rejected at the CorsURLLoader layer.
    DCHECK(!resource_request.trusted_params || params_->is_trusted);
  
