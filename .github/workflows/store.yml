@@ -1,0 +1,52 @@
+# Copyright 2026 Aerium Browser
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: Store page
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Save on Google Play, otherwise only test'
+        type: boolean
+        default: false
+      languages:
+        description: 'Language codes, empty for all'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+jobs:
+  store:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Check out the store pages
+        uses: actions/checkout@v5
+        with:
+          repository: aerium-browser/aerium-browser-ui
+          ssh-key: ${{ secrets.AERIUM_UI_KEY }}
+          path: ui
+          sparse-checkout: store
+          persist-credentials: false
+
+      - name: Send them to Google Play
+        env:
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          PUBLISH: ${{ inputs.publish }}
+          LANGUAGES: ${{ inputs.languages }}
+        run: |
+          set -euo pipefail
+          args=()
+          [ "$PUBLISH" = true ] && args+=(--publish)
+          python3 tools/store_listing.py ui/store --only "$LANGUAGES" "${args[@]}"
