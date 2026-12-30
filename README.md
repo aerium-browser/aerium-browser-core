@@ -24,13 +24,13 @@ uBlock Origin Lite and Chrome Web Store extensions, on current Chromium.
 
 <br>
 
-<img src="screenshots/extensions.webp" width="23%" alt="Desktop extensions on Android">&nbsp;
+<img src="screenshots/desktop-extensions.webp" width="23%" alt="Desktop extensions on Android">&nbsp;
 <img src="screenshots/video-player.webp" width="23%" alt="Built-in video player">&nbsp;
 <img src="screenshots/floating-video.webp" width="23%" alt="Keep watching while you browse">&nbsp;
 <img src="screenshots/privacy.webp" width="23%" alt="Choose your privacy level">
 <br><br>
-<img src="screenshots/tabs.webp" width="23%" alt="Switch tabs with one thumb">&nbsp;
-<img src="screenshots/toolbar.webp" width="23%" alt="Toolbar at the top or bottom">&nbsp;
+<img src="screenshots/tab-switcher.webp" width="23%" alt="Switch tabs with one thumb">&nbsp;
+<img src="screenshots/toolbar-position.webp" width="23%" alt="Toolbar at the top or bottom">&nbsp;
 <img src="screenshots/black-theme.webp" width="23%" alt="Pure black dark theme">&nbsp;
 <img src="screenshots/wallpaper.webp" width="23%" alt="Your own wallpaper and shortcuts">
 
