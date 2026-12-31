@@ -1,6 +1,6 @@
 # Security
 
-Aerium is a spare time project built on Chromium, not a company with its own security team. Keep that in mind when you compare it with a browser that has one.
+Aerium is built on Chromium by a small team, and security updates come first. We don't have a separate security team, so clear reports help us a lot.
 
 ## Reporting a vulnerability
 
