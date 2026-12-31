@@ -162,6 +162,22 @@ We're a small team, and we'd like to spend our time on maintenance. If Aerium cr
 </details>
 
 <details>
+<summary><b>How do I report a crash?</b></summary>
+<br>
+
+Aerium has no crash reporting service built in, so we often can't tell what happened unless you tell us. After a crash, open Settings, then About Aerium, and tap "Copy last crash details". Paste them into an email to [support@aeriumbrowser.com](mailto:support@aeriumbrowser.com) and add the steps that lead to the crash. If you don't see that option, tell us your Aerium version, your phone and Android version instead. A logcat helps a lot too, but it can contain private details, so please look through it first. "It doesn't work" alone isn't enough for us to find the cause.
+
+</details>
+
+<details>
+<summary><b>Do you offer support?</b></summary>
+<br>
+
+Aerium is free and made by a small team, so we don't have customer service. We read every crash report you send, but we can't answer every message or take requests. Kind messages and honest reviews are always welcome.
+
+</details>
+
+<details>
 <summary><b>Is Aerium open source?</b></summary>
 <br>
 
@@ -182,6 +198,14 @@ Aerium is for Android today. We'd like to bring it to more platforms, but we don
 <br>
 
 From [Google Play](https://play.google.com/store/apps/details?id=com.aeriumbrowser.android), [aeriumbrowser.com](https://aeriumbrowser.com) or our [GitHub page](https://github.com/aerium-browser/aerium-browser-core/releases). Please avoid copies from other places, because we can't check them.
+
+</details>
+
+<details>
+<summary><b>Aerium is free. Am I the product?</b></summary>
+<br>
+
+No. Some free browsers belong to companies that earn most of their money from advertising, and what you do online is valuable to them. Aerium isn't built that way. We don't sell your data, and we don't need to know who you are.
 
 </details>
 
