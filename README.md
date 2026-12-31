@@ -113,7 +113,7 @@ Pick uBlock Origin Lite during setup, or add any extension from the Chrome Web S
 
 ## How it's built
 
-This repository is the open core: Chromium plus every engine change Aerium makes.
+This repository is the open core: Chromium plus the engine changes Aerium is built on.
 
 The patches go onto Chromium's own source from `chromium.googlesource.com`, pinned in [`chromium.pin`](chromium.pin). No other browser sits in between, so a new Chromium release never waits on anyone else.
 
@@ -127,13 +127,91 @@ build.sh     fetch, patch, compile
 
 Fork it and run the **Build** workflow, it builds on GitHub runners and resumes on its own. Or run `./build.sh` on Linux.
 
-## What's next
+## FAQ
 
-Aerium already does what we set out to build. From here the work goes into keeping it fast, stable and on the newest Chromium security updates, and into bringing it to more platforms. We don't take feature requests.
+<details>
+<summary><b>Who makes Aerium?</b></summary>
+<br>
 
-**Why no feature requests?** Chromium isn't just an ordinary app. It's closer to an operating system: tens of millions of lines of code, about as many as the whole Linux kernel, that run whatever a website sends to your phone. New security holes are found all the time, so it needs security updates very often, and those have to reach you quickly. Every extra feature has to be carried over, tested and repaired with each of those updates, which slows them down. Keeping Aerium focused is what keeps it up to date.
+Aerium started in July 2026. Its developer has been making Android apps since 2017. It's made to be a stable browser for everyday use, and we plan to look after it for years.
 
-**Solid, not popular.** We don't run advertising campaigns, and we won't. We aren't trying to make Aerium the most popular browser. We want it to be the most solid one, and that's where all our work goes.
+</details>
+
+<details>
+<summary><b>What are you working on now?</b></summary>
+<br>
+
+Security updates come first. After that, we work on privacy and efficiency. We follow Chromium's stable releases closely.
+
+</details>
+
+<details>
+<summary><b>Will there be new features?</b></summary>
+<br>
+
+We don't plan any major ones. We think Aerium already has what most people need, and you can set it up the way you like. Keeping it focused helps us bring you security updates sooner.
+
+</details>
+
+<details>
+<summary><b>Why are GitHub issues closed?</b></summary>
+<br>
+
+We're a small team, and we'd like to spend our time on maintenance. If Aerium crashes, please write to [support@aeriumbrowser.com](mailto:support@aeriumbrowser.com). We're glad to look into it.
+
+</details>
+
+<details>
+<summary><b>Is Aerium open source?</b></summary>
+<br>
+
+The engine is open source under GPLv3, on [GitHub](https://github.com/aerium-browser/aerium-browser-core). Aerium's own interface and some of its features are not.
+
+</details>
+
+<details>
+<summary><b>Will Aerium come to iPhone or computers?</b></summary>
+<br>
+
+Aerium is for Android today. We'd like to bring it to more platforms, but we don't have a date to share.
+
+</details>
+
+<details>
+<summary><b>Where can I download Aerium safely?</b></summary>
+<br>
+
+From [Google Play](https://play.google.com/store/apps/details?id=com.aeriumbrowser.android), [aeriumbrowser.com](https://aeriumbrowser.com) or our [GitHub page](https://github.com/aerium-browser/aerium-browser-core/releases). Please avoid copies from other places, because we can't check them.
+
+</details>
+
+<details>
+<summary><b>How will Aerium be supported over the years?</b></summary>
+<br>
+
+Aerium is free, and building it often has a cost. In the future we may work with partners, such as search engines or shortcuts on the new tab page. Other browsers, like Firefox and Vivaldi, do this too.
+
+</details>
+
+<details>
+<summary><b>Would that change my privacy?</b></summary>
+<br>
+
+No. We don't sell your data, and we wouldn't share your browsing history with partners. You would still choose your own search engine and shortcuts.
+
+</details>
+
+<details>
+<summary><b>Can I sponsor Aerium?</b></summary>
+<br>
+
+We'd be happy to hear from you. Write to [support@aeriumbrowser.com](mailto:support@aeriumbrowser.com).
+
+</details>
+
+## Solid, not popular
+
+We don't run advertising campaigns, and we won't. We aren't trying to make Aerium the most popular browser. We want it to be the most solid one, and that's where all our work goes.
 
 ## Found a bug?
 
