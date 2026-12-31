@@ -133,7 +133,7 @@ Fork it and run the **Build** workflow, it builds on GitHub runners and resumes 
 <summary><b>Who makes Aerium?</b></summary>
 <br>
 
-Aerium started in July 2026. Its developer has been making Android apps since 2017. It's made to be a stable browser for everyday use, and we plan to look after it for years.
+Aerium started in July 2026. Its lead developer has been making Android apps since 2017. It's made to be a stable browser for everyday use, and we plan to look after it for years.
 
 </details>
 
